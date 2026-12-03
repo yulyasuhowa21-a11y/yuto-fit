@@ -315,18 +315,19 @@
       renderWeekCalendar();
     }
 
-    function updateDayDetail(byDay) {
+        function updateDayDetail(byDay) {
       const box = document.getElementById('dayDetail');
       if (!box || !selectedDayKey) return;
       const items = byDay[selectedDayKey] || [];
+      if (!items.length) {
+        box.classList.add('hide');
+        return;
+      }
+      box.classList.remove('hide');
       const parts = selectedDayKey.split('-');
       const dateStr = `${parseInt(parts[2], 10)}.${parts[1]}`;
-      if (!items.length) {
-        box.innerText = `${dateStr} — тренировок пока нет`;
-      } else {
-        const list = items.map(i => `${i.exercise} (${i.sets}×${i.reps})`).join(', ');
-        box.innerHTML = `<strong style="color:var(--text);">${dateStr}:</strong> ${list}`;
-      }
+      const list = items.map(i => `${i.exercise} (${i.sets}×${i.reps})`).join(', ');
+      box.innerHTML = `<strong style="color:var(--text);">${dateStr}:</strong> ${list}`;
     }
     function getUserDisplayName(u) {
       if (!u) return '';
