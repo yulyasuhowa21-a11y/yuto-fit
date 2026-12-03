@@ -60,7 +60,7 @@
     .week-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; justify-items: center; }
     .day-col { display: flex; flex-direction: column; align-items: center; gap: 6px; }
     .day-lbl { font-size: 11px; color: var(--muted); font-weight: 600; }
-    .day-circle { width: 38px; height: 38px; border-radius: 50%; border: 1.5px solid var(--border); background: var(--card); color: var(--text); font-size: 13px; font-weight: 600; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
+    .day-circle { width: 30px; height: 30px; border-radius: 50%; border: 1.5px solid var(--border); background: var(--bg); color: var(--text); font-size: 12px; font-weight: 600; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
     @media (max-width: 380px) { .day-circle { width: 32px; height: 32px; font-size: 12px; } }
     .day-circle.today { border: 2px solid var(--accent); }
     .day-circle.done { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
@@ -127,18 +127,16 @@
       <button class="tab-btn" onclick="openTab('settings', this)">Настройки</button>
     </div>
 
-        <div id="tab-home" class="tab-pane active">
-      <div class="card" style="padding:14px 16px;">
-        <div style="display:flex;align-items:center;gap:10px;">
-          <div class="week-box" style="flex:1;margin:0;padding:10px 8px;max-width:none;">
-            <div id="weekGrid" class="week-grid"></div>
-            <div id="dayDetail" class="day-detail hide"></div>
-          </div>
-          <button class="info-btn" style="position:static;transform:none;flex-shrink:0;" onclick="toggleGuide(true)" title="Руководство пользователя">i</button>
+      <div id="tab-home" class="tab-pane active">
+      <div class="card" style="padding:12px 14px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <span style="font-size:13px;font-weight:600;color:var(--muted);">Твой ритм недели</span>
+          <button class="info-btn" style="position:static;transform:none;width:24px;height:24px;font-size:12px;" onclick="toggleGuide(true)" title="Руководство пользователя">i</button>
         </div>
+        <div id="weekGrid" class="week-grid"></div>
+        <div id="dayDetail" class="day-detail hide"></div>
       </div>
     </div>
-
     <div id="tab-workouts" class="tab-pane">
       <div class="card">
         <h2 style="margin-top:0;font-size:18px;">Добавить упражнение</h2>
