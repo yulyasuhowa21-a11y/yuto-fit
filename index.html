@@ -436,9 +436,9 @@
     async function loadList() {
       const { data, error } = await db.from('workouts').select('*').order('created_at', { ascending: false });
       const box = document.getElementById('list');
+      renderWeekCalendar();
       if (error) { box.innerHTML = `<p class="err">${error.message}</p>`; return; }
       allWorkouts = data || [];
-      renderWeekCalendar();
       if (!allWorkouts.length) { box.innerHTML = '<p style="color:var(--muted);font-size:14px;">Пока нет записей</p>'; return; }
       box.innerHTML = allWorkouts.map(i => {
         const d = new Date(i.created_at).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' });
