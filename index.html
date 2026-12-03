@@ -150,22 +150,29 @@
       </div>
     </div>
 
-    <div id="tab-settings" class="tab-pane">
+        <div id="tab-settings" class="tab-pane">
       <div class="card">
-        <h2 style="margin-top:0;font-size:18px;">Настройки</h2>
-        <label>Как к тебе обращаться?</label>
-        <div class="name-row">
-          <input type="text" id="displayNameInput" placeholder="Например: Юля" maxlength="30" />
-          <button class="primary" id="saveNameBtn" onclick="saveDisplayName()">Сохранить</button>
+        <h2 style="margin:0 0 16px;font-size:19px;text-align:center;">Настройки</h2>
+        <div class="settings-grid">
+          <div class="set-card">
+            <label>Как к тебе обращаться?</label>
+            <input type="text" id="displayNameInput" placeholder="Например: Юля" maxlength="30" />
+          </div>
+          <div class="set-card">
+            <label>Оформление</label>
+            <div class="theme-grid">
+              <button class="t-opt active" id="lightOpt" onclick="setTheme('light')">☀️ Светлая</button>
+              <button class="t-opt" id="darkOpt" onclick="setTheme('dark')">🌙 Тёмная</button>
+            </div>
+          </div>
         </div>
-        <label>Оформление (тема)</label>
-        <div class="theme-grid">
-          <button class="t-opt active" id="lightOpt" onclick="setTheme('light')">☀️ Светлая</button>
-          <button class="t-opt" id="darkOpt" onclick="setTheme('dark')">🌙 Тёмная</button>
+        <div class="save-wrap">
+          <button class="primary" id="saveNameBtn" onclick="saveDisplayName()">Сохранить настройки</button>
         </div>
-        <label>Аккаунт</label>
-        <div id="userEmail" style="font-size:14px;color:var(--muted);margin-bottom:14px;"></div>
-        <button class="danger-btn" onclick="signOut()">Выйти из аккаунта</button>
+        <div class="danger-row">
+          <div style="font-size:13px;color:var(--muted);">Аккаунт: <strong id="userEmail" style="color:var(--text);"></strong></div>
+          <button class="danger-btn" onclick="signOut()">Выйти из аккаунта</button>
+        </div>
       </div>
     </div>
   </div>
