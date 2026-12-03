@@ -120,10 +120,7 @@
 
   <div id="mainWrap" class="main-box hide">
     <div class="header">
-        <div style="display:flex;align-items:center;gap:8px;">
-        <h1>YuTo <span>Fit</span></h1>
-        <button class="info-pill" style="width:22px;height:22px;font-size:11px;" onclick="toggleGuide(true)" title="Руководство пользователя">i</button>
-      </div>
+      <h1>YuTo <span>Fit</span></h1>
       <div id="welcomeText" style="font-size:clamp(14px, 3.8vw, 16px);font-weight:600;color:var(--text);"></div>
     </div>
 
@@ -136,14 +133,13 @@
       <button class="tab-btn" onclick="openTab('settings', this)">Настройки</button>
     </div>
 
-     <div id="tab-home" class="tab-pane active">
-      <div class="card" style="padding:10px 8px;margin-bottom:12px;">
+        <div id="tab-home" class="tab-pane active">
+      <div style="padding:2px 4px 12px;margin-bottom:12px;border-bottom:1px solid var(--border);">
         <div id="weekGrid" class="week-grid"></div>
         <div id="dayDetail" class="day-detail hide"></div>
       </div>
-      <div style="border-bottom:1px solid var(--border);margin-bottom:12px;"></div>
       <div class="card" style="padding:14px 12px;">
-        <div class="stats-grid">
+        <div class="stats-grid" style="margin-bottom:0;">
           <div class="stat-card">
             <div class="stat-lbl">Серия недель</div>
             <div id="statStreak" class="stat-val">0</div>
@@ -160,7 +156,12 @@
             <span>Место для идеи</span>
           </div>
         </div>
-        <button class="primary" onclick="goAddWorkout()">+ Добавить тренировку</button>
+      </div>
+      <div style="text-align:center;margin-top:14px;">
+        <button onclick="toggleGuide(true)" style="background:transparent;border:none;color:var(--muted);font-size:13px;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:4px 8px;">
+          <span class="info-pill" style="width:18px;height:18px;font-size:10px;">i</span>
+          <span>Руководство по приложению</span>
+        </button>
       </div>
     </div>
     <div id="tab-workouts" class="tab-pane">
