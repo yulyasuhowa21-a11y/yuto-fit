@@ -46,6 +46,9 @@
     input { width: 100%; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--input-bg); color: var(--text); font-size: 15px; margin-bottom: 16px; }
     input:focus { outline: none; border-color: var(--accent); }
     .row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+    .name-row { display: flex; gap: 8px; margin-bottom: 16px; }
+    .name-row input { margin-bottom: 0; flex: 1; min-width: 0; }
+    .name-row button { width: auto; padding: 0 18px; }
     button.primary { width: 100%; padding: 12px; border: none; border-radius: 8px; background: var(--accent); color: var(--accent-text); font-weight: 600; font-size: 15px; cursor: pointer; }
     button.primary:hover { background: var(--accent-hover); }
     .google { width: 100%; padding: 12px; border-radius: 8px; background: #ffffff; color: #1f2421; border: 1px solid var(--border); margin-top: 10px; font-weight: 600; font-size: 15px; display: flex; align-items: center; justify-content: center; gap: 10px; cursor: pointer; }
@@ -59,11 +62,10 @@
     .item:last-child { border-bottom: none; }
     .del { width: auto; border: none; background: transparent; color: #ef4444; font-size: 18px; padding: 4px 8px; cursor: pointer; }
     .err { color: #ef4444; font-size: 13px; text-align: center; }
-    .empty-stub { text-align: center; padding: 36px 16px; color: var(--muted); }
     .hide { display: none; }
   </style>
 </head>
-  <body>
+<body>
   <div id="authWrap" class="auth-box">
     <div class="card auth-card">
       <h2 id="aTitle" style="margin:0 0 16px;font-size:22px;text-align:center;">Войти в YuTo <span style="color:var(--accent);">Fit</span></h2>
@@ -101,9 +103,9 @@
     </div>
 
     <div id="tab-home" class="tab-pane active">
-      <div class="card empty-stub">
-        <h2 style="margin:0 0 8px;color:var(--text);font-size:19px;">Главная</h2>
-        <p style="margin:0;font-size:14px;">Здесь скоро появится сводка прогресса и быстрый старт.</p>
+      <div class="card" style="text-align:center;padding:28px 20px;">
+        <h2 id="welcomeText" style="margin:0 0 8px;color:var(--text);font-size:21px;">Добро пожаловать!</h2>
+        <p style="margin:0;font-size:14px;color:var(--muted);">Здесь скоро появится сводка прогресса и быстрый старт.</p>
       </div>
     </div>
 
@@ -126,21 +128,21 @@
     </div>
 
     <div id="tab-body" class="tab-pane">
-      <div class="card empty-stub">
+      <div class="card" style="text-align:center;padding:36px 16px;color:var(--muted);">
         <h2 style="margin:0 0 8px;color:var(--text);font-size:19px;">Замеры и фото</h2>
         <p style="margin:0;font-size:14px;">Раздел для фиксации веса, объёмов тела и фотопрогресса.</p>
       </div>
     </div>
 
     <div id="tab-avatar" class="tab-pane">
-      <div class="card empty-stub">
+      <div class="card" style="text-align:center;padding:36px 16px;color:var(--muted);">
         <h2 style="margin:0 0 8px;color:var(--text);font-size:19px;">3D-аватар</h2>
         <p style="margin:0;font-size:14px;">Интерактивная 3D-модель появится здесь.</p>
       </div>
     </div>
 
     <div id="tab-extra" class="tab-pane">
-      <div class="card empty-stub">
+      <div class="card" style="text-align:center;padding:36px 16px;color:var(--muted);">
         <h2 style="margin:0 0 8px;color:var(--text);font-size:19px;">Раздел 5</h2>
         <p style="margin:0;font-size:14px;">Резервная вкладка для будущей функции.</p>
       </div>
@@ -149,6 +151,11 @@
     <div id="tab-settings" class="tab-pane">
       <div class="card">
         <h2 style="margin-top:0;font-size:18px;">Настройки</h2>
+        <label>Как к тебе обращаться?</label>
+        <div class="name-row">
+          <input type="text" id="displayNameInput" placeholder="Например: Юля" maxlength="30" />
+          <button class="primary" id="saveNameBtn" onclick="saveDisplayName()">Сохранить</button>
+        </div>
         <label>Оформление (тема)</label>
         <div class="theme-grid">
           <button class="t-opt active" id="lightOpt" onclick="setTheme('light')">☀️ Светлая</button>
@@ -175,6 +182,41 @@
     );
     let signUpMode = false;
     let user = null;
+
+    function getUserDisplayName(u) {
+      if (!u) return '';
+      const meta = u.user_metadata || {};
+      if (meta.display_name && meta.display_name.trim()) return meta.display_name.trim();
+      const saved = localStorage.getItem('yuto_fit_name_' + u.id);
+      if (saved && saved.trim()) return saved.trim();
+      if (meta.full_name) return meta.full_name.trim().split(' ')[0];
+      if (meta.name) return meta.name.trim().split(' ')[0];
+      return u.email ? u.email.split('@')[0] : '';
+    }
+
+    function applyUserGreeting() {
+      const name = getUserDisplayName(user);
+      const welcome = document.getElementById('welcomeText');
+      const inp = document.getElementById('displayNameInput');
+      if (welcome) welcome.innerText = name ? `Привет, ${name}!` : 'Добро пожаловать!';
+      if (inp && document.activeElement !== inp) inp.value = name;
+    }
+
+    async function saveDisplayName() {
+      if (!user) return;
+      const inp = document.getElementById('displayNameInput');
+      const btn = document.getElementById('saveNameBtn');
+      const newName = inp.value.trim();
+      btn.disabled = true;
+      btn.innerText = '...';
+      localStorage.setItem('yuto_fit_name_' + user.id, newName);
+      const { data } = await db.auth.updateUser({ data: { display_name: newName } });
+      if (data && data.user) user = data.user;
+      applyUserGreeting();
+      btn.disabled = false;
+      btn.innerText = 'Готово ✓';
+      setTimeout(() => { btn.innerText = 'Сохранить'; }, 1500);
+    }
 
     function openTab(name, btn) {
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
@@ -234,6 +276,7 @@
       document.body.style.alignItems = user ? 'flex-start' : 'center';
       if (user) {
         document.getElementById('userEmail').innerText = user.email;
+        applyUserGreeting();
         loadList();
       }
     }
