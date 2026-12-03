@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>YuTo Fit</title>
-  <script defer src="https://unpkg.com"></script>
+  <script src="https://unpkg.com"></script>
   <style>
     :root {
       --bg: #FAF8F5;
@@ -152,7 +152,7 @@
 
     function toggleMode() {
       signUpMode = !signUpMode;
-      document.getElementById('aTitle').innerHTML = signUpMode ? 'Регистрация в YuTo <span style="color:var(--accent);">Fit</span>' : 'Войти в YuTo <span style="color:var(--accent);">Fit</span>';
+      document.getElementById('aTitle').innerHTML = (signUpMode ? 'Регистрация в YuTo ' : 'Войти в YuTo ') + '<span style="color:var(--accent)">Fit</span>';
       document.getElementById('aBtn').innerText = signUpMode ? 'Создать аккаунт' : 'Войти';
       document.getElementById('tBtn').innerText = signUpMode ? 'Есть аккаунт? Войти' : 'Нет аккаунта? Зарегистрироваться';
       document.getElementById('aErr').innerText = '';
