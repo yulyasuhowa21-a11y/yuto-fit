@@ -718,9 +718,11 @@
         openSubTab('diary', document.querySelectorAll('.sub-btn')[2]);
       }
     }
-        function getCheckinPaths(c) {
-      if (Array.isArray(c.photo_paths) && c.photo_paths.length) return c.photo_paths;
-      return c.photo_path ? [c.photo_path] : [];
+       function getCheckinSlots(c) {
+      if (Array.isArray(c.photo_paths) && c.photo_paths.length) {
+        return [c.photo_paths[0] || '', c.photo_paths[1] || '', c.photo_paths[2] || '', c.photo_paths[3] || ''];
+      }
+      return [c.photo_path || '', '', '', ''];
     }
 
     async function loadCheckins() {
@@ -731,7 +733,7 @@
 
       const paths = [];
       allCheckins.forEach(c => {
-        getCheckinPaths(c).forEach(p => { if (p) paths.push(p); });
+        getCheckinSlots(c).forEach(p => { if (p) paths.push(p); });
       });
 
       if (paths.length) {
@@ -766,9 +768,9 @@
         return;
       }
       box.innerHTML = allCheckins.map(c => {
-        const pList = getCheckinPaths(c);
-        const url = pList[0] ? signedPhotoUrls[pList[0]] : null;
-        const badge = pList.length > 1 ? `<span style="position:absolute;bottom:2px;right:2px;background:rgba(15,23,42,0.75);color:#fff;font-size:9px;padding:1px 4px;border-radius:4px;">+${pList.length - 1}</span>` : '';
+        const slots = getCheckinSlots(c).filter(Boolean);
+        const url = slots[0] ? signedPhotoUrls[slots[0]] : null;
+        const badge = slots.length > 1 ? `<span style="position:absolute;bottom:2px;right:2px;background:rgba(15,23,42,0.75);color:#fff;font-size:9px;padding:1px 4px;border-radius:4px;">+${slots.length - 1}</span>` : '';
         const thumb = url ? `<div style="position:relative;width:100%;height:100%;"><img src="${url}" alt="" />${badge}</div>` : '<span>Нет фото</span>';
         return `<div class="ci-item">
           <div class="ci-thumb">${thumb}</div>
@@ -781,7 +783,7 @@
       }).join('');
     }
 
-    function renderCompare(idxLeft, idxRight, angleIdx = 0) {
+    function renderCompare(idxLeft, idxRight, angleIdx) {
       const box = document.getElementById('cmpContainer');
       if (!box) return;
       if (allCheckins.length < 2) {
@@ -792,18 +794,28 @@
       const r = idxRight !== undefined ? idxRight : 0;
       const cL = allCheckins[l];
       const cR = allCheckins[r];
+      const slotsL = getCheckinSlots(cL);
+      const slotsR = getCheckinSlots(cR);
 
-      const maxPhotos = Math.max(getCheckinPaths(cL).length, getCheckinPaths(cR).length);
-      const activeAngle = angleIdx < maxPhotos ? angleIdx : 0;
+      let activeAngle = angleIdx;
+      if (activeAngle === undefined) {
+        const bothIdx = [0, 1, 2, 3].find(i => slotsL[i] && slotsR[i]);
+        const anyIdx = [0, 1, 2, 3].find(i => slotsL[i] || slotsR[i]);
+        activeAngle = bothIdx !== undefined ? bothIdx : (anyIdx !== undefined ? anyIdx : 0);
+      }
 
-      const angleBar = maxPhotos > 1 ? `<div style="display:flex;gap:6px;justify-content:center;margin-bottom:10px;">
-        ${Array.from({ length: maxPhotos }, (_, i) => `<button type="button" onclick="renderCompare(${l}, ${r}, ${i})" style="padding:4px 10px;border-radius:6px;border:1px solid ${i === activeAngle ? 'var(--accent)' : 'var(--border)'};background:${i === activeAngle ? 'var(--card)' : 'var(--bg)'};color:var(--text);font-size:11px;font-weight:600;cursor:pointer;">Фото ${i + 1}</button>`).join('')}
-      </div>` : '';
+      const angleBar = `<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:10px;">
+        ${PHOTO_SLOTS.map((lbl, i) => {
+          const hasAny = !!(slotsL[i] || slotsR[i]);
+          const isAct = i === activeAngle;
+          return `<button type="button" onclick="renderCompare(${l}, ${r}, ${i})" style="padding:5px 2px;border-radius:7px;border:1.5px solid ${isAct ? 'var(--accent)' : 'var(--border)'};background:${isAct ? 'var(--card)' : 'var(--bg)'};color:var(--text);font-size:10px;font-weight:${isAct ? '700' : '500'};opacity:${hasAny || isAct ? '1' : '0.45'};cursor:pointer;white-space:nowrap;">${lbl}</button>`;
+        }).join('')}
+      </div>`;
 
       const opts = (sel) => allCheckins.map((c, i) => `<option value="${i}" ${i === sel ? 'selected' : ''}>${fmtCiDate(c.created_at)}</option>`).join('');
-      const photoHtml = (c) => {
-        const pList = getCheckinPaths(c);
-        const u = pList[activeAngle] ? signedPhotoUrls[pList[activeAngle]] : null;
+      const photoHtml = (slots) => {
+        const p = slots[activeAngle];
+        const u = p ? signedPhotoUrls[p] : null;
         return u ? `<img src="${u}" alt="" />` : '<span>Нет фото</span>';
       };
       const metricsHtml = (c) => `
@@ -820,12 +832,12 @@
         <div class="cmp-grid">
           <div class="cmp-col">
             <select onchange="renderCompare(Number(this.value), ${r}, ${activeAngle})">${opts(l)}</select>
-            <div class="cmp-photo">${photoHtml(cL)}</div>
+            <div class="cmp-photo">${photoHtml(slotsL)}</div>
             <div class="cmp-metrics">${metricsHtml(cL)}</div>
           </div>
           <div class="cmp-col">
             <select onchange="renderCompare(${l}, Number(this.value), ${activeAngle})">${opts(r)}</select>
-            <div class="cmp-photo">${photoHtml(cR)}</div>
+            <div class="cmp-photo">${photoHtml(slotsR)}</div>
             <div class="cmp-metrics">${metricsHtml(cR)}</div>
           </div>
         </div>
@@ -835,14 +847,114 @@
     async function delCheckin(id) {
       const target = allCheckins.find(c => c.id === id);
       if (target) {
-        const pList = getCheckinPaths(target);
+        const pList = getCheckinSlots(target).filter(Boolean);
         if (pList.length) await db.storage.from('progress-photos').remove(pList);
       }
       await db.from('checkins').delete().eq('id', id);
       loadCheckins();
     }
-
     renderPhotoGrid();
+        (function initCustomNumpad() {
+      const box = document.getElementById('numpad-box');
+      if (!box) return;
+      let activeField = null;
+
+      const rows = [
+        ['1', '2', '3', 'BACK'],
+        ['4', '5', '6', 'CLEAR'],
+        ['7', '8', '9', 'NEXT'],
+        ['.', '0', 'DONE']
+      ];
+
+      rows.forEach(r => {
+        const rowDiv = document.createElement('div');
+        rowDiv.className = 'np-row';
+        r.forEach(k => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'np-key';
+          if (k === 'BACK') {
+            btn.classList.add('wide');
+            btn.innerHTML = '⌫';
+          } else if (k === 'CLEAR') {
+            btn.classList.add('wide');
+            btn.textContent = 'C';
+          } else if (k === 'NEXT') {
+            btn.classList.add('wide');
+            btn.textContent = 'Далее →';
+          } else if (k === 'DONE') {
+            btn.classList.add('done');
+            btn.style.flex = '2';
+            btn.textContent = '✓';
+          } else {
+            btn.textContent = k;
+          }
+
+          btn.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            if (!activeField) return;
+            let val = String(activeField.value || '');
+
+            if (k === 'BACK') {
+              activeField.value = val.slice(0, -1);
+            } else if (k === 'CLEAR') {
+              activeField.value = '';
+            } else if (k === 'NEXT') {
+              const pane = activeField.closest('.tab-pane');
+              const fields = pane ? Array.from(pane.querySelectorAll('.num-field')) : [];
+              const idx = fields.indexOf(activeField);
+              if (idx !== -1 && idx + 1 < fields.length) {
+                openNumpad(fields[idx + 1]);
+              } else {
+                closeNumpad();
+              }
+            } else if (k === 'DONE') {
+              closeNumpad();
+            } else if (k === '.') {
+              if (activeField.dataset.decimal === '1' && !val.includes('.')) {
+                activeField.value = (val ? val : '0') + '.';
+              }
+            } else {
+              if (val === '0' && k !== '.') val = '';
+              if (val.length < 6) activeField.value = val + k;
+            }
+          });
+          rowDiv.appendChild(btn);
+        });
+        box.appendChild(rowDiv);
+      });
+
+      function openNumpad(inp) {
+        if (activeField) activeField.classList.remove('kb-active');
+        activeField = inp;
+        activeField.classList.add('kb-active');
+        box.style.display = 'block';
+        setTimeout(() => {
+          const rect = activeField.getBoundingClientRect();
+          const kbTop = box.getBoundingClientRect().top;
+          if (rect.bottom > kbTop - 16) {
+            window.scrollBy({ top: rect.bottom - kbTop + 24, behavior: 'smooth' });
+          }
+        }, 40);
+      }
+
+      function closeNumpad() {
+        if (activeField) activeField.classList.remove('kb-active');
+        activeField = null;
+        box.style.display = 'none';
+      }
+
+      document.addEventListener('click', (e) => {
+        if (e.target.closest && e.target.closest('#numpad-box')) return;
+        const field = e.target.closest && e.target.closest('.num-field');
+        if (field) {
+          openNumpad(field);
+        } else if (activeField) {
+          closeNumpad();
+        }
+      });
+    })();
     db.auth.onAuthStateChange((_e, s) => { if (s) checkUser(); });
     checkUser();
   </script>
