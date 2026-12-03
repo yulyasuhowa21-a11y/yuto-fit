@@ -215,7 +215,7 @@
       </div>
     </div>
 
-           <div id="tab-body" class="tab-pane">
+              <div id="tab-body" class="tab-pane">
       <div class="card" style="padding:14px;">
         <div class="sub-tabs">
           <button class="sub-btn active" onclick="openSubTab('checkin', this)">Чек-ин</button>
@@ -589,8 +589,10 @@
       await db.from('workouts').delete().eq('id', id);
       loadList();
     }
-        let allCheckins = [];
-    let selectedPhotoFiles = [];
+       const PHOTO_SLOTS = ['Спереди', 'Левый бок', 'Правый бок', 'Сзади'];
+    let allCheckins = [];
+    let slotPhotoFiles = [null, null, null, null];
+    let activeUploadSlot = 0;
     let signedPhotoUrls = {};
 
     function openSubTab(name, btn) {
@@ -603,26 +605,39 @@
     function renderPhotoGrid() {
       const grid = document.getElementById('ciPhotoGrid');
       if (!grid) return;
-      let html = selectedPhotoFiles.map((file, idx) => {
-        const url = URL.createObjectURL(file);
-        return `<div class="photo-slot" style="border-style:solid;"><img src="${url}" alt="" /><button type="button" class="photo-rm" onclick="removeCheckinPhoto(${idx})">×</button></div>`;
+      grid.innerHTML = PHOTO_SLOTS.map((lbl, idx) => {
+        const file = slotPhotoFiles[idx];
+        if (file) {
+          const url = URL.createObjectURL(file);
+          return `<div class="photo-slot" style="border-style:solid;" onclick="triggerSlotPhoto(${idx})">
+            <img src="${url}" alt="${lbl}" />
+            <button type="button" class="photo-rm" onclick="event.stopPropagation(); clearSlotPhoto(${idx})">×</button>
+            <span style="position:absolute;bottom:0;left:0;right:0;background:rgba(15,23,42,0.72);color:#fff;font-size:10px;padding:2px 0;z-index:1;">${lbl}</span>
+          </div>`;
+        }
+        return `<div class="photo-slot" onclick="triggerSlotPhoto(${idx})">
+          <span style="font-size:18px;line-height:1;margin-bottom:4px;">+</span>
+          <span style="font-size:10px;line-height:1.15;">${lbl}</span>
+        </div>`;
       }).join('');
-      if (selectedPhotoFiles.length < 4) {
-        html += `<div class="photo-slot" onclick="document.getElementById('ciPhotoInput').click()"><span style="font-size:18px;line-height:1;">+</span><span>Фото (${selectedPhotoFiles.length}/4)</span></div>`;
-      }
-      grid.innerHTML = html;
     }
 
-    function addCheckinPhotos(inp) {
-      if (!inp.files || !inp.files.length) return;
-      const free = 4 - selectedPhotoFiles.length;
-      selectedPhotoFiles = selectedPhotoFiles.concat(Array.from(inp.files).slice(0, free));
+    function triggerSlotPhoto(idx) {
+      activeUploadSlot = idx;
+      const inp = document.getElementById('ciPhotoInput');
+      inp.value = '';
+      inp.click();
+    }
+
+    function handleSlotPhotoSelected(inp) {
+      if (!inp.files || !inp.files[0]) return;
+      slotPhotoFiles[activeUploadSlot] = inp.files[0];
       inp.value = '';
       renderPhotoGrid();
     }
 
-    function removeCheckinPhoto(idx) {
-      selectedPhotoFiles.splice(idx, 1);
+    function clearSlotPhoto(idx) {
+      slotPhotoFiles[idx] = null;
       renderPhotoGrid();
     }
     function compressImage(file, maxW = 1000, quality = 0.8) {
@@ -643,7 +658,7 @@
       });
     }
 
-        async function saveCheckin() {
+         async function saveCheckin() {
       if (!user) return;
       const weight = parseFloat(document.getElementById('ciWeight').value) || null;
       const chest = parseFloat(document.getElementById('ciChest').value) || null;
@@ -651,8 +666,9 @@
       const hips = parseFloat(document.getElementById('ciHips').value) || null;
       const thigh = parseFloat(document.getElementById('ciThigh').value) || null;
       const arm = parseFloat(document.getElementById('ciArm').value) || null;
+      const hasAnyPhoto = slotPhotoFiles.some(Boolean);
 
-      if (!weight && !chest && !waist && !hips && !thigh && !arm && !selectedPhotoFiles.length) {
+      if (!weight && !chest && !waist && !hips && !thigh && !arm && !hasAnyPhoto) {
         return alert('Заполни хотя бы один параметр или прикрепи фото');
       }
 
@@ -660,10 +676,11 @@
       btn.disabled = true;
       btn.innerText = 'Сохранение...';
 
-      const uploadedPaths = [];
-      for (let i = 0; i < selectedPhotoFiles.length; i++) {
-        const compressed = await compressImage(selectedPhotoFiles[i]);
-        const fileName = `${user.id}/${Date.now()}_${i}.jpg`;
+      const uploadedPaths = ['', '', '', ''];
+      for (let i = 0; i < 4; i++) {
+        if (!slotPhotoFiles[i]) continue;
+        const compressed = await compressImage(slotPhotoFiles[i]);
+        const fileName = `${user.id}/${Date.now()}_slot${i}.jpg`;
         const { error: upErr } = await db.storage
           .from('progress-photos')
           .upload(fileName, compressed, { contentType: 'image/jpeg' });
@@ -672,9 +689,10 @@
           btn.innerText = '+ Сохранить чек-ин';
           return alert('Ошибка загрузки фото: ' + upErr.message);
         }
-        uploadedPaths.push(fileName);
+        uploadedPaths[i] = fileName;
       }
 
+      const firstValid = uploadedPaths.find(Boolean) || null;
       const { error } = await db.from('checkins').insert([{
         user_id: user.id,
         weight,
@@ -683,7 +701,7 @@
         hips,
         thigh,
         arm,
-        photo_path: uploadedPaths[0] || null,
+        photo_path: firstValid,
         photo_paths: uploadedPaths
       }]);
 
@@ -694,13 +712,12 @@
         alert(error.message);
       } else {
         ['ciWeight', 'ciChest', 'ciWaist', 'ciHips', 'ciThigh', 'ciArm'].forEach(id => document.getElementById(id).value = '');
-        selectedPhotoFiles = [];
+        slotPhotoFiles = [null, null, null, null];
         renderPhotoGrid();
         await loadCheckins();
         openSubTab('diary', document.querySelectorAll('.sub-btn')[2]);
       }
     }
-
         function getCheckinPaths(c) {
       if (Array.isArray(c.photo_paths) && c.photo_paths.length) return c.photo_paths;
       return c.photo_path ? [c.photo_path] : [];
