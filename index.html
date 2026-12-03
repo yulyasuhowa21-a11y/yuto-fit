@@ -67,11 +67,11 @@
     .day-circle.selected { box-shadow: 0 0 0 3px rgba(224, 122, 95, 0.25); }
     body.dark .day-circle.selected { box-shadow: 0 0 0 3px rgba(46, 213, 156, 0.25); }
     .day-detail { text-align: center; font-size: 13px; color: var(--muted); margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); }
-    .stats-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-    .stat-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px 10px; text-align: center; box-shadow: 0 1px 3px rgba(0,0,0,0.05); display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 76px; }
-    .stat-val { font-size: 20px; font-weight: 700; color: var(--text); line-height: 1.2; }
-    .stat-lbl { font-size: 12px; color: var(--muted); margin-top: 4px; font-weight: 500; }
-    .stat-card.empty-slot { background: transparent; border: 1.5px dashed var(--border); box-shadow: none; color: var(--muted); font-size: 12px; }
+    .stats-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .stat-card { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 14px 10px; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 76px; }
+    .stat-lbl { font-size: 12px; color: var(--muted); margin-bottom: 6px; font-weight: 500; }
+    .stat-val { font-size: 22px; font-weight: 700; color: var(--accent); line-height: 1.2; }
+    .stat-card.empty-slot { border: 1.5px dashed var(--border); color: var(--muted); font-size: 12px; }
     .settings-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
     @media (max-width: 640px) { .settings-grid { grid-template-columns: 1fr; } }
     .set-card { background: var(--bg); border: 1px solid var(--border); border-radius: 14px; padding: 16px; text-align: center; display: flex; flex-direction: column; justify-content: center; }
@@ -132,31 +132,34 @@
       <button class="tab-btn" onclick="openTab('settings', this)">Настройки</button>
     </div>
 
-        <div id="tab-home" class="tab-pane active">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin:4px 2px 8px;">
-        <span style="font-size:11px;font-weight:700;color:var(--muted);letter-spacing:0.6px;text-transform:uppercase;">Твой ритм недели</span>
-        <button class="info-btn" style="position:static;transform:none;width:22px;height:22px;font-size:11px;" onclick="toggleGuide(true)" title="Руководство пользователя">i</button>
-      </div>
-      <div class="card" style="padding:10px 8px;margin-bottom:12px;">
-        <div id="weekGrid" class="week-grid"></div>
-        <div id="dayDetail" class="day-detail hide"></div>
-      </div>
-      <div class="stats-grid">
-        <div class="stat-card">
-          <div id="statStreak" class="stat-val">0 нед.</div>
-          <div class="stat-lbl">Серия недель</div>
+    <div id="tab-home" class="tab-pane active">
+      <div class="card" style="padding:16px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <span style="font-size:11px;font-weight:700;color:var(--muted);letter-spacing:0.6px;text-transform:uppercase;">Твой ритм недели</span>
+          <button class="info-btn" style="position:static;transform:none;width:22px;height:22px;font-size:11px;" onclick="toggleGuide(true)" title="Руководство пользователя">i</button>
         </div>
-        <div class="stat-card">
-          <div id="statMonth" class="stat-val">0</div>
-          <div class="stat-lbl">За этот месяц</div>
+        <div style="margin-bottom:14px;">
+          <div id="weekGrid" class="week-grid"></div>
+          <div id="dayDetail" class="day-detail hide"></div>
         </div>
-        <div class="stat-card">
-          <div id="statTotal" class="stat-val">0</div>
-          <div class="stat-lbl">Всего тренировок</div>
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-lbl">Серия недель</div>
+            <div id="statStreak" class="stat-val">0 нед.</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-lbl">За этот месяц</div>
+            <div id="statMonth" class="stat-val">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-lbl">Всего тренировок</div>
+            <div id="statTotal" class="stat-val">0</div>
+          </div>
+          <div class="stat-card empty-slot">
+            <span>Место для идеи</span>
+          </div>
         </div>
-        <div class="stat-card empty-slot">
-          <span>Место для идеи</span>
-        </div>
+        <button class="primary" onclick="goAddWorkout()">+ Добавить тренировку</button>
       </div>
     </div>
     <div id="tab-workouts" class="tab-pane">
