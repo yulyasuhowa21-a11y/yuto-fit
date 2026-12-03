@@ -67,6 +67,11 @@
     .day-circle.selected { box-shadow: 0 0 0 3px rgba(224, 122, 95, 0.25); }
     body.dark .day-circle.selected { box-shadow: 0 0 0 3px rgba(46, 213, 156, 0.25); }
     .day-detail { text-align: center; font-size: 13px; color: var(--muted); margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); }
+    .stats-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .stat-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px 10px; text-align: center; box-shadow: 0 1px 3px rgba(0,0,0,0.05); display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 76px; }
+    .stat-val { font-size: 20px; font-weight: 700; color: var(--text); line-height: 1.2; }
+    .stat-lbl { font-size: 12px; color: var(--muted); margin-top: 4px; font-weight: 500; }
+    .stat-card.empty-slot { background: transparent; border: 1.5px dashed var(--border); box-shadow: none; color: var(--muted); font-size: 12px; }
     .settings-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
     @media (max-width: 640px) { .settings-grid { grid-template-columns: 1fr; } }
     .set-card { background: var(--bg); border: 1px solid var(--border); border-radius: 14px; padding: 16px; text-align: center; display: flex; flex-direction: column; justify-content: center; }
@@ -153,7 +158,6 @@
           <span>Место для идеи</span>
         </div>
       </div>
-    </div>
     </div>
     <div id="tab-workouts" class="tab-pane">
       <div class="card">
@@ -367,7 +371,6 @@
         return `<div class="day-col"><span class="day-lbl">${lbl}</span><button class="${cls}" onclick="selectWeekDay('${key}')">${d.getDate()}</button></div>`;
             }).join('');
       updateHomeStats();
-    }
 
       if (!selectedDayKey) selectedDayKey = todayKey;
       updateDayDetail(byDay);
