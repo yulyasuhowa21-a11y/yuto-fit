@@ -287,6 +287,8 @@
       document.getElementById('mainWrap').classList.toggle('hide', !user);
       document.body.style.alignItems = user ? 'flex-start' : 'center';
       if (user) {
+        const { data: uData } = await db.auth.getUser();
+        if (uData && uData.user) user = uData.user;
         document.getElementById('userEmail').innerText = user.email;
         applyUserGreeting();
         loadList();
