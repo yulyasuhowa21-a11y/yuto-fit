@@ -64,9 +64,8 @@
 <body>
   <div class="box">
     <div id="authWrap">
-      <div class="brand">YuTo <span>Fit</span></div>
       <div class="card">
-        <h2 id="aTitle" style="margin:0 0 20px;font-size:20px;text-align:center;">Войти в YuTo Fit</h2>
+        <h2 id="aTitle" style="margin:0 0 20px;font-size:22px;text-align:center;">Войти в YuTo <span style="color:var(--accent);">Fit</span></h2>
         <div id="aErr" class="err"></div>
         <label>Email</label>
         <input type="email" id="email" placeholder="you@example.com" />
@@ -153,7 +152,7 @@
 
     function toggleMode() {
       signUpMode = !signUpMode;
-      document.getElementById('aTitle').innerText = signUpMode ? 'Регистрация' : 'Войти в YuTo Fit';
+      document.getElementById('aTitle').innerHTML = signUpMode ? 'Регистрация в YuTo <span style="color:var(--accent);">Fit</span>' : 'Войти в YuTo <span style="color:var(--accent);">Fit</span>';
       document.getElementById('aBtn').innerText = signUpMode ? 'Создать аккаунт' : 'Войти';
       document.getElementById('tBtn').innerText = signUpMode ? 'Есть аккаунт? Войти' : 'Нет аккаунта? Зарегистрироваться';
       document.getElementById('aErr').innerText = '';
