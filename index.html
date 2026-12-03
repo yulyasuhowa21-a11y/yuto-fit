@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>YuTo Fit</title>
   <style>
     :root {
@@ -43,7 +43,7 @@
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
     .auth-card { border-radius: 16px; padding: 24px; box-shadow: 0 4px 16px rgba(0,0,0,0.05); }
     label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; font-weight: 500; }
-    input { width: 100%; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--input-bg); color: var(--text); font-size: 15px; margin-bottom: 16px; }
+    input { width: 100%; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--input-bg); color: var(--text); font-size: 16px; margin-bottom: 16px; }
     input:focus { outline: none; border-color: var(--accent); }
     .row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
     button.primary { width: 100%; padding: 12px; border: none; border-radius: 8px; background: var(--accent); color: var(--accent-text); font-weight: 600; font-size: 15px; cursor: pointer; }
@@ -93,12 +93,12 @@
     .modal-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; max-width: 460px; width: 100%; padding: 22px; box-shadow: 0 12px 32px rgba(0,0,0,0.2); }
      .sub-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; background: var(--bg); padding: 4px; border-radius: 10px; border: 1px solid var(--border); margin-bottom: 14px; }
  .sub-btn { height: 28px; padding: 0 6px; background: transparent; border: none; border-radius: 7px; color: var(--muted); font-size: 12px; font-weight: 500; cursor: pointer; }
- .sub-btn.active { background: var(--card); color: var(--text); font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,0.06); }
+  .sub-btn.active { background: var(--card); color: var(--text); border: 1.5px solid var(--accent); font-weight: 600; }
     .sub-pane { display: none; }
     .sub-pane.active { display: block; }
      .ci-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
  .ci-grid label { font-size: 11px; margin-bottom: 4px; }
- .ci-grid input { padding: 8px 10px; font-size: 14px; border-radius: 8px; margin-bottom: 0; }
+ .ci-grid input { padding: 8px 10px; font-size: 16px; border-radius: 8px; margin-bottom: 0; }
  .photo-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
  .photo-slot { aspect-ratio: 3/4; border-radius: 8px; border: 1.5px dashed var(--border); background: var(--bg); display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--muted); font-size: 11px; text-align: center; cursor: pointer; position: relative; overflow: hidden; padding: 4px; }
  .photo-slot img { width: 100%; height: 100%; object-fit: cover; position: absolute; inset: 0; }
@@ -113,6 +113,18 @@
     .ci-item:last-child { border-bottom: none; }
     .ci-thumb { width: 46px; height: 58px; border-radius: 8px; background: var(--bg); border: 1px solid var(--border); flex-shrink: 0; overflow: hidden; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 11px; }
     .ci-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .num-field.kb-active { border-color: var(--accent) !important; box-shadow: 0 0 0 2px rgba(224, 122, 95, 0.25); }
+    body.dark .num-field.kb-active { box-shadow: 0 0 0 2px rgba(46, 213, 156, 0.25); }
+    #numpad-box { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10050; background: #eceae2; border-top: 1px solid #dcd9cf; padding: 12px 8px calc(env(safe-area-inset-bottom, 0px) + 18px); user-select: none; -webkit-user-select: none; box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.14); display: none; }
+    body.dark #numpad-box { background: #0f172a; border-top-color: #334155; box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.55); }
+    .np-row { max-width: 440px; margin: 0 auto 8px; display: flex; justify-content: center; gap: 6px; }
+    .np-row:last-child { margin-bottom: 0; }
+    .np-key { flex: 1; height: 50px; border: none; border-radius: 8px; background: #fbfaf7; color: #1f2421; font-size: 21px; font-weight: 500; display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.22); cursor: pointer; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body.dark .np-key { background: #1e293b; color: #f8fafc; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.5); }
+    .np-key:active { background: var(--accent) !important; color: var(--accent-text) !important; }
+    .np-key.wide { background: #e0ddd3; font-size: 16px; font-weight: 600; }
+    body.dark .np-key.wide { background: #334155; }
+    .np-key.done { background: var(--accent) !important; color: var(--accent-text) !important; font-size: 20px; font-weight: 700; }
     .hide { display: none; }
   </style>
 </head>
@@ -203,7 +215,7 @@
       </div>
     </div>
 
-        <div id="tab-body" class="tab-pane">
+           <div id="tab-body" class="tab-pane">
       <div class="card" style="padding:14px;">
         <div class="sub-tabs">
           <button class="sub-btn active" onclick="openSubTab('checkin', this)">Чек-ин</button>
@@ -213,14 +225,14 @@
 
         <div id="sub-checkin" class="sub-pane active">
           <div class="ci-grid">
-            <div><label>Вес (кг)</label><input type="number" id="ciWeight" placeholder="58.5" step="0.1" /></div>
-            <div><label>Грудь (см)</label><input type="number" id="ciChest" placeholder="86" step="0.5" /></div>
-            <div><label>Талия (см)</label><input type="number" id="ciWaist" placeholder="64" step="0.5" /></div>
-            <div><label>Бёдра (см)</label><input type="number" id="ciHips" placeholder="92" step="0.5" /></div>
-            <div><label>Нога (см)</label><input type="number" id="ciThigh" placeholder="52" step="0.5" /></div>
-            <div><label>Рука (см)</label><input type="number" id="ciArm" placeholder="26" step="0.5" /></div>
+            <div><label>Вес (кг)</label><input type="text" readonly class="num-field" id="ciWeight" placeholder="58.5" data-decimal="1" /></div>
+            <div><label>Грудь (см)</label><input type="text" readonly class="num-field" id="ciChest" placeholder="86" data-decimal="1" /></div>
+            <div><label>Талия (см)</label><input type="text" readonly class="num-field" id="ciWaist" placeholder="64" data-decimal="1" /></div>
+            <div><label>Бёдра (см)</label><input type="text" readonly class="num-field" id="ciHips" placeholder="92" data-decimal="1" /></div>
+            <div><label>Нога (см)</label><input type="text" readonly class="num-field" id="ciThigh" placeholder="52" data-decimal="1" /></div>
+            <div><label>Рука (см)</label><input type="text" readonly class="num-field" id="ciArm" placeholder="26" data-decimal="1" /></div>
           </div>
-          <input type="file" id="ciPhotoInput" accept="image/*" multiple class="hide" onchange="addCheckinPhotos(this)" />
+          <input type="file" id="ciPhotoInput" accept="image/*" class="hide" onchange="handleSlotPhotoSelected(this)" />
           <div class="photo-grid" id="ciPhotoGrid"></div>
           <button class="primary" id="saveCiBtn" onclick="saveCheckin()">+ Сохранить чек-ин</button>
         </div>
@@ -289,6 +301,7 @@
       </div>
     </div>
   </div>
+    <div id="numpad-box"></div>
   <script>
     document.write(
       '<script src="https://c' + 'dn.jsdelivr.net' +
