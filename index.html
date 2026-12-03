@@ -294,7 +294,52 @@
       const d = String(dateObj.getDate()).padStart(2, '0');
       return `${y}-${m}-${d}`;
     }
+    function updateHomeStats() {
+      const elStreak = document.getElementById('statStreak');
+      const elMonth = document.getElementById('statMonth');
+      const elTotal = document.getElementById('statTotal');
+      if (!elStreak || !elMonth || !elTotal) return;
 
+      const uniqueDays = new Set();
+      const weekStarts = new Set();
+      const now = new Date();
+      const curYear = now.getFullYear();
+      const curMonth = now.getMonth();
+      const monthDays = new Set();
+
+      allWorkouts.forEach(w => {
+        const d = new Date(w.created_at);
+        const key = getDateKey(d);
+        uniqueDays.add(key);
+
+        if (d.getFullYear() === curYear && d.getMonth() === curMonth) {
+          monthDays.add(key);
+        }
+
+        const jsDay = d.getDay();
+        const mondayOffset = jsDay === 0 ? -6 : 1 - jsDay;
+        const mon = new Date(d.getFullYear(), d.getMonth(), d.getDate() + mondayOffset);
+        weekStarts.add(getDateKey(mon));
+      });
+
+      let streak = 0;
+      const nowJsDay = now.getDay();
+      const curMonOffset = nowJsDay === 0 ? -6 : 1 - nowJsDay;
+      let checkMon = new Date(now.getFullYear(), now.getMonth(), now.getDate() + curMonOffset);
+
+      if (!weekStarts.has(getDateKey(checkMon))) {
+        checkMon.setDate(checkMon.getDate() - 7);
+      }
+      while (weekStarts.has(getDateKey(checkMon))) {
+        streak++;
+        checkMon.setDate(checkMon.getDate() - 7);
+      }
+
+      const wWord = (streak % 10 === 1 && streak % 100 !== 11) ? 'нед.' : 'нед.';
+      elStreak.textContent = `${streak} ${wWord}`;
+      elMonth.textContent = monthDays.size;
+      elTotal.textContent = uniqueDays.size;
+    }
     function renderWeekCalendar() {
       const grid = document.getElementById('weekGrid');
       if (!grid) return;
