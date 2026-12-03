@@ -91,9 +91,9 @@
     .modal-bg { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 50; }
     .modal-bg.hide { display: none; }
     .modal-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; max-width: 460px; width: 100%; padding: 22px; box-shadow: 0 12px 32px rgba(0,0,0,0.2); }
-    .sub-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-bottom: 12px; }
-    .sub-btn { height: 32px; padding: 0 6px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; color: var(--muted); font-size: 12px; font-weight: 500; cursor: pointer; }
-    .sub-btn.active { background: var(--card); color: var(--text); border: 1.5px solid var(--accent); font-weight: 600; }
+     .sub-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-bottom: 12px; }
+     .sub-btn { height: 32px; padding: 0 6px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; color: var(--muted); font-size: 12px; font-weight: 500; cursor: pointer; }
+     .sub-btn.active { background: var(--card); color: var(--text); border: 1.5px solid var(--accent); font-weight: 600; }
     .sub-pane { display: none; }
     .sub-pane.active { display: block; }
     .photo-drop { border: 1.5px dashed var(--border); border-radius: 10px; padding: 14px; text-align: center; color: var(--muted); font-size: 13px; cursor: pointer; margin-bottom: 14px; background: var(--bg); position: relative; }
@@ -198,15 +198,15 @@
       </div>
     </div>
 
-        <div id="tab-body" class="tab-pane">
-      <div class="sub-tabs">
-        <button class="sub-btn active" onclick="openSubTab('checkin', this)">+ Чек-ин</button>
-        <button class="sub-btn" onclick="openSubTab('compare', this)">Сравнение</button>
-        <button class="sub-btn" onclick="openSubTab('diary', this)">Дневник</button>
-      </div>
+    <div id="tab-body" class="tab-pane">
+      <div class="card" style="padding:16px;">
+        <div class="sub-tabs">
+          <button class="sub-btn active" onclick="openSubTab('checkin', this)">+ Чек-ин</button>
+          <button class="sub-btn" onclick="openSubTab('compare', this)">Сравнение</button>
+          <button class="sub-btn" onclick="openSubTab('diary', this)">Дневник</button>
+        </div>
 
-      <div id="sub-checkin" class="sub-pane active">
-        <div class="card" style="padding:16px;">
+        <div id="sub-checkin" class="sub-pane active">
           <h2 style="margin:0 0 12px;font-size:18px;">Новый чек-ин</h2>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
             <div><label>Вес (кг)</label><input type="number" id="ciWeight" placeholder="58.5" step="0.1" style="margin-bottom:10px;" /></div>
@@ -220,23 +220,18 @@
           </div>
           <button class="primary" id="saveCiBtn" onclick="saveCheckin()">+ Сохранить чек-ин</button>
         </div>
-      </div>
 
-      <div id="sub-compare" class="sub-pane">
-        <div class="card" style="padding:14px;">
+        <div id="sub-compare" class="sub-pane">
           <h2 style="margin:0 0 12px;font-size:18px;">Сравнение прогресса</h2>
           <div id="cmpContainer"></div>
         </div>
-      </div>
 
-      <div id="sub-diary" class="sub-pane">
-        <div class="card" style="padding:16px;">
+        <div id="sub-diary" class="sub-pane">
           <h2 style="margin:0 0 12px;font-size:18px;">Дневник чек-инов</h2>
           <div id="ciList"></div>
         </div>
       </div>
     </div>
-
     <div id="tab-avatar" class="tab-pane">
       <div class="card" style="text-align:center;padding:36px 16px;color:var(--muted);">
         <h2 style="margin:0 0 8px;color:var(--text);font-size:19px;">3D-аватар</h2>
@@ -551,7 +546,7 @@
         document.getElementById('userEmail').innerText = user.email;
         setDailyQuote();
         applyUserGreeting();
-        loadList();
+        loadCheckins();
       }
     }
 
@@ -584,7 +579,198 @@
       await db.from('workouts').delete().eq('id', id);
       loadList();
     }
+    let allCheckins = [];
+    let selectedPhotoFile = null;
+    let signedPhotoUrls = {};
 
+    function openSubTab(name, btn) {
+      document.querySelectorAll('.sub-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.sub-pane').forEach(p => p.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      document.getElementById('sub-' + name).classList.add('active');
+    }
+
+    function previewCheckinPhoto(inp) {
+      const box = document.getElementById('ciPhotoBox');
+      if (!inp.files || !inp.files[0]) {
+        selectedPhotoFile = null;
+        box.innerHTML = '<span>📷 Прикрепить фото (необязательно)</span>';
+        return;
+      }
+      selectedPhotoFile = inp.files[0];
+      const url = URL.createObjectURL(selectedPhotoFile);
+      box.innerHTML = `<img src="${url}" alt="preview" /><div style="font-size:11px;margin-top:6px;">Нажми, чтобы заменить фото</div>`;
+    }
+
+    function compressImage(file, maxW = 1000, quality = 0.8) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          const scale = Math.min(1, maxW / img.width);
+          const w = Math.round(img.width * scale);
+          const h = Math.round(img.height * scale);
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          canvas.toBlob(blob => resolve(blob || file), 'image/jpeg', quality);
+        };
+        img.onerror = () => resolve(file);
+        img.src = URL.createObjectURL(file);
+      });
+    }
+
+    async function saveCheckin() {
+      if (!user) return;
+      const weight = parseFloat(document.getElementById('ciWeight').value) || null;
+      const chest = parseFloat(document.getElementById('ciChest').value) || null;
+      const waist = parseFloat(document.getElementById('ciWaist').value) || null;
+      const hips = parseFloat(document.getElementById('ciHips').value) || null;
+
+      if (!weight && !chest && !waist && !hips && !selectedPhotoFile) {
+        return alert('Заполни хотя бы один параметр или прикрепи фото');
+      }
+
+      const btn = document.getElementById('saveCiBtn');
+      btn.disabled = true;
+      btn.innerText = 'Сохранение...';
+
+      let photoPath = null;
+      if (selectedPhotoFile) {
+        const compressed = await compressImage(selectedPhotoFile);
+        const fileName = `${user.id}/${Date.now()}.jpg`;
+        const { error: upErr } = await db.storage
+          .from('progress-photos')
+          .upload(fileName, compressed, { contentType: 'image/jpeg' });
+        if (upErr) {
+          btn.disabled = false;
+          btn.innerText = '+ Сохранить чек-ин';
+          return alert('Ошибка загрузки фото: ' + upErr.message);
+        }
+        photoPath = fileName;
+      }
+
+      const { error } = await db.from('checkins').insert([{
+        user_id: user.id,
+        weight,
+        chest,
+        waist,
+        hips,
+        photo_path: photoPath
+      }]);
+
+      btn.disabled = false;
+      btn.innerText = '+ Сохранить чек-ин';
+
+      if (error) {
+        alert(error.message);
+      } else {
+        ['ciWeight', 'ciChest', 'ciWaist', 'ciHips'].forEach(id => document.getElementById(id).value = '');
+        document.getElementById('ciPhotoInput').value = '';
+        selectedPhotoFile = null;
+        document.getElementById('ciPhotoBox').innerHTML = '<span>📷 Прикрепить фото (необязательно)</span>';
+        await loadCheckins();
+        openSubTab('diary', document.querySelectorAll('.sub-btn')[2]);
+      }
+    }
+
+    async function loadCheckins() {
+      if (!user) return;
+      const { data, error } = await db.from('checkins').select('*').order('created_at', { ascending: false });
+      if (error) return;
+      allCheckins = data || [];
+
+      const paths = allCheckins.map(c => c.photo_path).filter(Boolean);
+      if (paths.length) {
+        const { data: urls } = await db.storage.from('progress-photos').createSignedUrls(paths, 3600);
+        signedPhotoUrls = {};
+        (urls || []).forEach(u => { if (u.signedUrl) signedPhotoUrls[u.path] = u.signedUrl; });
+      }
+
+      renderDiary();
+      renderCompare();
+    }
+
+    function fmtCiDate(iso) {
+      return new Date(iso).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short', year: '2-digit' });
+    }
+
+    function fmtCiMetrics(c) {
+      const parts = [];
+      if (c.weight) parts.push(`${c.weight} кг`);
+      const vol = [c.chest, c.waist, c.hips].filter(v => v !== null && v !== undefined);
+      if (vol.length) parts.push(`${c.chest || '—'}/${c.waist || '—'}/${c.hips || '—'} см`);
+      return parts.join(' · ') || 'Только фото';
+    }
+
+    function renderDiary() {
+      const box = document.getElementById('ciList');
+      if (!box) return;
+      if (!allCheckins.length) {
+        box.innerHTML = '<p style="color:var(--muted);font-size:14px;margin:0;">Пока нет записей прогресса</p>';
+        return;
+      }
+      box.innerHTML = allCheckins.map(c => {
+        const url = c.photo_path ? signedPhotoUrls[c.photo_path] : null;
+        const thumb = url ? `<img src="${url}" alt="" />` : '<span>Нет фото</span>';
+        return `<div class="ci-item">
+          <div class="ci-thumb">${thumb}</div>
+          <div style="flex:1;min-width:0;">
+            <b>${fmtCiDate(c.created_at)}</b>
+            <div style="font-size:13px;color:var(--muted);">${fmtCiMetrics(c)}</div>
+          </div>
+          <button class="del" onclick="delCheckin('${c.id}', '${c.photo_path || ''}')">×</button>
+        </div>`;
+      }).join('');
+    }
+
+    function renderCompare(idxLeft, idxRight) {
+      const box = document.getElementById('cmpContainer');
+      if (!box) return;
+      if (allCheckins.length < 2) {
+        box.innerHTML = '<p style="color:var(--muted);font-size:14px;margin:0;">Добавь хотя бы 2 чек-ина, чтобы сравнить «Было / Стало».</p>';
+        return;
+      }
+      const l = idxLeft !== undefined ? idxLeft : allCheckins.length - 1;
+      const r = idxRight !== undefined ? idxRight : 0;
+      const cL = allCheckins[l];
+      const cR = allCheckins[r];
+
+      const opts = (sel) => allCheckins.map((c, i) => `<option value="${i}" ${i === sel ? 'selected' : ''}>${fmtCiDate(c.created_at)}</option>`).join('');
+      const photoHtml = (c) => {
+        const u = c.photo_path ? signedPhotoUrls[c.photo_path] : null;
+        return u ? `<img src="${u}" alt="" />` : '<span>Нет фото</span>';
+      };
+      const metricsHtml = (c) => `
+        <div>Вес: <b>${c.weight ? c.weight + ' кг' : '—'}</b></div>
+        <div>Грудь: <b>${c.chest ? c.chest + ' см' : '—'}</b></div>
+        <div>Талия: <b>${c.waist ? c.waist + ' см' : '—'}</b></div>
+        <div>Бёдра: <b>${c.hips ? c.hips + ' см' : '—'}</b></div>
+      `;
+
+      box.innerHTML = `
+        <div class="cmp-grid">
+          <div class="cmp-col">
+            <select onchange="renderCompare(Number(this.value), ${r})">${opts(l)}</select>
+            <div class="cmp-photo">${photoHtml(cL)}</div>
+            <div class="cmp-metrics">${metricsHtml(cL)}</div>
+          </div>
+          <div class="cmp-col">
+            <select onchange="renderCompare(${l}, Number(this.value))">${opts(r)}</select>
+            <div class="cmp-photo">${photoHtml(cR)}</div>
+            <div class="cmp-metrics">${metricsHtml(cR)}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    async function delCheckin(id, photoPath) {
+      if (photoPath) {
+        await db.storage.from('progress-photos').remove([photoPath]);
+      }
+      await db.from('checkins').delete().eq('id', id);
+      loadCheckins();
+    }
     db.auth.onAuthStateChange((_e, s) => { if (s) checkUser(); });
     checkUser();
   </script>
