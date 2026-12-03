@@ -127,14 +127,31 @@
       <button class="tab-btn" onclick="openTab('settings', this)">Настройки</button>
     </div>
 
-    <div id="tab-home" class="tab-pane active">
+        <div id="tab-home" class="tab-pane active">
       <div style="display:flex;justify-content:space-between;align-items:center;margin:4px 2px 8px;">
         <span style="font-size:11px;font-weight:700;color:var(--muted);letter-spacing:0.6px;text-transform:uppercase;">Твой ритм недели</span>
         <button class="info-btn" style="position:static;transform:none;width:22px;height:22px;font-size:11px;" onclick="toggleGuide(true)" title="Руководство пользователя">i</button>
       </div>
-      <div class="card" style="padding:10px 8px;">
+      <div class="card" style="padding:10px 8px;margin-bottom:12px;">
         <div id="weekGrid" class="week-grid"></div>
         <div id="dayDetail" class="day-detail hide"></div>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div id="statStreak" class="stat-val">0 нед.</div>
+          <div class="stat-lbl">Серия недель</div>
+        </div>
+        <div class="stat-card">
+          <div id="statMonth" class="stat-val">0</div>
+          <div class="stat-lbl">За этот месяц</div>
+        </div>
+        <div class="stat-card">
+          <div id="statTotal" class="stat-val">0</div>
+          <div class="stat-lbl">Всего тренировок</div>
+        </div>
+        <div class="stat-card empty-slot">
+          <span>Место для идеи</span>
+        </div>
       </div>
     </div>
     </div>
