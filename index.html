@@ -4,7 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>YuTo Fit</title>
-  <script>document.write('<scr'+'ipt src="https://unpkg.com"></scr'+'ipt>');</script>
   <style>
     :root {
       --bg: #f5f2eb;
@@ -124,6 +123,14 @@
     </div>
   </div>
   <script>
+    document.write(
+      '<script src="' +
+      'https://cdn.jsdelivr.net' +
+      '/npm/@supabase/supabase-js@2' +
+      '"><\/script>'
+    );
+  </script>
+    <script>
     const db = window.supabase.createClient(
       'https://bduhgyobovdencskopix' + '.supabase.co',
       'sb_publishable_xrDOgK8nZl5aoN5LyljMQA_l1PCv_Nm'
