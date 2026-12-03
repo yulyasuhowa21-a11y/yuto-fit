@@ -365,7 +365,9 @@
         const isSel = key === selectedDayKey;
         const cls = ['day-circle', isToday ? 'today' : '', isDone ? 'done' : '', isSel ? 'selected' : ''].filter(Boolean).join(' ');
         return `<div class="day-col"><span class="day-lbl">${lbl}</span><button class="${cls}" onclick="selectWeekDay('${key}')">${d.getDate()}</button></div>`;
-      }).join('');
+            }).join('');
+      updateHomeStats();
+    }
 
       if (!selectedDayKey) selectedDayKey = todayKey;
       updateDayDetail(byDay);
