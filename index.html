@@ -38,7 +38,7 @@
     header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
     h1 { font-size: 24px; margin: 0; }
     h1 span { color: var(--accent); }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 28px 24px; margin-bottom: 16px; box-shadow: 0 8px 24px rgba(31, 36, 33, 0.05); }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 24px; margin-bottom: 16px; box-shadow: 0 8px 24px rgba(31, 36, 33, 0.05); }
     label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; font-weight: 500; }
     input { width: 100%; padding: 13px 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--input-bg); color: var(--text); font-size: 15px; margin-bottom: 16px; }
     input:focus { outline: none; border-color: var(--accent); background: var(--card); }
@@ -47,7 +47,7 @@
     button:hover { background: var(--accent-hover); }
     .google { background: #FFFFFF; color: #1F2421; border: 1px solid var(--border); margin-top: 10px; display: flex; align-items: center; justify-content: center; gap: 10px; }
     .google:hover { background: #F9F7F4; }
-    .sec { background: transparent; color: var(--muted); margin-top: 10px; font-weight: 500; font-size: 14px; }
+    .sec { background: transparent; color: var(--muted); margin-top: 12px; padding: 4px 0 0; font-weight: 500; font-size: 14px; }
     .sec:hover { background: transparent; color: var(--text); }
     .pill { width: auto; padding: 8px 12px; font-size: 14px; background: var(--sec-bg); color: var(--text); border-radius: 10px; }
     .theme-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
@@ -57,7 +57,7 @@
     .item { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--border); }
     .item:last-child { border-bottom: none; }
     .del { width: auto; background: transparent; color: #EF4444; font-size: 18px; padding: 4px 8px; }
-    .err { color: #EF4444; font-size: 13px; margin-bottom: 12px; text-align: center; }
+    .err { color: #EF4444; font-size: 13px; text-align: center; }
     .hide { display: none; }
   </style>
 </head>
@@ -65,7 +65,7 @@
   <div class="box">
     <div id="authWrap">
       <div class="card">
-        <h2 id="aTitle" style="margin:0 0 20px;font-size:22px;text-align:center;">Войти в YuTo <span style="color:var(--accent);">Fit</span></h2>
+        <h2 id="aTitle" style="margin:0 0 16px;font-size:22px;text-align:center;">Войти в YuTo <span style="color:var(--accent);">Fit</span></h2>
         <div id="aErr" class="err"></div>
         <label>Email</label>
         <input type="email" id="email" placeholder="you@example.com" />
