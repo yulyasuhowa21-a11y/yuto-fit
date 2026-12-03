@@ -145,7 +145,7 @@
         <div class="stats-grid">
           <div class="stat-card">
             <div class="stat-lbl">Серия недель</div>
-            <div id="statStreak" class="stat-val">0 нед.</div>
+            <div id="statStreak" class="stat-val">0</div>
           </div>
           <div class="stat-card">
             <div class="stat-lbl">За этот месяц</div>
@@ -342,12 +342,17 @@
         checkMon.setDate(checkMon.getDate() - 7);
       }
 
-      const wWord = (streak % 10 === 1 && streak % 100 !== 11) ? 'нед.' : 'нед.';
-      elStreak.textContent = `${streak} ${wWord}`;
+   elStreak.textContent = streak;
       elMonth.textContent = monthDays.size;
       elTotal.textContent = uniqueDays.size;
     }
     function renderWeekCalendar() {
+       function goAddWorkout() {
+   const btn = document.querySelectorAll('.tab-btn')[1];
+   openTab('workouts', btn);
+   const inp = document.getElementById('ex');
+   if (inp) setTimeout(() => inp.focus(), 50);
+ }
       const grid = document.getElementById('weekGrid');
       if (!grid) return;
       const now = new Date();
