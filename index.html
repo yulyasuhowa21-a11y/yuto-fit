@@ -115,7 +115,7 @@
   <div id="mainWrap" class="main-box hide">
     <div class="header">
       <h1>YuTo <span>Fit</span></h1>
-      <div id="welcomeText" style="font-size:clamp(13px, 3.6vw, 15px);font-weight:600;color:var(--muted);"></div>
+      <div id="welcomeText" style="font-size:clamp(14px, 3.8vw, 16px);font-weight:600;color:var(--text);"></div>
     </div>
 
     <div class="tabs">
@@ -127,17 +127,14 @@
       <button class="tab-btn" onclick="openTab('settings', this)">Настройки</button>
     </div>
 
-    <div id="tab-home" class="tab-pane active">
-      <div class="card">
-          <div class="hero-head" style="margin-bottom:18px;">
-          <h2 id="dailyQuote" style="margin:0;color:var(--text);font-size:clamp(16px, 4vw, 19px);font-weight:600;line-height:1.4;"></h2>
-          <button class="info-btn" onclick="toggleGuide(true)" title="Руководство пользователя">i</button>
-        </div>
-
-        <div class="week-box">
-          <div class="week-title">Активность на этой неделе</div>
-          <div id="weekGrid" class="week-grid"></div>
-          <div id="dayDetail" class="day-detail">Нажми на любой день недели, чтобы посмотреть активность</div>
+        <div id="tab-home" class="tab-pane active">
+      <div class="card" style="padding:14px 16px;">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div class="week-box" style="flex:1;margin:0;padding:10px 8px;max-width:none;">
+            <div id="weekGrid" class="week-grid"></div>
+            <div id="dayDetail" class="day-detail hide"></div>
+          </div>
+          <button class="info-btn" style="position:static;transform:none;flex-shrink:0;" onclick="toggleGuide(true)" title="Руководство пользователя">i</button>
         </div>
       </div>
     </div>
