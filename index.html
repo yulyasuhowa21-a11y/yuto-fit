@@ -115,6 +115,7 @@
   <div id="mainWrap" class="main-box hide">
     <div class="header">
       <h1>YuTo <span>Fit</span></h1>
+      <div id="welcomeText" style="font-size:clamp(13px, 3.6vw, 15px);font-weight:600;color:var(--muted);"></div>
     </div>
 
     <div class="tabs">
@@ -128,11 +129,10 @@
 
     <div id="tab-home" class="tab-pane active">
       <div class="card">
-        <div class="hero-head">
-          <h2 id="welcomeText" style="margin:0;color:var(--text);font-size:21px;">Добро пожаловать!</h2>
+          <div class="hero-head" style="margin-bottom:18px;">
+          <h2 id="dailyQuote" style="margin:0;color:var(--text);font-size:clamp(16px, 4vw, 19px);font-weight:600;line-height:1.4;"></h2>
           <button class="info-btn" onclick="toggleGuide(true)" title="Руководство пользователя">i</button>
         </div>
-        <div id="dailyQuote" class="quote-text"></div>
 
         <div class="week-box">
           <div class="week-title">Активность на этой неделе</div>
