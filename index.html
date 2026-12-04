@@ -91,7 +91,7 @@
     .modal-bg { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 50; }
     .modal-bg.hide { display: none; }
     .modal-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; max-width: 460px; width: 100%; padding: 22px; box-shadow: 0 12px 32px rgba(0,0,0,0.2); }
-     .sub-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; background: var(--bg); padding: 4px; border-radius: 10px; border: 1px solid var(--border); margin-bottom: 14px; }
+      .sub-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding-bottom: 12px; margin-bottom: 14px; border-bottom: 1px solid var(--border); }
  .sub-btn { height: 28px; padding: 0 6px; background: transparent; border: none; border-radius: 7px; color: var(--muted); font-size: 12px; font-weight: 500; cursor: pointer; }
     .sub-btn.active { background: rgba(224, 122, 95, 0.18); color: var(--text); border: none; font-weight: 700; }
     body.dark .sub-btn.active { background: rgba(46, 213, 156, 0.18); }
@@ -120,6 +120,7 @@
  #numpad-box { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10050; background: #eceae2; border-top: 1px solid #dcd9cf; padding: 12px 6px 28px; user-select: none; -webkit-user-select: none; box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.14); display: none; }
  body.dark #numpad-box { background: #0f172a; border-top-color: #334155; box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.55); }
  .np-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px 6px; }
+ .np-bottom-row { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
  .np-key { height: 52px; border: none; border-radius: 8px; background: #fbfaf7; color: #1f2421; font-size: 21px; font-weight: 500; display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.22); cursor: pointer; padding: 0; -webkit-tap-highlight-color: transparent; }
  body.dark .np-key { background: #1e293b; color: #f8fafc; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.5); }
  .np-key:active { background: var(--accent) !important; color: var(--accent-text) !important; }
