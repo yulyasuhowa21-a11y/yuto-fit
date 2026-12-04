@@ -126,6 +126,17 @@
  .np-key.wide { background: #e0ddd3; font-size: 14px; font-weight: 600; }
  body.dark .np-key.wide { background: #334155; }
  .np-key.done { background: var(--accent) !important; color: var(--accent-text) !important; font-size: 20px; font-weight: 700; }
+    .ci-date-bar { display: flex; justify-content: space-between; align-items: center; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; margin-bottom: 12px; cursor: pointer; font-size: 13px; }
+    .ci-date-bar span { color: var(--muted); }
+    .ci-date-bar strong { color: var(--text); font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
+    .cal-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 12px; }
+    .cal-nav { width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 16px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .cal-sel { padding: 6px 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 14px; font-weight: 600; }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
+    .cal-dow { font-size: 11px; font-weight: 600; color: var(--muted); padding-bottom: 4px; }
+    .cal-day { height: 36px; border-radius: 8px; border: 1px solid transparent; background: transparent; color: var(--text); font-size: 14px; font-weight: 500; cursor: pointer; }
+    .cal-day.today { border-color: var(--accent); }
+    .cal-day.sel { background: var(--accent); color: var(--accent-text); font-weight: 700; }
     .hide { display: none; }
   </style>
 </head>
@@ -225,6 +236,10 @@
         </div>
 
         <div id="sub-checkin" class="sub-pane active">
+        <div class="ci-date-bar" onclick="openCiCalModal()">
+         <span>Дата чек-ина</span>
+         <strong><span id="ciDateText" style="color:var(--text);">Сегодня</span> ▾</strong>
+       </div>
           <div class="ci-grid">
             <div><label>Вес (кг)</label><input type="text" readonly class="num-field" id="ciWeight" placeholder="58.5" data-decimal="1" /></div>
             <div><label>Грудь (см)</label><input type="text" readonly class="num-field" id="ciChest" placeholder="86" data-decimal="1" /></div>
@@ -302,6 +317,31 @@
       </div>
     </div>
   </div>
+        <div style="margin-top:16px;">
+        <button class="primary" onclick="toggleGuide(false)">Понятно</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="ciCalModal" class="modal-bg hide" onclick="if(event.target===this)closeCiCalModal()">
+    <div class="modal-card" style="padding:18px;max-width:360px;">
+      <div class="cal-head">
+        <button type="button" class="cal-nav" onclick="shiftCiCalMonth(-1)">‹</button>
+        <div style="display:flex;gap:6px;flex:1;justify-content:center;">
+          <select id="calMonthSel" class="cal-sel" onchange="onCiCalSelectChange()"></select>
+          <select id="calYearSel" class="cal-sel" onchange="onCiCalSelectChange()"></select>
+        </div>
+        <button type="button" class="cal-nav" onclick="shiftCiCalMonth(1)">›</button>
+      </div>
+      <div class="cal-grid" id="ciCalGrid"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px;">
+        <button type="button" class="t-opt" onclick="pickCiToday()">Сегодня</button>
+        <button type="button" class="primary" style="padding:10px;" onclick="closeCiCalModal()">Готово</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="numpad-box"></div>
     <div id="numpad-box"></div>
   <script>
     document.write(
