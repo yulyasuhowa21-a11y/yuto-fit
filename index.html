@@ -1057,10 +1057,30 @@
 
             const isTouchDevice = () => window.matchMedia('(pointer: coarse)').matches;
 
-      if (!isTouchDevice()) {
-        document.querySelectorAll('.num-field').forEach(el => {
+           if (!isTouchDevice()) {
+        const fields = Array.from(document.querySelectorAll('.num-field'));
+        fields.forEach((el, idx) => {
           el.removeAttribute('readonly');
           el.setAttribute('inputmode', 'decimal');
+          el.addEventListener('keydown', (e) => {
+            const len = el.value.length;
+            const atStart = el.selectionStart === 0 && el.selectionEnd === 0;
+            const atEnd = el.selectionStart === len && el.selectionEnd === len;
+
+            if ((e.key === 'ArrowRight' && atEnd) || e.key === 'Enter') {
+              e.preventDefault();
+              const next = fields[idx + 1];
+              if (next) { next.focus(); next.setSelectionRange(0, 0); }
+            } else if (e.key === 'ArrowLeft' && atStart) {
+              e.preventDefault();
+              const prev = fields[idx - 1];
+              if (prev) {
+                prev.focus();
+                const pLen = prev.value.length;
+                prev.setSelectionRange(pLen, pLen);
+              }
+            }
+          });
         });
       }
 
