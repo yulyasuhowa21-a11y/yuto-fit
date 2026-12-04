@@ -815,7 +815,7 @@
       }
 
       const firstValid = uploadedPaths.find(Boolean) || null;
-      const { error } = await db.from('checkins').insert([{
+        const { error } = await db.from('checkins').insert([{
         user_id: user.id,
         weight,
         chest,
@@ -824,7 +824,8 @@
         thigh,
         arm,
         photo_path: firstValid,
-        photo_paths: uploadedPaths
+        photo_paths: uploadedPaths,
+        created_at: selectedCiDate.toISOString()
       }]);
 
       btn.disabled = false;
@@ -835,6 +836,7 @@
       } else {
         ['ciWeight', 'ciChest', 'ciWaist', 'ciHips', 'ciThigh', 'ciArm'].forEach(id => document.getElementById(id).value = '');
         slotPhotoFiles = [null, null, null, null];
+        pickCiToday();
         renderPhotoGrid();
         await loadCheckins();
         openSubTab('diary', document.querySelectorAll('.sub-btn')[2]);
