@@ -114,17 +114,18 @@
     .ci-item:last-child { border-bottom: none; }
     .ci-thumb { width: 46px; height: 58px; border-radius: 8px; background: var(--bg); border: 1px solid var(--border); flex-shrink: 0; overflow: hidden; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 11px; }
     .ci-thumb img { width: 100%; height: 100%; object-fit: cover; }
-    .num-field.kb-active { border-color: var(--accent) !important; box-shadow: 0 0 0 2px rgba(224, 122, 95, 0.25); }
-    body.dark .num-field.kb-active { box-shadow: 0 0 0 2px rgba(46, 213, 156, 0.25); }
-    #numpad-box { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10050; background: #eceae2; border-top: 1px solid #dcd9cf; padding: 12px 6px 28px; user-select: none; -webkit-user-select: none; box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.14); display: none; }
-    body.dark #numpad-box { background: #0f172a; border-top-color: #334155; box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.55); }
-    .np-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px 6px; }
-    .np-key { height: 52px; border: none; border-radius: 8px; background: #fbfaf7; color: #1f2421; font-size: 21px; font-weight: 500; display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.22); cursor: pointer; padding: 0; -webkit-tap-highlight-color: transparent; }
-    body.dark .np-key { background: #1e293b; color: #f8fafc; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.5); }
-    .np-key:active { background: var(--accent) !important; color: var(--accent-text) !important; }
-    .np-key.wide { background: #e0ddd3; font-size: 15px; font-weight: 600; }
-    body.dark .np-key.wide { background: #334155; }
-    .np-key.done { height: 100%; grid-row: span 2; background: var(--accent) !important; color: var(--accent-text) !important; font-size: 22px; font-weight: 700; }
+     .num-field:focus { outline: none; border-color: var(--border); }
+ .num-field.kb-active { border-color: var(--accent) !important; box-shadow: 0 0 0 2px rgba(224, 122, 95, 0.25); }
+ body.dark .num-field.kb-active { box-shadow: 0 0 0 2px rgba(46, 213, 156, 0.25); }
+ #numpad-box { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10050; background: #eceae2; border-top: 1px solid #dcd9cf; padding: 12px 6px 28px; user-select: none; -webkit-user-select: none; box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.14); display: none; }
+ body.dark #numpad-box { background: #0f172a; border-top-color: #334155; box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.55); }
+ .np-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px 6px; }
+ .np-key { height: 52px; border: none; border-radius: 8px; background: #fbfaf7; color: #1f2421; font-size: 21px; font-weight: 500; display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.22); cursor: pointer; padding: 0; -webkit-tap-highlight-color: transparent; }
+ body.dark .np-key { background: #1e293b; color: #f8fafc; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.5); }
+ .np-key:active { background: var(--accent) !important; color: var(--accent-text) !important; }
+ .np-key.wide { background: #e0ddd3; font-size: 14px; font-weight: 600; }
+ body.dark .np-key.wide { background: #334155; }
+ .np-key.done { background: var(--accent) !important; color: var(--accent-text) !important; font-size: 20px; font-weight: 700; }
     .hide { display: none; }
   </style>
 </head>
@@ -854,7 +855,7 @@
       loadCheckins();
     }
     renderPhotoGrid();
-     (function initCustomNumpad() {
+         (function initCustomNumpad() {
       const box = document.getElementById('numpad-box');
       if (!box) return;
       let activeField = null;
@@ -864,9 +865,9 @@
 
       const keys = [
         '1', '2', '3', 'BACK',
-        '4', '5', '6', 'NEXT',
-        '7', '8', '9', 'DONE',
-        '.', '0'
+        '4', '5', '6', 'PREV',
+        '7', '8', '9', 'NEXT',
+        '.', '0', 'DONE'
       ];
 
       keys.forEach(k => {
@@ -876,15 +877,16 @@
         if (k === 'BACK') {
           btn.classList.add('wide');
           btn.innerHTML = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 5H9l-7 7 7 7h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1z"/><line x1="18" y1="9" x2="12" y2="15"/><line x1="12" y1="9" x2="18" y2="15"/></svg>';
+        } else if (k === 'PREV') {
+          btn.classList.add('wide');
+          btn.textContent = '← Назад';
         } else if (k === 'NEXT') {
           btn.classList.add('wide');
           btn.textContent = 'Далее →';
         } else if (k === 'DONE') {
           btn.classList.add('done');
-          btn.textContent = '✓';
-        } else if (k === '0') {
           btn.style.gridColumn = 'span 2';
-          btn.textContent = '0';
+          btn.textContent = '✓';
         } else {
           btn.textContent = k;
         }
@@ -899,13 +901,14 @@
           if (k === 'BACK') {
             activeField.value = val.slice(0, -1);
             holdTimer = setTimeout(() => { if (activeField) activeField.value = ''; }, 450);
-          } else if (k === 'NEXT') {
+          } else if (k === 'PREV' || k === 'NEXT') {
             const pane = activeField.closest('.tab-pane');
             const fields = pane ? Array.from(pane.querySelectorAll('.num-field')) : [];
             const idx = fields.indexOf(activeField);
-            if (idx !== -1 && idx + 1 < fields.length) {
-              openNumpad(fields[idx + 1]);
-            } else {
+            const targetIdx = k === 'NEXT' ? idx + 1 : idx - 1;
+            if (idx !== -1 && targetIdx >= 0 && targetIdx < fields.length) {
+              openNumpad(fields[targetIdx]);
+            } else if (k === 'NEXT') {
               closeNumpad();
             }
           } else if (k === 'DONE') {
@@ -930,6 +933,7 @@
       box.appendChild(grid);
 
       function openNumpad(inp) {
+        if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
         document.querySelectorAll('.num-field.kb-active').forEach(el => el.classList.remove('kb-active'));
         activeField = inp;
         activeField.classList.add('kb-active');
@@ -944,6 +948,7 @@
       }
 
       function closeNumpad() {
+        if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
         document.querySelectorAll('.num-field.kb-active').forEach(el => el.classList.remove('kb-active'));
         activeField = null;
         box.style.display = 'none';
