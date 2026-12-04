@@ -91,10 +91,9 @@
     .modal-bg { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 50; }
     .modal-bg.hide { display: none; }
     .modal-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; max-width: 460px; width: 100%; padding: 22px; box-shadow: 0 12px 32px rgba(0,0,0,0.2); }
-      .sub-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding-bottom: 12px; margin-bottom: 14px; border-bottom: 1px solid var(--border); }
- .sub-btn { height: 28px; padding: 0 6px; background: transparent; border: none; border-radius: 7px; color: var(--muted); font-size: 12px; font-weight: 500; cursor: pointer; }
-    .sub-btn.active { background: rgba(224, 122, 95, 0.18); color: var(--text); border: none; font-weight: 700; }
-    body.dark .sub-btn.active { background: rgba(46, 213, 156, 0.18); }
+     .sub-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: -14px -14px 14px; border-bottom: 1px solid var(--border); }
+ .sub-btn { height: 42px; padding: 0 6px; background: transparent; border: none; border-bottom: 2.5px solid transparent; border-radius: 0; color: var(--muted); font-size: 13px; font-weight: 500; cursor: pointer; margin-bottom: -1px; }
+ .sub-btn.active { background: transparent; color: var(--text); border-bottom-color: var(--accent); font-weight: 700; }
     .sub-pane { display: none; }
     .sub-pane.active { display: block; }
      .ci-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
