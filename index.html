@@ -317,12 +317,7 @@
       </div>
     </div>
   </div>
-        <div style="margin-top:16px;">
-        <button class="primary" onclick="toggleGuide(false)">Понятно</button>
-      </div>
-    </div>
-  </div>
-
+  
   <div id="ciCalModal" class="modal-bg hide" onclick="if(event.target===this)closeCiCalModal()">
     <div class="modal-card" style="padding:18px;max-width:360px;">
       <div class="cal-head">
@@ -636,6 +631,92 @@
     let activeUploadSlot = 0;
     let signedPhotoUrls = {};
 
+    let selectedCiDate = new Date();
+    let calViewYear = selectedCiDate.getFullYear();
+    let calViewMonth = selectedCiDate.getMonth();
+    const CAL_MONTHS = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
+
+    function updateCiDateLabel() {
+      const el = document.getElementById('ciDateText');
+      if (!el) return;
+      const now = new Date();
+      const isToday = getDateKey(selectedCiDate) === getDateKey(now);
+      const formatted = selectedCiDate.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short', year: 'numeric' });
+      el.textContent = isToday ? `Сегодня (${formatted})` : formatted;
+    }
+
+    function openCiCalModal() {
+      calViewYear = selectedCiDate.getFullYear();
+      calViewMonth = selectedCiDate.getMonth();
+      const mSel = document.getElementById('calMonthSel');
+      const ySel = document.getElementById('calYearSel');
+      if (mSel && !mSel.options.length) {
+        mSel.innerHTML = CAL_MONTHS.map((m, i) => `<option value="${i}">${m}</option>`).join('');
+      }
+      if (ySel && !ySel.options.length) {
+        let yrs = '';
+        for (let y = 2000; y <= 2100; y++) yrs += `<option value="${y}">${y}</option>`;
+        ySel.innerHTML = yrs;
+      }
+      renderCiCal();
+      document.getElementById('ciCalModal').classList.remove('hide');
+    }
+
+    function closeCiCalModal() {
+      document.getElementById('ciCalModal').classList.add('hide');
+    }
+
+    function shiftCiCalMonth(delta) {
+      calViewMonth += delta;
+      if (calViewMonth < 0) { calViewMonth = 11; calViewYear = Math.max(2000, calViewYear - 1); }
+      if (calViewMonth > 11) { calViewMonth = 0; calViewYear = Math.min(2100, calViewYear + 1); }
+      renderCiCal();
+    }
+
+    function onCiCalSelectChange() {
+      calViewMonth = parseInt(document.getElementById('calMonthSel').value, 10);
+      calViewYear = parseInt(document.getElementById('calYearSel').value, 10);
+      renderCiCal();
+    }
+
+    function pickCiDay(day) {
+      selectedCiDate = new Date(calViewYear, calViewMonth, day, 12, 0, 0);
+      updateCiDateLabel();
+      renderCiCal();
+    }
+
+    function pickCiToday() {
+      selectedCiDate = new Date();
+      calViewYear = selectedCiDate.getFullYear();
+      calViewMonth = selectedCiDate.getMonth();
+      updateCiDateLabel();
+      renderCiCal();
+    }
+
+    function renderCiCal() {
+      document.getElementById('calMonthSel').value = calViewMonth;
+      document.getElementById('calYearSel').value = calViewYear;
+      const grid = document.getElementById('ciCalGrid');
+      const dows = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
+      let html = dows.map(d => `<div class="cal-dow">${d}</div>`).join('');
+
+      const firstDay = new Date(calViewYear, calViewMonth, 1).getDay();
+      const offset = firstDay === 0 ? 6 : firstDay - 1;
+      for (let i = 0; i < offset; i++) html += '<div></div>';
+
+      const daysInMonth = new Date(calViewYear, calViewMonth + 1, 0).getDate();
+      const todayKey = getDateKey(new Date());
+      const selKey = getDateKey(selectedCiDate);
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const k = getDateKey(new Date(calViewYear, calViewMonth, d));
+        const cls = ['cal-day', k === todayKey ? 'today' : '', k === selKey ? 'sel' : ''].filter(Boolean).join(' ');
+        html += `<button type="button" class="${cls}" onclick="pickCiDay(${d})">${d}</button>`;
+      }
+      grid.innerHTML = html;
+    }
+    updateCiDateLabel();
+    
     function openSubTab(name, btn) {
       document.querySelectorAll('.sub-btn').forEach(b => b.classList.remove('active'));
       document.querySelectorAll('.sub-pane').forEach(p => p.classList.remove('active'));
