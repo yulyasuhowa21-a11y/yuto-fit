@@ -94,9 +94,10 @@
     .modal-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; max-width: 460px; width: 100%; padding: 22px; box-shadow: 0 12px 32px rgba(0,0,0,0.2); }
     .modal-bg.kb-open { align-items: flex-end; padding-top: calc(env(safe-area-inset-top, 0px) + 12px); padding-bottom: 282px; }
     .modal-bg.kb-open .modal-card { max-height: 100% !important; }
-.sub-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: -14px -14px 10px; border-bottom: 1px solid var(--border); }
- .sub-btn { height: 42px; padding: 2px 6px 0; background: transparent; border: none; border-bottom: 2.5px solid transparent; border-radius: 0; color: var(--muted); font-size: 13px; font-weight: 500; cursor: pointer; margin-bottom: -1px; display: flex; align-items: center; justify-content: center; line-height: 1; }
- .sub-btn.active { background: transparent; color: var(--text); border-bottom-color: var(--accent); font-weight: 700; }
+     .sub-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: -14px -14px 10px; border-bottom: 1px solid var(--border); }
+ .sub-btn { position: relative; height: 42px; padding: 3px 6px 0; background: transparent; border: none; border-radius: 0; color: var(--muted); font-size: 13px; font-weight: 500; cursor: pointer; display: flex; align-items: center; justify-content: center; line-height: 1; }
+ .sub-btn.active { background: transparent; color: var(--text); font-weight: 700; }
+ .sub-btn.active::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2.5px; background: var(--accent); }
     .sub-pane { display: none; }
     .sub-pane.active { display: block; }
      .ci-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
@@ -264,7 +265,7 @@
         <div class="sub-tabs">
           <button class="sub-btn active" id="subBtnCheckin" onclick="openSubTab('checkin', this)">Замеры</button>
           <button class="sub-btn" onclick="openSubTab('compare', this)">Сравнение</button>
-          <button class="sub-btn" onclick="openSubTab('diary', this)">История</button>
+          <button class="sub-btn" onclick="openSubTab('diary', this)">Все замеры</button>
         </div>
 
         <div id="sub-checkin" class="sub-pane active">
