@@ -667,9 +667,10 @@
       if (mSel && !mSel.options.length) {
         mSel.innerHTML = CAL_MONTHS.map((m, i) => `<option value="${i}">${m}</option>`).join('');
       }
-      if (ySel && !ySel.options.length) {
+          const maxYear = new Date().getFullYear();
+      if (ySel) {
         let yrs = '';
-        for (let y = 2000; y <= 2100; y++) yrs += `<option value="${y}">${y}</option>`;
+        for (let y = 2000; y <= maxYear; y++) yrs += `<option value="${y}">${y}</option>`;
         ySel.innerHTML = yrs;
       }
       renderCiCal();
@@ -707,8 +708,16 @@
       renderCiCal();
     }
 
-    function renderCiCal() {
-      document.getElementById('calMonthSel').value = calViewMonth;
+       function renderCiCal() {
+      const nowInit = new Date();
+      if (calViewYear === nowInit.getFullYear() && calViewMonth > nowInit.getMonth()) {
+        calViewMonth = nowInit.getMonth();
+      }
+      const mSelEl = document.getElementById('calMonthSel');
+      Array.from(mSelEl.options).forEach((opt, idx) => {
+        opt.disabled = (calViewYear === nowInit.getFullYear() && idx > nowInit.getMonth());
+      });
+      mSelEl.value = calViewMonth;
       document.getElementById('calYearSel').value = calViewYear;
       const grid = document.getElementById('ciCalGrid');
       const dows = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
