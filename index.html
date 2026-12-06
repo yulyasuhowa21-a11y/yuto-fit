@@ -129,14 +129,27 @@
     .ci-date-bar { display: flex; justify-content: space-between; align-items: center; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; margin-bottom: 12px; cursor: pointer; font-size: 13px; }
     .ci-date-bar span { color: var(--muted); }
     .ci-date-bar strong { color: var(--text); font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
-    .cal-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 12px; }
-    .cal-nav { width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 16px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; }
-    .cal-sel { padding: 6px 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 14px; font-weight: 600; }
-    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); grid-template-rows: auto repeat(6, 36px); gap: 4px; text-align: center; }
-    .cal-dow { font-size: 11px; font-weight: 600; color: var(--muted); padding-bottom: 4px; }
-    .cal-day { height: 36px; border-radius: 8px; border: 1px solid transparent; background: transparent; color: var(--text); font-size: 14px; font-weight: 500; cursor: pointer; }
-    .cal-day.today { border-color: var(--accent); }
-    .cal-day.sel { background: var(--accent); color: var(--accent-text); font-weight: 700; }
+    .cal-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+    .cal-nav { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 16px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .cal-nav:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+    .cal-nav:disabled { opacity: 0.35; cursor: default; }
+    .cal-sel-wrap { position: relative; display: inline-flex; align-items: center; }
+    .cal-sel { appearance: none; -webkit-appearance: none; padding: 6px 24px 6px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 14px; font-weight: 600; cursor: pointer; }
+    .cal-sel:focus { outline: none; border-color: var(--accent); }
+    .cal-sel-wrap::after { content: '▾'; position: absolute; right: 9px; font-size: 11px; color: var(--muted); pointer-events: none; }
+    .cal-box { background: var(--bg); border: 1px solid var(--border); border-radius: 14px; padding: 12px 8px; }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); grid-template-rows: auto repeat(6, 36px); gap: 4px; justify-items: center; align-items: center; }
+    .cal-dow { font-size: 11px; font-weight: 600; color: var(--muted); padding-bottom: 2px; }
+    .cal-day { width: 32px; height: 32px; border-radius: 50%; border: 1.5px solid var(--border); background: var(--bg); color: var(--text); font-size: 12px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0; }
+    .cal-day.today { border: 2px solid var(--accent); }
+    .cal-day.done { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+    .cal-day.selected { box-shadow: 0 0 0 3px rgba(224, 122, 95, 0.25); }
+    body.dark .cal-day.selected { box-shadow: 0 0 0 3px rgba(46, 213, 156, 0.25); }
+    .cal-day.selected:not(.done) { background: rgba(224, 122, 95, 0.16); }
+    body.dark .cal-day.selected:not(.done) { background: rgba(46, 213, 156, 0.16); }
+    .cal-day:disabled { opacity: 0.3; border-color: transparent; cursor: default; }
+    .cal-today-btn { width: 100%; padding: 10px 8px; border-radius: 8px; background: var(--card); border: 1.5px solid var(--accent); color: var(--accent); font-size: 14px; font-weight: 600; cursor: pointer; }
+    .cal-today-btn.is-today { border-color: var(--border); color: var(--muted); font-weight: 500; opacity: 0.65; cursor: default; }
     .hide { display: none; }
   </style>
 </head>
@@ -318,24 +331,25 @@
     </div>
   </div>
   
-  <div id="ciCalModal" class="modal-bg hide" onclick="if(event.target===this)closeCiCalModal()">
-    <div class="modal-card" style="padding:18px;max-width:360px;">
+    <div id="ciCalModal" class="modal-bg hide" onclick="if(event.target===this)closeCiCalModal()">
+    <div class="modal-card" style="padding:18px;max-width:350px;">
       <div class="cal-head">
         <button type="button" class="cal-nav" onclick="shiftCiCalMonth(-1)">‹</button>
-        <div style="display:flex;gap:6px;flex:1;justify-content:center;">
-          <select id="calMonthSel" class="cal-sel" onchange="onCiCalSelectChange()"></select>
-          <select id="calYearSel" class="cal-sel" onchange="onCiCalSelectChange()"></select>
+        <div style="display:flex;gap:6px;justify-content:center;">
+          <div class="cal-sel-wrap"><select id="calMonthSel" class="cal-sel" onchange="onCiCalSelectChange()"></select></div>
+          <div class="cal-sel-wrap"><select id="calYearSel" class="cal-sel" onchange="onCiCalSelectChange()"></select></div>
         </div>
-        <button type="button" class="cal-nav" onclick="shiftCiCalMonth(1)">›</button>
+        <button type="button" class="cal-nav" id="calNextBtn" onclick="shiftCiCalMonth(1)">›</button>
       </div>
-      <div class="cal-grid" id="ciCalGrid"></div>
+      <div class="cal-box">
+        <div class="cal-grid" id="ciCalGrid"></div>
+      </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px;">
-        <button type="button" class="t-opt" onclick="pickCiToday()">Сегодня</button>
+        <button type="button" class="cal-today-btn" id="ciTodayBtn" onclick="pickCiToday()">Сегодня</button>
         <button type="button" class="primary" style="padding:10px;" onclick="closeCiCalModal()">Готово</button>
       </div>
     </div>
   </div>
-
   <div id="numpad-box"></div>
     <div id="numpad-box"></div>
   <script>
@@ -700,18 +714,37 @@
       const dows = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
       let html = dows.map(d => `<div class="cal-dow">${d}</div>`).join('');
 
+      const ciDays = new Set((allCheckins || []).map(c => getDateKey(new Date(c.created_at))));
+
       const firstDay = new Date(calViewYear, calViewMonth, 1).getDay();
       const offset = firstDay === 0 ? 6 : firstDay - 1;
       for (let i = 0; i < offset; i++) html += '<div></div>';
 
       const daysInMonth = new Date(calViewYear, calViewMonth + 1, 0).getDate();
-      const todayKey = getDateKey(new Date());
+      const now = new Date();
+      const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+      const todayKey = getDateKey(now);
       const selKey = getDateKey(selectedCiDate);
 
+      const nextBtn = document.getElementById('calNextBtn');
+      if (nextBtn) {
+        nextBtn.disabled = (calViewYear > now.getFullYear()) || (calViewYear === now.getFullYear() && calViewMonth >= now.getMonth());
+      }
+
+      const todayBtn = document.getElementById('ciTodayBtn');
+      if (todayBtn) {
+        todayBtn.classList.toggle('is-today', selKey === todayKey);
+      }
+
       for (let d = 1; d <= daysInMonth; d++) {
-        const k = getDateKey(new Date(calViewYear, calViewMonth, d));
-        const cls = ['cal-day', k === todayKey ? 'today' : '', k === selKey ? 'sel' : ''].filter(Boolean).join(' ');
-        html += `<button type="button" class="${cls}" onclick="pickCiDay(${d})">${d}</button>`;
+        const dObj = new Date(calViewYear, calViewMonth, d);
+        const k = getDateKey(dObj);
+        const isFuture = dObj.getTime() > todayStart;
+        const isToday = k === todayKey;
+        const isDone = ciDays.has(k);
+        const isSel = k === selKey;
+        const cls = ['cal-day', isToday ? 'today' : '', isDone ? 'done' : '', isSel ? 'selected' : ''].filter(Boolean).join(' ');
+        html += `<button type="button" class="${cls}" ${isFuture ? 'disabled' : `onclick="pickCiDay(${d})"`}>${d}</button>`;
       }
       grid.innerHTML = html;
     }
