@@ -91,6 +91,8 @@
     .modal-bg { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 50; }
     .modal-bg.hide { display: none; }
     .modal-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; max-width: 460px; width: 100%; padding: 22px; box-shadow: 0 12px 32px rgba(0,0,0,0.2); }
+    .modal-bg.kb-open { align-items: flex-start; padding-top: calc(env(safe-area-inset-top, 0px) + 12px); }
+    .modal-bg.kb-open .modal-card { max-height: calc(100dvh - 285px) !important; }
      .sub-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: -14px -14px 14px; border-bottom: 1px solid var(--border); }
  .sub-btn { height: 42px; padding: 0 6px; background: transparent; border: none; border-bottom: 2.5px solid transparent; border-radius: 0; color: var(--muted); font-size: 13px; font-weight: 500; cursor: pointer; margin-bottom: -1px; }
  .sub-btn.active { background: transparent; color: var(--text); border-bottom-color: var(--accent); font-weight: 700; }
@@ -362,7 +364,7 @@
       </div>
     </div>
   </div>
-    <div id="ciDetailModal" class="modal-bg hide" onclick="if(event.target===this)closeCiDetailModal()">
+    <div id="ciDetailModal" class="modal-bg hide" onpointerdown="if(event.target===this)closeCiDetailModal()">
     <div class="modal-card" style="padding:18px;max-width:420px;max-height:88vh;overflow-y:auto;">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
         <h3 id="ciDetailTitle" style="margin:0;font-size:18px;">Замер</h3>
@@ -1616,14 +1618,18 @@
         });
       }
 
-      function openNumpad(inp) {
+            function openNumpad(inp) {
         if (!isTouchDevice()) return;
         if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
         document.querySelectorAll('.num-field.kb-active').forEach(el => el.classList.remove('kb-active'));
+        document.querySelectorAll('.modal-bg.kb-open').forEach(el => el.classList.remove('kb-open'));
         activeField = inp;
         activeField.classList.add('kb-active');
+        const modalBg = activeField.closest('.modal-bg');
+        if (modalBg) modalBg.classList.add('kb-open');
         box.style.display = 'block';
         setTimeout(() => {
+          if (modalBg) return;
           const rect = activeField.getBoundingClientRect();
           const kbTop = box.getBoundingClientRect().top;
           if (rect.bottom > kbTop - 16) {
@@ -1635,6 +1641,7 @@
       function closeNumpad() {
         if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
         document.querySelectorAll('.num-field.kb-active').forEach(el => el.classList.remove('kb-active'));
+        document.querySelectorAll('.modal-bg.kb-open').forEach(el => el.classList.remove('kb-open'));
         activeField = null;
         box.style.display = 'none';
       }
