@@ -115,6 +115,7 @@
     .cmp-photo { width: 100%; aspect-ratio: 9/16; border-radius: 8px; background: var(--card); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; overflow: hidden; color: var(--muted); font-size: 12px; margin-bottom: 8px; }
     .cmp-photo img { width: 100%; height: 100%; object-fit: cover; }
     .cmp-metrics { font-size: 12px; line-height: 1.5; color: var(--text); }
+    #tab-body.active { flex: 1; }
     #ciList, #sub-compare { max-height: calc(100dvh - 205px - env(safe-area-inset-bottom, 0px)); overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding-right: 2px; }
     #sub-checkin.kb-scroll { max-height: calc(100dvh - 205px - env(safe-area-inset-bottom, 0px)); overflow-y: auto; overscroll-behavior: contain; padding-bottom: 245px; }
     #list { max-height: calc(100dvh - 450px - env(safe-area-inset-bottom, 0px)); overflow-y: auto; overscroll-behavior: contain; }
@@ -892,8 +893,8 @@
       if (name !== 'compare') resetCompareSelection();
     }
 
-    (function initSubTabSwipe() {
-      const card = document.querySelector('#tab-body .card');
+       (function initSubTabSwipe() {
+      const card = document.getElementById('tab-body');
       if (!card) return;
       const order = ['checkin', 'compare', 'diary'];
       let startX = 0, startY = 0;
