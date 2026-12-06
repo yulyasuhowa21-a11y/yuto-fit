@@ -1112,15 +1112,11 @@
 
       const SILHOUETTE_SVG = `<svg width="24" height="44" viewBox="0 0 24 44" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.55;"><circle cx="12" cy="6" r="3.5"/><path d="M7.5 14.5C7.5 12.5 9.5 11.5 12 11.5C14.5 11.5 16.5 12.5 16.5 14.5L17.5 23H15L14.2 39H12.5L12 27L11.5 39H9.8L9 23H6.5L7.5 14.5Z"/></svg>`;
 
-    function fmtCiMetrics(c) {
-      const parts = [];
-      if (c.weight) parts.push(`Вес ${c.weight} кг`);
-      if (c.chest) parts.push(`Грудь ${c.chest}`);
-      if (c.waist) parts.push(`Талия ${c.waist}`);
-      if (c.hips) parts.push(`Бёдра ${c.hips}`);
-      if (c.thigh) parts.push(`Нога ${c.thigh}`);
-      if (c.arm) parts.push(`Рука ${c.arm}`);
-      return parts.join(' · ') || 'Только фото';
+        function fmtCiMetrics(c) {
+      const v = (val, unit) => (val !== null && val !== undefined && val !== '') ? `${val}${unit ? ' ' + unit : ''}` : '—';
+      const row1 = `Вес ${v(c.weight, 'кг')} · Грудь ${v(c.chest)} · Талия ${v(c.waist)}`;
+      const row2 = `Бёдра ${v(c.hips)} · Нога ${v(c.thigh)} · Рука ${v(c.arm)}`;
+      return `<div>${row1}</div><div>${row2}</div>`;
     }
 
     function renderDiary() {
@@ -1283,7 +1279,7 @@
       detailEditMode = false;
     }
 
-    function enterCiEditMode() {
+     function enterCiEditMode() {
       const c = allCheckins.find(item => item.id === detailCiId);
       if (!c) return;
       const slots = getCheckinSlots(c);
@@ -1363,44 +1359,41 @@
         </div>`;
       }).join('');
     }
-        function renderCiDetailModal() {
+
+    function renderCiDetailModal() {
       const c = allCheckins.find(item => item.id === detailCiId);
       if (!c) return;
       document.getElementById('ciDetailTitle').textContent = fmtCiDate(c.created_at);
       const body = document.getElementById('ciDetailBody');
 
       if (!detailEditMode) {
-        const metricDefs = [
-          { key: 'weight', label: 'Вес', unit: 'кг' },
-          { key: 'chest', label: 'Грудь', unit: 'см' },
-          { key: 'waist', label: 'Талия', unit: 'см' },
-          { key: 'hips', label: 'Бёдра', unit: 'см' },
-          { key: 'thigh', label: 'Нога', unit: 'см' },
-          { key: 'arm', label: 'Рука', unit: 'см' }
-        ];
-        const filled = metricDefs.filter(m => c[m.key] !== null && c[m.key] !== undefined && c[m.key] !== '');
-        const statsHtml = filled.length
-          ? `<div class="ci-view-grid">${filled.map(m => `<div class="ci-view-stat"><span>${m.label}</span><b>${c[m.key]} ${m.unit}</b></div>`).join('')}</div>`
-          : '';
-
         const slots = getCheckinSlots(c);
-        const hasPhotos = slots.some(p => p && signedPhotoUrls[p]);
-        const photosHtml = hasPhotos
-          ? `<div class="photo-grid" style="margin-bottom:16px;">${PHOTO_SLOTS.map((lbl, idx) => {
-              const p = slots[idx];
-              const u = p ? signedPhotoUrls[p] : null;
-              if (!u) return '';
-              return `<div class="photo-slot" style="border-style:solid;" onclick="openDetailPhotoView(${idx})">
-                <img src="${u}" alt="${lbl}" />
-                <span style="position:absolute;bottom:0;left:0;right:0;background:rgba(15,23,42,0.72);color:#fff;font-size:10px;padding:2px 0;z-index:1;">${lbl}</span>
-              </div>`;
-            }).join('')}</div>`
-          : '';
+        const photosHtml = `<div class="photo-grid" style="margin-bottom:12px;">${PHOTO_SLOTS.map((lbl, idx) => {
+          const p = slots[idx];
+          const u = p ? signedPhotoUrls[p] : null;
+          if (u) {
+            return `<div class="photo-slot" style="border-style:solid;" onclick="openDetailPhotoView(${idx})">
+              <img src="${u}" alt="${lbl}" />
+              <span style="position:absolute;bottom:0;left:0;right:0;background:rgba(15,23,42,0.72);color:#fff;font-size:10px;padding:2px 0;z-index:1;">${lbl}</span>
+            </div>`;
+          }
+          return `<div class="photo-slot" style="opacity:0.45;cursor:default;">
+            <span style="font-size:18px;line-height:1;margin-bottom:4px;">+</span>
+            <span style="font-size:10px;line-height:1.15;">${lbl}</span>
+          </div>`;
+        }).join('')}</div>`;
 
         body.innerHTML = `
-          ${statsHtml}
+          <div class="ci-grid" style="opacity:0.75;">
+            <div><label>Вес (кг)</label><input type="text" disabled value="${c.weight || '—'}" /></div>
+            <div><label>Грудь (см)</label><input type="text" disabled value="${c.chest || '—'}" /></div>
+            <div><label>Талия (см)</label><input type="text" disabled value="${c.waist || '—'}" /></div>
+            <div><label>Бёдра (см)</label><input type="text" disabled value="${c.hips || '—'}" /></div>
+            <div><label>Нога (см)</label><input type="text" disabled value="${c.thigh || '—'}" /></div>
+            <div><label>Рука (см)</label><input type="text" disabled value="${c.arm || '—'}" /></div>
+          </div>
           ${photosHtml}
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px;">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;">
             <button type="button" class="danger-btn" style="width:100%;padding:10px;" onclick="confirmDeleteCheckin('${c.id}')">Удалить</button>
             <button type="button" class="primary" style="padding:10px;" onclick="enterCiEditMode()">Редактировать</button>
           </div>
@@ -1417,7 +1410,7 @@
           </div>
           <input type="file" id="editCiPhotoInput" accept="image/*" class="hide" onchange="handleEditSlotPhotoSelected(this)" />
           <div class="photo-grid" id="editCiPhotoGrid"></div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px;">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;">
             <button type="button" class="t-opt" onclick="detailEditMode=false;renderCiDetailModal()">Отмена</button>
             <button type="button" class="primary" id="saveEditCiBtn" style="padding:10px;" onclick="saveEditedCheckin()">Сохранить</button>
           </div>
