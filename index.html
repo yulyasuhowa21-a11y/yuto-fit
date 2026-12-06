@@ -232,7 +232,7 @@
         <div class="sub-tabs">
           <button class="sub-btn active" id="subBtnCheckin" onclick="openSubTab('checkin', this)">Замеры</button>
           <button class="sub-btn" onclick="openSubTab('compare', this)">Сравнение</button>
-          <button class="sub-btn" onclick="openSubTab('diary', this)">Хроника</button>
+          <button class="sub-btn" onclick="openSubTab('diary', this)">История замеров</button>
         </div>
 
         <div id="sub-checkin" class="sub-pane active">
@@ -839,7 +839,8 @@
         pickCiToday();
         renderPhotoGrid();
         await loadCheckins();
-        openSubTab('diary', document.querySelectorAll('.sub-btn')[2]);
+        btn.innerText = 'Замер сохранён ✓';
+        setTimeout(() => { btn.innerText = '+ Сохранить замер'; }, 1500);
       }
     }
        function getCheckinSlots(c) {
@@ -913,7 +914,7 @@
       }).join('');
     }
 
-       function renderCompare(idxLeft, idxRight, angleIdx) {
+    function renderCompare(idxLeft, idxRight, angleIdx) {
       const box = document.getElementById('cmpContainer');
       if (!box) return;
       if (allCheckins.length < 2) {
@@ -926,7 +927,6 @@
           </div>`;
         return;
       }
-
       const l = idxLeft !== undefined ? idxLeft : allCheckins.length - 1;
       const r = idxRight !== undefined ? idxRight : 0;
       const cL = allCheckins[l];
@@ -934,26 +934,33 @@
       const slotsL = getCheckinSlots(cL);
       const slotsR = getCheckinSlots(cR);
 
+      const anyPhotoAtAll = [0, 1, 2, 3].some(i => !!(slotsL[i] || slotsR[i]));
+
       let activeAngle = angleIdx;
-      if (activeAngle === undefined) {
-        const bothIdx = [0, 1, 2, 3].find(i => slotsL[i] && slotsR[i]);
-        const anyIdx = [0, 1, 2, 3].find(i => slotsL[i] || slotsR[i]);
-        activeAngle = bothIdx !== undefined ? bothIdx : (anyIdx !== undefined ? anyIdx : 0);
+      if (anyPhotoAtAll) {
+        if (activeAngle === undefined || !(slotsL[activeAngle] || slotsR[activeAngle])) {
+          const bothIdx = [0, 1, 2, 3].find(i => slotsL[i] && slotsR[i]);
+          const anyIdx = [0, 1, 2, 3].find(i => slotsL[i] || slotsR[i]);
+          activeAngle = bothIdx !== undefined ? bothIdx : (anyIdx !== undefined ? anyIdx : 0);
+        }
+      } else {
+        activeAngle = -1;
       }
 
       const angleBar = `<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:10px;">
         ${PHOTO_SLOTS.map((lbl, i) => {
           const hasAny = !!(slotsL[i] || slotsR[i]);
-          const isAct = i === activeAngle;
-          return `<button type="button" onclick="renderCompare(${l}, ${r}, ${i})" style="padding:5px 2px;border-radius:7px;border:1.5px solid ${isAct ? 'var(--accent)' : 'var(--border)'};background:${isAct ? 'var(--card)' : 'var(--bg)'};color:var(--text);font-size:10px;font-weight:${isAct ? '700' : '500'};opacity:${hasAny || isAct ? '1' : '0.45'};cursor:pointer;white-space:nowrap;">${lbl}</button>`;
+          const isAct = anyPhotoAtAll && i === activeAngle;
+          return `<button type="button" ${hasAny ? `onclick="renderCompare(${l}, ${r}, ${i})"` : 'disabled'} style="padding:5px 2px;border-radius:7px;border:1.5px solid ${isAct ? 'var(--accent)' : 'var(--border)'};background:${isAct ? 'var(--card)' : 'var(--bg)'};color:var(--text);font-size:10px;font-weight:${isAct ? '700' : '500'};opacity:${hasAny ? '1' : '0.35'};cursor:${hasAny ? 'pointer' : 'default'};white-space:nowrap;">${lbl}</button>`;
         }).join('')}
       </div>`;
 
       const opts = (sel) => allCheckins.map((c, i) => `<option value="${i}" ${i === sel ? 'selected' : ''}>${fmtCiDate(c.created_at)}</option>`).join('');
       const photoHtml = (slots) => {
+        if (!anyPhotoAtAll) return '';
         const p = slots[activeAngle];
         const u = p ? signedPhotoUrls[p] : null;
-        return u ? `<img src="${u}" alt="" />` : '<span>Нет фото</span>';
+        return `<div class="cmp-photo">${u ? `<img src="${u}" alt="" />` : '<span>Нет фото</span>'}</div>`;
       };
       const metricsHtml = (c) => `
         <div>Вес: <b>${c.weight ? c.weight + ' кг' : '—'}</b></div>
@@ -969,12 +976,12 @@
         <div class="cmp-grid">
           <div class="cmp-col">
             <select onchange="renderCompare(Number(this.value), ${r}, ${activeAngle})">${opts(l)}</select>
-            <div class="cmp-photo">${photoHtml(slotsL)}</div>
+            ${photoHtml(slotsL)}
             <div class="cmp-metrics">${metricsHtml(cL)}</div>
           </div>
           <div class="cmp-col">
             <select onchange="renderCompare(${l}, Number(this.value), ${activeAngle})">${opts(r)}</select>
-            <div class="cmp-photo">${photoHtml(slotsR)}</div>
+            ${photoHtml(slotsR)}
             <div class="cmp-metrics">${metricsHtml(cR)}</div>
           </div>
         </div>
