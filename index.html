@@ -381,9 +381,9 @@
     </div>
   </div>
 
-  <div id="photoActionModal" class="modal-bg hide" style="z-index:90;" onclick="if(event.target===this)closePhotoActionModal()">
-    <div class="modal-card" style="padding:18px;max-width:300px;text-align:center;">
-      <div id="photoActionTitle" style="font-size:15px;font-weight:700;margin-bottom:14px;color:var(--text);">Фото</div>
+    <div id="photoActionModal" class="modal-bg hide" style="z-index:90;" onclick="if(event.target===this)closePhotoActionModal()">
+    <div class="modal-card" style="padding:18px;max-width:320px;text-align:center;">
+      <div id="photoActionTitle" style="font-size:clamp(12.5px, 3.8vw, 15px);font-weight:700;margin-bottom:14px;color:var(--text);white-space:nowrap;">Действие с фото</div>
       <div style="display:flex;flex-direction:column;gap:8px;">
         <button type="button" class="primary" style="padding:10px;" onclick="execPhotoActionView()">Посмотреть фото</button>
         <button type="button" class="t-opt" style="border-color:var(--accent);" onclick="execPhotoActionReplace()">Выбрать другое фото</button>
@@ -932,10 +932,10 @@
     let viewerItems = [];
     let viewerIndex = 0;
 
-        function openPhotoActionMenu(ctx) {
+      function openPhotoActionMenu(ctx) {
       photoActionCtx = ctx;
       const lbl = PHOTO_SLOTS[ctx.slot];
-      document.getElementById('photoActionTitle').textContent = lbl ? `Фото · ${lbl}` : 'Действие с фото';
+      document.getElementById('photoActionTitle').textContent = lbl ? `Действие с фото «${lbl}»` : 'Действие с фото';
       document.getElementById('photoActionModal').classList.remove('hide');
     }
 
@@ -961,7 +961,7 @@
       }
     }
 
-        function openPhotoViewer(items, startIdx) {
+      function openPhotoViewer(items, startIdx) {
       if (!items || !items.length) return;
       document.getElementById('viewerImg').removeAttribute('src');
       viewerItems = items;
