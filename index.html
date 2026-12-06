@@ -820,6 +820,386 @@
         }
       }, { passive: true });
     })();
+        function startNewWorkoutDraft(templateId) {
+      const tpl = templateId ? woTemplates.find(t => t.id === templateId) : null;
+      if (tpl) {
+        activeWorkoutDraft = {
+          templateId: tpl.id,
+          title: tpl.title,
+          items: (tpl.items || []).map(it => {
+            const prev = getLastMatchingItem(it.name, tpl.id);
+            const baseSets = prev && prev.sets && prev.sets.length
+              ? prev.sets.map(s => ({ w: s.w || '', r: s.r || '' }))
+              : [{ w: '', r: '' }, { w: '', r: '' }, { w: '', r: '' }];
+            return {
+              type: it.type || 'strength',
+              name: it.name,
+              sideMul: it.sideMul || 1,
+              url: it.url || '',
+              duration: it.duration || '',
+              sets: baseSets,
+              note: ''
+            };
+          })
+        };
+      } else {
+        activeWorkoutDraft = { templateId: '', title: '', items: [] };
+      }
+      renderWoSession();
+    }
+
+    function addDraftExercise(type) {
+      if (!activeWorkoutDraft) startNewWorkoutDraft('');
+      activeWorkoutDraft.items.push({
+        type: type || 'strength',
+        name: '',
+        sideMul: 1,
+        url: '',
+        duration: '',
+        sets: type === 'video' ? [] : [{ w: '', r: '' }, { w: '', r: '' }, { w: '', r: '' }],
+        note: ''
+      });
+      renderWoSession();
+    }
+
+    function removeDraftExercise(idx) {
+      if (!activeWorkoutDraft) return;
+      activeWorkoutDraft.items.splice(idx, 1);
+      renderWoSession();
+    }
+
+    function addDraftSet(itemIdx) {
+      const it = activeWorkoutDraft?.items[itemIdx];
+      if (!it) return;
+      const last = it.sets[it.sets.length - 1] || { w: '', r: '' };
+      it.sets.push({ w: last.w, r: last.r });
+      renderWoSession();
+    }
+
+    function removeDraftSet(itemIdx, setIdx) {
+      const it = activeWorkoutDraft?.items[itemIdx];
+      if (!it || it.sets.length <= 1) return;
+      it.sets.splice(setIdx, 1);
+      renderWoSession();
+    }
+
+    async function saveWorkoutSession() {
+      if (!user || !activeWorkoutDraft) return;
+      const validItems = (activeWorkoutDraft.items || []).filter(it => String(it.name || '').trim());
+      if (!validItems.length) return alert('Добавь хотя бы одно упражнение с названием');
+
+      const btn = document.getElementById('saveWoBtn');
+      btn.disabled = true;
+      btn.textContent = 'Сохранение...';
+
+      const payload = {
+        templateId: activeWorkoutDraft.templateId || '',
+        title: (activeWorkoutDraft.title || '').trim() || validItems[0].name,
+        items: validItems
+      };
+
+      const { error } = await db.from('workouts').insert([{
+        user_id: user.id,
+        exercise: 'YUTO_SESSION:' + JSON.stringify(payload),
+        sets: validItems.length,
+        reps: 1,
+        weight: 0,
+        created_at: selectedWoDate.toISOString()
+      }]);
+
+      btn.disabled = false;
+      btn.textContent = '+ Сохранить тренировку';
+
+      if (error) {
+        alert(error.message);
+      } else {
+        selectedWoDate = new Date();
+        startNewWorkoutDraft(activeWorkoutDraft.templateId || '');
+        await loadList();
+        btn.textContent = 'Тренировка сохранена ✓';
+        setTimeout(() => { if (btn) btn.textContent = '+ Сохранить тренировку'; }, 1500);
+      }
+    }
+        function formatPrevSummary(prev, prevVol) {
+      if (!prev) return '';
+      if (prev.type === 'video') {
+        return `Прошлый раз: ${prev.duration || '—'} мин${prev.note ? ' · ' + prev.note : ''}`;
+      }
+      const list = (prev.sets || []).map(s => {
+        if (prev.type === 'strength') {
+          const wStr = `${s.w || 0}${prev.sideMul === 2 ? '+' + s.w : ''}`;
+          return `${wStr}×${s.r || 0}`;
+        }
+        return `${s.r || 0}`;
+      }).join(' / ');
+      const noteStr = prev.note ? ` — «${prev.note}»` : '';
+      return `Прошлый раз: ${list} | ${prevVol.val}${noteStr}`;
+    }
+
+    function renderWoSession() {
+      const box = document.getElementById('wo-session');
+      if (!box) return;
+      if (!activeWorkoutDraft) startNewWorkoutDraft('');
+
+      const tplOptions = `<option value="">Свободная тренировка</option>` +
+        woTemplates.map(t => `<option value="${t.id}" ${activeWorkoutDraft.templateId === t.id ? 'selected' : ''}>${t.title}</option>`).join('');
+
+      const itemsHtml = activeWorkoutDraft.items.map((it, idx) => {
+        const prev = getLastMatchingItem(it.name, activeWorkoutDraft.templateId);
+        const curVol = calcItemVolume(it);
+        const prevVol = prev ? calcItemVolume(prev) : null;
+        let cmpSign = '';
+        if (prevVol && prevVol.val > 0 && curVol.val > 0) {
+          cmpSign = curVol.val > prevVol.val ? ' >' : (curVol.val < prevVol.val ? ' <' : ' =');
+        }
+        const prevText = formatPrevSummary(prev, prevVol);
+
+        let bodyHtml = '';
+        if (it.type === 'video') {
+          bodyHtml = `
+            <div style="display:grid;grid-template-columns:1fr 96px;gap:6px;margin-bottom:6px;">
+              <input type="text" placeholder="Ссылка на видео (необязательно)" value="${it.url || ''}" oninput="activeWorkoutDraft.items[${idx}].url=this.value" style="padding:8px 10px;font-size:13px;margin-bottom:0;" />
+              <input type="text" readonly class="num-field" placeholder="Мин" value="${it.duration || ''}" oninput="activeWorkoutDraft.items[${idx}].duration=this.value" style="padding:8px;font-size:14px;margin-bottom:0;text-align:center;" />
+            </div>
+            ${it.url ? `<a href="${it.url}" target="_blank" rel="noopener" style="display:inline-block;font-size:12px;color:var(--accent);font-weight:600;margin-bottom:6px;text-decoration:none;">▶ Открыть видео</a>` : ''}
+          `;
+        } else {
+          const wPh = it.sideMul === 2 ? 'Вес (1 ст.)' : 'Вес';
+          const setsHtml = (it.sets || []).map((s, sIdx) => {
+            if (it.type === 'strength') {
+              return `<div class="wo-set-row">
+                <span style="font-size:11px;color:var(--muted);text-align:center;">#${sIdx + 1}</span>
+                <input type="text" readonly class="num-field" data-decimal="1" placeholder="${wPh}" value="${s.w}" oninput="activeWorkoutDraft.items[${idx}].sets[${sIdx}].w=this.value" />
+                <span style="font-size:12px;color:var(--muted);text-align:center;">×</span>
+                <input type="text" readonly class="num-field" placeholder="Повт." value="${s.r}" oninput="activeWorkoutDraft.items[${idx}].sets[${sIdx}].r=this.value" />
+                <button type="button" onclick="removeDraftSet(${idx}, ${sIdx})" style="border:none;background:transparent;color:var(--muted);font-size:16px;cursor:pointer;padding:0;">×</button>
+              </div>`;
+            }
+            return `<div class="wo-set-row bw">
+              <span style="font-size:11px;color:var(--muted);text-align:center;">#${sIdx + 1}</span>
+              <input type="text" readonly class="num-field" placeholder="Повторения / сек" value="${s.r}" oninput="activeWorkoutDraft.items[${idx}].sets[${sIdx}].r=this.value" />
+              <button type="button" onclick="removeDraftSet(${idx}, ${sIdx})" style="border:none;background:transparent;color:var(--muted);font-size:16px;cursor:pointer;padding:0;">×</button>
+            </div>`;
+          }).join('');
+
+          const volBadge = curVol.val > 0 ? `${curVol.val} ${curVol.unit}${cmpSign}` : '';
+          bodyHtml = `
+            ${it.type === 'strength' ? `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <label style="display:inline-flex;align-items:center;gap:6px;margin:0;font-size:12px;cursor:pointer;">
+                <input type="checkbox" ${it.sideMul === 2 ? 'checked' : ''} onchange="activeWorkoutDraft.items[${idx}].sideMul=this.checked?2:1;renderWoSession();" style="width:auto;margin:0;" />
+                <span>На каждую сторону (×2)</span>
+              </label>
+              <span style="font-size:12px;font-weight:700;color:var(--accent);">${volBadge}</span>
+            </div>` : ''}
+            ${setsHtml}
+            <button type="button" onclick="addDraftSet(${idx})" style="background:transparent;border:1px dashed var(--border);border-radius:7px;color:var(--muted);font-size:12px;padding:4px 10px;width:100%;margin-bottom:6px;cursor:pointer;">+ Подход</button>
+          `;
+        }
+
+        return `<div class="wo-box">
+          <div style="display:flex;gap:6px;align-items:center;margin-bottom:6px;">
+            <input type="text" placeholder="Название упражнения / видео" value="${it.name || ''}" oninput="activeWorkoutDraft.items[${idx}].name=this.value" style="padding:8px 10px;font-size:14px;font-weight:600;margin-bottom:0;" />
+            <button type="button" onclick="removeDraftExercise(${idx})" style="border:none;background:transparent;color:var(--muted);font-size:18px;cursor:pointer;padding:0 4px;">×</button>
+          </div>
+          ${prevText ? `<div style="font-size:11.5px;color:var(--accent);margin-bottom:6px;line-height:1.35;">${prevText}</div>` : ''}
+          ${bodyHtml}
+          <input type="text" placeholder="План / заметка на следующий раз..." value="${it.note || ''}" oninput="activeWorkoutDraft.items[${idx}].note=this.value" style="padding:7px 10px;font-size:12.5px;margin-bottom:0;background:var(--card);" />
+        </div>`;
+      }).join('');
+
+      const emptyMsg = '<div style="text-align:center;color:var(--muted);font-size:13px;padding:12px 6px;">Выбери готовый комплекс сверху или добавь упражнение ниже</div>';
+      box.innerHTML = `
+        <div class="ci-date-bar" onclick="openCiCalModal('workout')">
+          <span>Дата тренировки</span>
+          <strong><span style="color:var(--text);">${fmtWoDateBar()}</span> ▾</strong>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
+          <select onchange="startNewWorkoutDraft(this.value)" style="padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:13px;font-weight:600;">
+            ${tplOptions}
+          </select>
+          <input type="text" placeholder="Название (напр. Сет 1)" value="${activeWorkoutDraft.title || ''}" oninput="activeWorkoutDraft.title=this.value" style="padding:8px 10px;font-size:13px;margin-bottom:0;" />
+        </div>
+        ${itemsHtml || emptyMsg}
+        <div class="wo-type-grid">
+          <button type="button" class="wo-type-btn" onclick="addDraftExercise('strength')">+ Силовое</button>
+          <button type="button" class="wo-type-btn" onclick="addDraftExercise('bodyweight')">+ Свой вес</button>
+          <button type="button" class="wo-type-btn" onclick="addDraftExercise('video')">+ Видео / Кардио</button>
+        </div>
+        <button type="button" class="primary" id="saveWoBtn" onclick="saveWorkoutSession()">+ Сохранить тренировку</button>
+      `;
+    }
+        function openWoBuilder(editId) {
+      if (editId) {
+        const found = woTemplates.find(t => t.id === editId);
+        woBuilderDraft = found ? JSON.parse(JSON.stringify(found)) : { id: 'tpl_' + Date.now(), title: '', items: [] };
+      } else {
+        woBuilderDraft = { id: 'tpl_' + Date.now(), title: '', items: [{ type: 'strength', name: '', sideMul: 1, url: '' }] };
+      }
+      woBuilderOpen = true;
+      renderWoSets();
+    }
+
+    function saveWoBuilder() {
+      if (!woBuilderDraft) return;
+      const title = String(woBuilderDraft.title || '').trim();
+      const items = (woBuilderDraft.items || []).filter(it => String(it.name || '').trim());
+      if (!title || !items.length) return alert('Укажи название комплекса и хотя бы одно упражнение');
+      woBuilderDraft.title = title;
+      woBuilderDraft.items = items;
+      const idx = woTemplates.findIndex(t => t.id === woBuilderDraft.id);
+      if (idx !== -1) woTemplates[idx] = woBuilderDraft;
+      else woTemplates.push(woBuilderDraft);
+      saveWoTemplates();
+      woBuilderOpen = false;
+      renderWoSets();
+      renderWoSession();
+    }
+
+    function deleteWoTemplate(id) {
+      woTemplates = woTemplates.filter(t => t.id !== id);
+      saveWoTemplates();
+      renderWoSets();
+      renderWoSession();
+    }
+
+    function renderWoSets() {
+      const box = document.getElementById('wo-sets');
+      if (!box) return;
+      if (woBuilderOpen && woBuilderDraft) {
+        const rows = woBuilderDraft.items.map((it, idx) => `
+          <div class="wo-box" style="padding:10px;">
+            <div style="display:flex;gap:6px;margin-bottom:6px;">
+              <select onchange="woBuilderDraft.items[${idx}].type=this.value;renderWoSets();" style="padding:7px;border-radius:8px;border:1px solid var(--border);background:var(--card);color:var(--text);font-size:12px;">
+                <option value="strength" ${it.type === 'strength' ? 'selected' : ''}>Силовое</option>
+                <option value="bodyweight" ${it.type === 'bodyweight' ? 'selected' : ''}>Свой вес</option>
+                <option value="video" ${it.type === 'video' ? 'selected' : ''}>Видео / Кардио</option>
+              </select>
+              <input type="text" placeholder="Название" value="${it.name || ''}" oninput="woBuilderDraft.items[${idx}].name=this.value" style="padding:7px 10px;font-size:13.5px;margin-bottom:0;" />
+              <button type="button" onclick="woBuilderDraft.items.splice(${idx},1);renderWoSets();" style="border:none;background:transparent;color:var(--muted);font-size:18px;cursor:pointer;">×</button>
+            </div>
+            ${it.type === 'strength' ? `<label style="display:inline-flex;align-items:center;gap:6px;margin:0;font-size:12px;">
+              <input type="checkbox" ${it.sideMul === 2 ? 'checked' : ''} onchange="woBuilderDraft.items[${idx}].sideMul=this.checked?2:1" style="width:auto;margin:0;" />
+              <span>На каждую сторону (×2)</span>
+            </label>` : ''}
+            ${it.type === 'video' ? `<input type="text" placeholder="Ссылка на видео" value="${it.url || ''}" oninput="woBuilderDraft.items[${idx}].url=this.value" style="padding:7px 10px;font-size:12.5px;margin-bottom:0;" />` : ''}
+          </div>
+        `).join('');
+
+        box.innerHTML = `
+          <input type="text" placeholder="Название комплекса (напр. Сет 1 или Пилатес дома)" value="${woBuilderDraft.title || ''}" oninput="woBuilderDraft.title=this.value" style="padding:9px 12px;font-size:14px;font-weight:600;margin-bottom:10px;" />
+          ${rows}
+          <button type="button" class="t-opt" style="margin-bottom:10px;" onclick="woBuilderDraft.items.push({type:'strength',name:'',sideMul:1,url:''});renderWoSets();">+ Добавить упражнение</button>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <button type="button" class="t-opt" onclick="woBuilderOpen=false;renderWoSets();">Отмена</button>
+            <button type="button" class="primary" style="padding:10px;" onclick="saveWoBuilder()">Сохранить комплекс</button>
+          </div>
+        `;
+        return;
+      }
+
+      const listHtml = woTemplates.length ? woTemplates.map(t => `
+        <div class="ci-item" style="height:auto;min-height:74px;" onclick="startNewWorkoutDraft('${t.id}');openWoSubTab('session',document.getElementById('woSubBtnSession'));">
+          <div class="ci-info">
+            <b style="font-size:15px;color:var(--accent);">${t.title}</b>
+            <div class="ci-metrics-line">${(t.items || []).map(i => i.name).join(' · ')}</div>
+          </div>
+          <button type="button" onclick="event.stopPropagation();openWoBuilder('${t.id}')" style="border:none;background:transparent;color:var(--muted);font-size:15px;padding:6px;cursor:pointer;">✎</button>
+          <button type="button" onclick="event.stopPropagation();deleteWoTemplate('${t.id}')" style="border:none;background:transparent;color:var(--muted);font-size:18px;padding:6px;cursor:pointer;">×</button>
+        </div>
+      `).join('') : `<div style="text-align:center;padding:0 12px 14px;">
+        <div style="font-size:16px;font-weight:700;margin-bottom:8px;">Нет сохранённых комплексов</div>
+        <p style="font-size:13.5px;color:var(--muted);line-height:1.45;margin:0;">Создай свои программы (например, «Сет 1», «Сет 2» или «Домашнее видео»), чтобы запускать их в 1 нажатие.</p>
+      </div>`;
+
+      box.innerHTML = `${listHtml}<button type="button" class="primary" onclick="openWoBuilder(null)">+ Создать комплекс</button>`;
+    }
+
+    function openWoDetailModal(id) {
+      const s = parsedWorkoutSessions.find(x => x.id === id);
+      if (!s) return;
+      document.getElementById('woDetailTitle').textContent = `${fmtCiDate(s.created_at)} · ${s.title}`;
+      const body = document.getElementById('woDetailBody');
+      const itemsHtml = (s.items || []).map(it => {
+        const vol = calcItemVolume(it);
+        let detail = '';
+        if (it.type === 'video') {
+          detail = `${it.duration ? it.duration + ' мин' : 'Видео-сессия'}${it.url ? ` · <a href="${it.url}" target="_blank" style="color:var(--accent);">Смотреть</a>` : ''}`;
+        } else {
+          const setsStr = (it.sets || []).map(st => it.type === 'strength' ? `${st.w || 0}${it.sideMul === 2 ? '+' + st.w : ''}×${st.r || 0}` : `${st.r || 0}`).join(' / ');
+          detail = setsStr + (vol.val > 0 ? ` | <b>${vol.val} ${vol.unit}</b>` : '');
+        }
+        return `<div class="wo-box" style="padding:10px;">
+          <div style="font-weight:700;font-size:14px;margin-bottom:4px;">${it.name}</div>
+          <div style="font-size:13px;color:var(--text);">${detail}</div>
+          ${it.note ? `<div style="font-size:12px;color:var(--accent);margin-top:4px;">План: ${it.note}</div>` : ''}
+        </div>`;
+      }).join('');
+
+      body.innerHTML = `
+        ${itemsHtml}
+        <button type="button" class="t-opt" style="margin-top:6px;" onclick="deleteWorkoutSession('${s.id}')">Удалить тренировку</button>
+      `;
+      document.getElementById('woDetailModal').classList.remove('hide');
+    }
+
+    function closeWoDetailModal() {
+      document.getElementById('woDetailModal').classList.add('hide');
+    }
+
+    async function deleteWorkoutSession(id) {
+      closeWoDetailModal();
+      await db.from('workouts').delete().eq('id', id);
+      await loadList();
+    }
+
+    function renderWoHistory() {
+      const box = document.getElementById('wo-history');
+      if (!box) return;
+      if (!parsedWorkoutSessions.length) {
+        box.innerHTML = `<div style="text-align:center;padding:0 12px;">
+          <div style="font-size:16px;font-weight:700;margin-bottom:8px;">Пока нет тренировок</div>
+          <p style="color:var(--muted);font-size:13.5px;line-height:1.45;margin:0 0 14px;">Запиши свою первую тренировку — здесь появится полная хронология прогресса.</p>
+          <button type="button" class="primary" style="max-width:240px;margin:0 auto;" onclick="openWoSubTab('session',document.getElementById('woSubBtnSession'))">Записать тренировку</button>
+        </div>`;
+        return;
+      }
+
+      box.innerHTML = parsedWorkoutSessions.map(s => {
+        let totalKg = 0, totalMin = 0;
+        (s.items || []).forEach(it => {
+          const v = calcItemVolume(it);
+          if (v.unit === 'кг') totalKg += v.val;
+          if (v.unit === 'мин') totalMin += v.val;
+        });
+        const meta = [`${(s.items || []).length} упр.`];
+        if (totalKg > 0) meta.push(`${Math.round(totalKg)} кг`);
+        if (totalMin > 0) meta.push(`${totalMin} мин`);
+        const names = (s.items || []).map(i => i.name).join(' · ');
+
+        return `<div class="ci-item" style="height:92px;" onclick="openWoDetailModal('${s.id}')">
+          <div class="ci-info">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <b style="font-size:15px;color:var(--accent);">${fmtCiDate(s.created_at)}</b>
+              <span class="wo-pill">${s.title}</span>
+            </div>
+            <div class="ci-metrics-line">${meta.join(' · ')} — ${names}</div>
+          </div>
+          <span style="color:var(--accent);font-size:20px;font-weight:700;padding-left:4px;">›</span>
+        </div>`;
+      }).join('');
+    }
+
+    async function loadList() {
+      const { data, error } = await db.from('workouts').select('*').order('created_at', { ascending: false });
+      if (error) { renderWeekCalendar(); return; }
+      allWorkouts = data || [];
+      parsedWorkoutSessions = allWorkouts.map(parseWorkoutRow);
+      loadWoTemplates();
+      renderWeekCalendar();
+      renderWoSession();
+      renderWoSets();
+      renderWoHistory();
+    }
     const PHOTO_SLOTS = ['Спереди', 'Левый бок', 'Сзади', 'Правый бок'];
     let allCheckins = [];
     let slotPhotoFiles = [null, null, null, null];
@@ -845,9 +1225,9 @@
     let cmpIdxRight = null;
     let cmpAngleActive = undefined;
 
-    function openCiCalModal(mode) {
+     function openCiCalModal(mode) {
       calMode = mode || 'checkin';
-      let targetDate = selectedCiDate;
+      let targetDate = (calMode === 'workout') ? selectedWoDate : selectedCiDate;
       if (calMode === 'cmpLeft' && allCheckins[cmpIdxLeft]) {
         targetDate = new Date(allCheckins[cmpIdxLeft].created_at);
       } else if (calMode === 'cmpRight' && allCheckins[cmpIdxRight]) {
@@ -893,6 +1273,9 @@
       if (calMode === 'checkin') {
         selectedCiDate = picked;
         updateCiDateLabel();
+      } else if (calMode === 'workout') {
+        selectedWoDate = picked;
+        renderWoSession();
       } else {
         const k = getDateKey(picked);
         const foundIdx = allCheckins.findIndex(c => getDateKey(new Date(c.created_at)) === k);
@@ -905,12 +1288,17 @@
       renderCiCal();
     }
 
-      function pickCiToday() {
+    function pickCiToday() {
       if (calMode === 'checkin') {
         selectedCiDate = new Date();
         calViewYear = selectedCiDate.getFullYear();
         calViewMonth = selectedCiDate.getMonth();
         updateCiDateLabel();
+      } else if (calMode === 'workout') {
+        selectedWoDate = new Date();
+        calViewYear = selectedWoDate.getFullYear();
+        calViewMonth = selectedWoDate.getMonth();
+        renderWoSession();
       } else if (allCheckins.length) {
         const d = new Date(allCheckins[0].created_at);
         calViewYear = d.getFullYear();
@@ -921,7 +1309,6 @@
       }
       renderCiCal();
     }
-
     function renderCiCal() {
       const nowInit = new Date();
       if (calViewYear === nowInit.getFullYear() && calViewMonth > nowInit.getMonth()) {
@@ -949,7 +1336,7 @@
       const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
       const todayKey = getDateKey(now);
 
-      let selKey = getDateKey(selectedCiDate);
+           let selKey = (calMode === 'workout') ? getDateKey(selectedWoDate) : getDateKey(selectedCiDate);
       let otherColKey = '';
       if (calMode === 'cmpLeft') {
         if (allCheckins[cmpIdxLeft]) selKey = getDateKey(new Date(allCheckins[cmpIdxLeft].created_at));
@@ -966,7 +1353,7 @@
 
       const todayBtn = document.getElementById('ciTodayBtn');
       if (todayBtn) {
-        if (calMode === 'checkin') {
+        if (calMode === 'checkin' || calMode === 'workout') {
           todayBtn.textContent = 'Сегодня';
           const isViewingCurrentMonth = (calViewYear === now.getFullYear() && calViewMonth === now.getMonth());
           todayBtn.disabled = (selKey === todayKey && isViewingCurrentMonth);
@@ -980,15 +1367,18 @@
         }
       }
 
+      const woDays = new Set((allWorkouts || []).map(w => getDateKey(new Date(w.created_at))));
+      const activeDoneSet = (calMode === 'workout') ? woDays : ciDays;
+
       for (let d = 1; d <= daysInMonth; d++) {
         const dObj = new Date(calViewYear, calViewMonth, d);
         const k = getDateKey(dObj);
         const isFuture = dObj.getTime() > todayStart;
         const isToday = k === todayKey;
-        const isDone = ciDays.has(k);
+        const isDone = activeDoneSet.has(k);
         const isSel = k === selKey;
-        const isTakenOther = (calMode !== 'checkin' && k === otherColKey);
-        const isDisabled = calMode === 'checkin' ? isFuture : (!isDone || isTakenOther);
+        const isTakenOther = (calMode !== 'checkin' && calMode !== 'workout' && k === otherColKey);
+        const isDisabled = (calMode === 'checkin' || calMode === 'workout') ? isFuture : (!isDone || isTakenOther);
         const cls = ['cal-day', isToday ? 'today' : '', isDone ? 'done' : '', isSel ? 'selected' : ''].filter(Boolean).join(' ');
         html += `<button type="button" class="${cls}" ${isDisabled ? 'disabled' : `onclick="pickCiDay(${d})"`}>${d}</button>`;
       }
@@ -1809,16 +2199,17 @@
         });
       }
 
-           function openNumpad(inp) {
+                 function openNumpad(inp) {
         if (!isTouchDevice()) return;
         if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
         document.querySelectorAll('.num-field.kb-active').forEach(el => el.classList.remove('kb-active'));
         document.querySelectorAll('.modal-bg.kb-open').forEach(el => el.classList.remove('kb-open'));
         document.getElementById('sub-checkin')?.classList.remove('kb-scroll');
+        document.querySelectorAll('#wo-session.kb-scroll, #wo-sets.kb-scroll').forEach(el => el.classList.remove('kb-scroll'));
         activeField = inp;
         activeField.classList.add('kb-active');
         const modalBg = activeField.closest('.modal-bg');
-        const subCheckin = activeField.closest('#sub-checkin');
+        const subCheckin = activeField.closest('#sub-checkin, #wo-session, #wo-sets');
         if (modalBg) modalBg.classList.add('kb-open');
         if (subCheckin) subCheckin.classList.add('kb-scroll');
         box.style.display = 'block';
@@ -1838,6 +2229,7 @@
         document.querySelectorAll('.num-field.kb-active').forEach(el => el.classList.remove('kb-active'));
         document.querySelectorAll('.modal-bg.kb-open').forEach(el => el.classList.remove('kb-open'));
         document.getElementById('sub-checkin')?.classList.remove('kb-scroll');
+        document.querySelectorAll('#wo-session.kb-scroll, #wo-sets.kb-scroll').forEach(el => el.classList.remove('kb-scroll'));
         activeField = null;
         box.style.display = 'none';
       }
