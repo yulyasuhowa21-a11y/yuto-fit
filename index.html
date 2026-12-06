@@ -107,6 +107,7 @@
     .cmp-col { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 8px; text-align: center; }
     .cmp-date-btn { width: 100%; padding: 7px 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--text); font-size: clamp(10.5px, 2.9vw, 12px); font-weight: 600; margin-bottom: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 5px; white-space: nowrap; }
     .cmp-date-btn:hover { border-color: var(--accent); }
+    .cmp-date-btn.empty { border: 1.5px solid var(--accent); margin-bottom: 0; padding: 10px 8px; }
     .cmp-photo { width: 100%; aspect-ratio: 9/16; border-radius: 8px; background: var(--card); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; overflow: hidden; color: var(--muted); font-size: 12px; margin-bottom: 8px; }
     .cmp-photo img { width: 100%; height: 100%; object-fit: cover; }
     .cmp-metrics { font-size: 12px; line-height: 1.5; color: var(--text); }
@@ -543,11 +544,19 @@
       setTimeout(() => { btn.innerText = 'Сохранить настройки'; }, 1500);
     }
 
+      function resetCompareSelection() {
+      cmpIdxLeft = null;
+      cmpIdxRight = null;
+      cmpAngleActive = undefined;
+      if (typeof renderCompare === 'function') renderCompare();
+    }
+
     function openTab(name, btn) {
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
       document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
       if (btn) btn.classList.add('active');
       document.getElementById('tab-' + name).classList.add('active');
+      if (name !== 'body') resetCompareSelection();
     }
 
     function setTheme(mode) {
@@ -660,8 +669,8 @@
     }
 
     let calMode = 'checkin';
-    let cmpIdxLeft = undefined;
-    let cmpIdxRight = undefined;
+    let cmpIdxLeft = null;
+    let cmpIdxRight = null;
     let cmpAngleActive = undefined;
 
     function openCiCalModal(mode) {
@@ -815,11 +824,12 @@
     }
     updateCiDateLabel();
     
-    function openSubTab(name, btn) {
+     function openSubTab(name, btn) {
       document.querySelectorAll('.sub-btn').forEach(b => b.classList.remove('active'));
       document.querySelectorAll('.sub-pane').forEach(p => p.classList.remove('active'));
       if (btn) btn.classList.add('active');
       document.getElementById('sub-' + name).classList.add('active');
+      if (name !== 'compare') resetCompareSelection();
     }
 
     function renderPhotoGrid() {
@@ -1012,7 +1022,7 @@
       }).join('');
     }
 
-       function renderCompare(idxLeft, idxRight, angleIdx) {
+        function renderCompare(idxLeft, idxRight, angleIdx) {
       const box = document.getElementById('cmpContainer');
       if (!box) return;
       if (allCheckins.length < 2) {
@@ -1025,15 +1035,38 @@
           </div>`;
         return;
       }
-      const l = idxLeft !== undefined ? Math.min(idxLeft, allCheckins.length - 1) : allCheckins.length - 1;
-      const r = idxRight !== undefined ? Math.min(idxRight, allCheckins.length - 1) : 0;
+
+      const l = (idxLeft !== undefined && idxLeft !== null && idxLeft < allCheckins.length) ? idxLeft : null;
+      const r = (idxRight !== undefined && idxRight !== null && idxRight < allCheckins.length) ? idxRight : null;
       cmpIdxLeft = l;
       cmpIdxRight = r;
-      const cL = allCheckins[l];
-      const cR = allCheckins[r];
-      const slotsL = getCheckinSlots(cL);
-      const slotsR = getCheckinSlots(cR);
 
+      const cL = l !== null ? allCheckins[l] : null;
+      const cR = r !== null ? allCheckins[r] : null;
+
+      if (!cL && !cR) {
+        box.innerHTML = `
+          <div class="cmp-grid" style="align-items:start;">
+            <div class="cmp-col">
+              <button type="button" class="cmp-date-btn empty" onclick="openCiCalModal('cmpLeft')">
+                <span>Выбрать дату</span>
+                <span style="color:var(--muted);">▾</span>
+              </button>
+            </div>
+            <div class="cmp-col">
+              <button type="button" class="cmp-date-btn empty" onclick="openCiCalModal('cmpRight')">
+                <span>Выбрать дату</span>
+                <span style="color:var(--muted);">▾</span>
+              </button>
+            </div>
+          </div>
+          <p style="text-align:center;color:var(--muted);font-size:13px;line-height:1.45;max-width:320px;margin:14px auto 4px;">Выбери даты замеров выше, чтобы сравнить параметры и фото</p>
+        `;
+        return;
+      }
+
+      const slotsL = cL ? getCheckinSlots(cL) : ['', '', '', ''];
+      const slotsR = cR ? getCheckinSlots(cR) : ['', '', '', ''];
       const anyPhotoAtAll = [0, 1, 2, 3].some(i => !!(slotsL[i] || slotsR[i]));
 
       let activeAngle = angleIdx;
@@ -1072,7 +1105,7 @@
         { key: 'arm', label: 'Рука', unit: 'см' }
       ];
       const hasVal = (v) => v !== null && v !== undefined && v !== '';
-      const activeMetrics = metricDefs.filter(m => hasVal(cL[m.key]) || hasVal(cR[m.key]));
+      const activeMetrics = metricDefs.filter(m => (cL && hasVal(cL[m.key])) || (cR && hasVal(cR[m.key])));
 
       const metricsHtml = (c) => {
         if (!activeMetrics.length) return '';
@@ -1081,28 +1114,34 @@
         ).join('')}</div>`;
       };
 
+      const renderCol = (c, slots, mode) => {
+        if (!c) {
+          return `<div class="cmp-col">
+            <button type="button" class="cmp-date-btn empty" onclick="openCiCalModal('${mode}')">
+              <span>Выбрать дату</span>
+              <span style="color:var(--muted);">▾</span>
+            </button>
+          </div>`;
+        }
+        return `<div class="cmp-col">
+          <button type="button" class="cmp-date-btn" onclick="openCiCalModal('${mode}')">
+            <span style="overflow:hidden;text-overflow:ellipsis;">${fmtCiDate(c.created_at)}</span>
+            <span style="color:var(--muted);flex-shrink:0;">▾</span>
+          </button>
+          ${photoHtml(slots)}
+          ${metricsHtml(c)}
+        </div>`;
+      };
+
       box.innerHTML = `
         ${angleBar}
-        <div class="cmp-grid">
-          <div class="cmp-col">
-            <button type="button" class="cmp-date-btn" onclick="openCiCalModal('cmpLeft')">
-              <span style="overflow:hidden;text-overflow:ellipsis;">${fmtCiDate(cL.created_at)}</span>
-              <span style="color:var(--muted);flex-shrink:0;">▾</span>
-            </button>
-            ${photoHtml(slotsL)}
-            ${metricsHtml(cL)}
-          </div>
-          <div class="cmp-col">
-            <button type="button" class="cmp-date-btn" onclick="openCiCalModal('cmpRight')">
-              <span style="overflow:hidden;text-overflow:ellipsis;">${fmtCiDate(cR.created_at)}</span>
-              <span style="color:var(--muted);flex-shrink:0;">▾</span>
-            </button>
-            ${photoHtml(slotsR)}
-            ${metricsHtml(cR)}
-          </div>
+        <div class="cmp-grid" style="align-items:start;">
+          ${renderCol(cL, slotsL, 'cmpLeft')}
+          ${renderCol(cR, slotsR, 'cmpRight')}
         </div>
       `;
     }
+
       async function delCheckin(id) {
       const target = allCheckins.find(c => c.id === id);
       if (target) {
@@ -1110,8 +1149,8 @@
         if (pList.length) await db.storage.from('progress-photos').remove(pList);
       }
       await db.from('checkins').delete().eq('id', id);
-      cmpIdxLeft = undefined;
-      cmpIdxRight = undefined;
+      cmpIdxLeft = null;
+      cmpIdxRight = null;
       loadCheckins();
     }
     renderPhotoGrid();
