@@ -131,7 +131,7 @@
     .ci-view-stat b { font-size: 16px; color: var(--text); }
     .viewer-bg { position: fixed; inset: 0; background: rgba(10, 15, 28, 0.94); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; z-index: 120; }
     .viewer-bg.hide { display: none; }
-    .viewer-img { max-width: 100%; max-height: 76vh; border-radius: 12px; object-fit: contain; box-shadow: 0 8px 32px rgba(0,0,0,0.5); }
+    .viewer-img { width: 100%; max-width: min(92vw, 440px); max-height: 76dvh; border-radius: 12px; object-fit: contain; box-shadow: 0 8px 32px rgba(0,0,0,0.5); }
     .viewer-nav { width: 42px; height: 42px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.25); background: rgba(255,255,255,0.12); color: #fff; font-size: 20px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; }
     .viewer-nav:disabled { opacity: 0.25; cursor: default; }
     @media (pointer: coarse) { .num-field:focus { outline: none; border-color: var(--border); } }
@@ -961,14 +961,14 @@
       }
     }
 
-    function openPhotoViewer(items, startIdx) {
+        function openPhotoViewer(items, startIdx) {
       if (!items || !items.length) return;
+      document.getElementById('viewerImg').removeAttribute('src');
       viewerItems = items;
       viewerIndex = Math.max(0, Math.min(startIdx || 0, items.length - 1));
       renderPhotoViewer();
       document.getElementById('photoViewerModal').classList.remove('hide');
     }
-
     function closePhotoViewer() {
       document.getElementById('photoViewerModal').classList.add('hide');
     }
