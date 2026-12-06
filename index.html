@@ -111,8 +111,7 @@
     .cmp-photo { width: 100%; aspect-ratio: 9/16; border-radius: 8px; background: var(--card); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; overflow: hidden; color: var(--muted); font-size: 12px; margin-bottom: 8px; }
     .cmp-photo img { width: 100%; height: 100%; object-fit: cover; }
     .cmp-metrics { font-size: 12px; line-height: 1.5; color: var(--text); }
-    .ci-item { display: flex; align-items: center; gap: 12px; height: 102px; padding: 10px 12px; background: var(--bg); border: 1.5px solid var(--accent); border-radius: 12px; margin-bottom: 10px; cursor: pointer; }
-    .ci-item:last-child { margin-bottom: 0; }
+    .ci-item { display: flex; align-items: center; gap: 12px; height: 102px; padding: 10px 12px; background: var(--bg); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 10px; cursor: pointer; }    .ci-item:last-child { margin-bottom: 0; }
     .ci-thumb { width: 46px; height: 82px; border-radius: 8px; background: var(--bg); border: 1px solid var(--border); flex-shrink: 0; overflow: hidden; display: flex; align-items: center; justify-content: center; color: var(--muted); }
     .ci-thumb img { width: 100%; height: 100%; object-fit: cover; }
     .ci-info { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 4px; }
@@ -1382,14 +1381,14 @@
           </div>`;
         }).join('')}</div>`;
 
-        body.innerHTML = `
-          <div class="ci-grid" style="opacity:0.75;">
-            <div><label>Вес (кг)</label><input type="text" disabled value="${c.weight || '—'}" /></div>
-            <div><label>Грудь (см)</label><input type="text" disabled value="${c.chest || '—'}" /></div>
-            <div><label>Талия (см)</label><input type="text" disabled value="${c.waist || '—'}" /></div>
-            <div><label>Бёдра (см)</label><input type="text" disabled value="${c.hips || '—'}" /></div>
-            <div><label>Нога (см)</label><input type="text" disabled value="${c.thigh || '—'}" /></div>
-            <div><label>Рука (см)</label><input type="text" disabled value="${c.arm || '—'}" /></div>
+          body.innerHTML = `
+          <div class="ci-grid" style="pointer-events:none;">
+            <div><label>Вес (кг)</label><input type="text" readonly tabindex="-1" value="${c.weight || '—'}" /></div>
+            <div><label>Грудь (см)</label><input type="text" readonly tabindex="-1" value="${c.chest || '—'}" /></div>
+            <div><label>Талия (см)</label><input type="text" readonly tabindex="-1" value="${c.waist || '—'}" /></div>
+            <div><label>Бёдра (см)</label><input type="text" readonly tabindex="-1" value="${c.hips || '—'}" /></div>
+            <div><label>Нога (см)</label><input type="text" readonly tabindex="-1" value="${c.thigh || '—'}" /></div>
+            <div><label>Рука (см)</label><input type="text" readonly tabindex="-1" value="${c.arm || '—'}" /></div>
           </div>
           ${photosHtml}
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;">
