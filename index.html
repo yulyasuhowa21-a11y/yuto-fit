@@ -172,7 +172,7 @@
     <div class="tabs">
       <button class="tab-btn active" onclick="openTab('home', this)">Главная</button>
       <button class="tab-btn" onclick="openTab('workouts', this)">Тренировки</button>
-      <button class="tab-btn" onclick="openTab('body', this)">Прогресс</button>
+      <button class="tab-btn" onclick="openTab('body', this)">Динамика</button>
       <button class="tab-btn" onclick="openTab('avatar', this)">Аватар</button>
       <button class="tab-btn" onclick="openTab('extra', this)">Раздел 5</button>
       <button class="tab-btn" onclick="openTab('settings', this)">Настройки</button>
@@ -227,17 +227,17 @@
       </div>
     </div>
 
-              <div id="tab-body" class="tab-pane">
+         <div id="tab-body" class="tab-pane">
       <div class="card" style="padding:14px;">
         <div class="sub-tabs">
-          <button class="sub-btn active" onclick="openSubTab('checkin', this)">Чек-ин</button>
+          <button class="sub-btn active" id="subBtnCheckin" onclick="openSubTab('checkin', this)">Замеры</button>
           <button class="sub-btn" onclick="openSubTab('compare', this)">Сравнение</button>
-          <button class="sub-btn" onclick="openSubTab('diary', this)">Дневник</button>
+          <button class="sub-btn" onclick="openSubTab('diary', this)">Хроника</button>
         </div>
 
         <div id="sub-checkin" class="sub-pane active">
         <div class="ci-date-bar" onclick="openCiCalModal()">
-         <span>Дата чек-ина</span>
+         <span>Дата замера</span>
          <strong><span id="ciDateText" style="color:var(--text);">Сегодня</span> ▾</strong>
        </div>
           <div class="ci-grid">
@@ -250,7 +250,7 @@
           </div>
           <input type="file" id="ciPhotoInput" accept="image/*" class="hide" onchange="handleSlotPhotoSelected(this)" />
           <div class="photo-grid" id="ciPhotoGrid"></div>
-          <button class="primary" id="saveCiBtn" onclick="saveCheckin()">+ Сохранить чек-ин</button>
+          <button class="primary" id="saveCiBtn" onclick="saveCheckin()">+ Сохранить замер</button>
         </div>
 
         <div id="sub-compare" class="sub-pane">
@@ -808,7 +808,7 @@
           .upload(fileName, compressed, { contentType: 'image/jpeg' });
         if (upErr) {
           btn.disabled = false;
-          btn.innerText = '+ Сохранить чек-ин';
+           btn.innerText = '+ Сохранить замер';
           return alert('Ошибка загрузки фото: ' + upErr.message);
         }
         uploadedPaths[i] = fileName;
@@ -884,13 +884,19 @@
       return parts.join(' · ') || 'Только фото';
     }
 
-    function renderDiary() {
+        function renderDiary() {
       const box = document.getElementById('ciList');
       if (!box) return;
       if (!allCheckins.length) {
-        box.innerHTML = '<p style="color:var(--muted);font-size:14px;margin:0;">Пока нет записей прогресса</p>';
+        box.innerHTML = `
+          <div style="text-align:center;padding:24px 12px 16px;">
+            <div style="font-size:16px;font-weight:700;color:var(--text);margin-bottom:8px;">Пока нет сохранённых замеров</div>
+            <p style="color:var(--muted);font-size:13.5px;line-height:1.45;max-width:340px;margin:0 auto 18px;">Здесь будут сохраняться все твои замеры и фото, чтобы отслеживать свой путь шаг за шагом.</p>
+            <button type="button" class="primary" style="max-width:240px;margin:0 auto;" onclick="openSubTab('checkin', document.getElementById('subBtnCheckin'))">Добавить первый замер</button>
+          </div>`;
         return;
       }
+
       box.innerHTML = allCheckins.map(c => {
         const slots = getCheckinSlots(c).filter(Boolean);
         const url = slots[0] ? signedPhotoUrls[slots[0]] : null;
@@ -907,13 +913,20 @@
       }).join('');
     }
 
-    function renderCompare(idxLeft, idxRight, angleIdx) {
+       function renderCompare(idxLeft, idxRight, angleIdx) {
       const box = document.getElementById('cmpContainer');
       if (!box) return;
       if (allCheckins.length < 2) {
-        box.innerHTML = '<p style="color:var(--muted);font-size:14px;margin:0;">Добавь хотя бы 2 чек-ина, чтобы сравнить «Было / Стало».</p>';
+        const btnLabel = allCheckins.length === 0 ? 'Добавить первый замер' : 'Добавить второй замер';
+        box.innerHTML = `
+          <div style="text-align:center;padding:24px 12px 16px;">
+            <div style="font-size:16px;font-weight:700;color:var(--text);margin-bottom:8px;">Пока нет данных для сравнения</div>
+            <p style="color:var(--muted);font-size:13.5px;line-height:1.45;max-width:340px;margin:0 auto 18px;">Сделай хотя бы 2 замера в разные дни — здесь появится наглядное сравнение «Было / Стало» по параметрам и форме.</p>
+            <button type="button" class="primary" style="max-width:240px;margin:0 auto;" onclick="openSubTab('checkin', document.getElementById('subBtnCheckin'))">${btnLabel}</button>
+          </div>`;
         return;
       }
+
       const l = idxLeft !== undefined ? idxLeft : allCheckins.length - 1;
       const r = idxRight !== undefined ? idxRight : 0;
       const cL = allCheckins[l];
