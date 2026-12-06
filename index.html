@@ -118,7 +118,17 @@
     #tab-body.active { flex: 1; }
     #ciList, #sub-compare { max-height: calc(100dvh - 205px - env(safe-area-inset-bottom, 0px)); overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding-right: 2px; }
     #sub-checkin.kb-scroll { max-height: calc(100dvh - 205px - env(safe-area-inset-bottom, 0px)); overflow-y: auto; overscroll-behavior: contain; padding-bottom: 245px; }
-    #list { max-height: calc(100dvh - 450px - env(safe-area-inset-bottom, 0px)); overflow-y: auto; overscroll-behavior: contain; }
+    #tab-workouts.active { flex: 1; }
+    #wo-session, #wo-sets, #wo-history { max-height: calc(100dvh - 205px - env(safe-area-inset-bottom, 0px)); overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding-right: 2px; }
+    #wo-session.kb-scroll, #wo-sets.kb-scroll { padding-bottom: 245px; }
+    .wo-box { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 10px; }
+    .wo-type-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-bottom: 10px; }
+    .wo-type-btn { padding: 8px 4px; border-radius: 8px; border: 1.5px solid var(--border); background: var(--card); color: var(--text); font-size: clamp(11px, 3vw, 12.5px); font-weight: 500; cursor: pointer; text-align: center; }
+    .wo-type-btn.active { border-color: var(--accent); font-weight: 700; }
+    .wo-set-row { display: grid; grid-template-columns: 24px 1fr 18px 1fr 28px; gap: 6px; align-items: center; margin-bottom: 6px; }
+    .wo-set-row.bw { grid-template-columns: 24px 1fr 28px; }
+    .wo-set-row input { padding: 7px 8px; font-size: 15px; border-radius: 8px; margin-bottom: 0; text-align: center; }
+    .wo-pill { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 6px; background: var(--card); border: 1px solid var(--border); font-size: 11.5px; font-weight: 600; color: var(--text); }
     .ci-item { display: flex; align-items: center; gap: 12px; height: 102px; padding: 10px 12px; background: var(--bg); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 10px; cursor: pointer; }
     .ci-item:last-child { margin-bottom: 0; }
     .ci-thumb { width: 46px; height: 82px; border-radius: 8px; background: var(--bg); border: 1px solid var(--border); flex-shrink: 0; overflow: hidden; display: flex; align-items: center; justify-content: center; color: var(--muted); }
@@ -205,7 +215,7 @@
 
     <div class="tabs">
       <button class="tab-btn active" onclick="openTab('home', this)">Главная</button>
-      <button class="tab-btn" onclick="openTab('workouts', this)">Тренировки</button>
+      <button class="tab-btn" onclick="openTab('workouts', this)">Активность</button>
       <button class="tab-btn" onclick="openTab('body', this)">Динамика</button>
       <button class="tab-btn" onclick="openTab('avatar', this)">Аватар</button>
       <button class="tab-btn" onclick="openTab('extra', this)">Раздел 5</button>
@@ -243,21 +253,17 @@
         </button>
       </div>
     </div>
-    <div id="tab-workouts" class="tab-pane">
-      <div class="card">
-        <h2 style="margin-top:0;font-size:18px;">Добавить упражнение</h2>
-        <label>Упражнение</label>
-        <input type="text" id="ex" placeholder="Например: Приседания" />
-        <div class="row">
-          <div><label>Подходы</label><input type="number" id="sets" value="3" min="1" /></div>
-          <div><label>Повторы</label><input type="number" id="reps" value="12" min="1" /></div>
-          <div><label>Вес (кг)</label><input type="number" id="wt" value="0" min="0" step="0.5" /></div>
+       <div id="tab-workouts" class="tab-pane">
+      <div class="card" style="padding:10px;">
+        <div class="sub-tabs">
+          <button class="sub-btn active" id="woSubBtnSession" onclick="openWoSubTab('session', this)">Тренировка</button>
+          <button class="sub-btn" id="woSubBtnSets" onclick="openWoSubTab('sets', this)">Комплексы</button>
+          <button class="sub-btn" id="woSubBtnHistory" onclick="openWoSubTab('history', this)">Хронология</button>
         </div>
-        <button class="primary" onclick="addItem()">+ Записать</button>
-      </div>
-      <div class="card">
-        <h2 style="margin-top:0;font-size:18px;">История тренировок</h2>
-        <div id="list"></div>
+
+        <div id="wo-session" class="sub-pane active"></div>
+        <div id="wo-sets" class="sub-pane"></div>
+        <div id="wo-history" class="sub-pane"></div>
       </div>
     </div>
 
@@ -409,6 +415,15 @@
         <button type="button" class="t-opt" onclick="closeEditExitConfirmModal()">Отмена</button>
         <button type="button" class="primary" style="padding:10px;" onclick="execConfirmedEditExit()">Выйти</button>
       </div>
+    </div>
+  </div>
+    <div id="woDetailModal" class="modal-bg hide" onpointerdown="if(event.target===this){event.preventDefault();event.stopPropagation();closeWoDetailModal();}">
+    <div class="modal-card" style="padding:18px;max-width:440px;max-height:86dvh;overflow-y:auto;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h3 id="woDetailTitle" style="margin:0;font-size:17px;">Тренировка</h3>
+        <button type="button" onclick="closeWoDetailModal()" style="border:none;background:transparent;color:var(--muted);font-size:22px;line-height:1;cursor:pointer;padding:0 4px;">×</button>
+      </div>
+      <div id="woDetailBody"></div>
     </div>
   </div>
   <div id="photoViewerModal" class="viewer-bg hide" onclick="if(event.target===this)closePhotoViewer()">
@@ -576,7 +591,7 @@
       box.classList.remove('hide');
       const parts = selectedDayKey.split('-');
       const dateStr = `${parseInt(parts[2], 10)}.${parts[1]}`;
-      const list = items.map(i => `${i.exercise} (${i.sets}×${i.reps})`).join(', ');
+      const list = items.map(i => { const p = parseWorkoutRow(i); return p.isSession ? `${p.title} (${p.items.length} упр.)` : `${i.exercise} (${i.sets}×${i.reps})`; }).join(', ');
       box.innerHTML = `<strong style="color:var(--text);">${dateStr}:</strong> ${list}`;
     }
     function getUserDisplayName(u) {
@@ -622,7 +637,7 @@
       if (typeof renderCompare === 'function') renderCompare();
     }
 
-       function openTab(name, btn) {
+        function openTab(name, btn) {
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
       document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
       if (btn) btn.classList.add('active');
@@ -630,6 +645,9 @@
       if (name !== 'body') {
         resetCompareSelection();
         openSubTab('checkin', document.getElementById('subBtnCheckin'));
+      }
+      if (name !== 'workouts') {
+        openWoSubTab('session', document.getElementById('woSubBtnSession'));
       }
     }
 
@@ -693,35 +711,115 @@
       }
     }
 
-        async function loadList() {
-      const { data, error } = await db.from('workouts').select('*').order('created_at', { ascending: false });
-      const box = document.getElementById('list');
-      if (error) { renderWeekCalendar(); box.innerHTML = `<p class="err">${error.message}</p>`; return; }
-      allWorkouts = data || [];
-      renderWeekCalendar();
-      if (!allWorkouts.length) { box.innerHTML = '<p style="color:var(--muted);font-size:14px;">Пока нет записей</p>'; return; }
-      box.innerHTML = allWorkouts.map(i => {
-        const d = new Date(i.created_at).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' });
-        const w = i.weight > 0 ? ` · ${i.weight} кг` : '';
-        return `<div class="item"><div><b>${i.exercise}</b><div style="font-size:13px;color:var(--muted);">${d} · ${i.sets}×${i.reps}${w}</div></div><button class="del" onclick="delItem('${i.id}')">×</button></div>`;
-      }).join('');
+        let parsedWorkoutSessions = [];
+    let woTemplates = [];
+    let activeWorkoutDraft = null;
+    let woBuilderOpen = false;
+    let woBuilderDraft = null;
+    let selectedWoDate = new Date();
+
+    function fmtWoDateBar() {
+      const isToday = getDateKey(selectedWoDate) === getDateKey(new Date());
+      const formatted = selectedWoDate.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short', year: 'numeric' });
+      return isToday ? `Сегодня (${formatted})` : formatted;
     }
 
-    async function addItem() {
-      const exercise = document.getElementById('ex').value.trim();
-      const sets = parseInt(document.getElementById('sets').value) || 3;
-      const reps = parseInt(document.getElementById('reps').value) || 12;
-      const weight = parseFloat(document.getElementById('wt').value) || 0;
-      if (!exercise) return alert('Введи упражнение');
-      const { error } = await db.from('workouts').insert([{ user_id: user.id, exercise, sets, reps, weight }]);
-      if (error) alert(error.message);
-      else { document.getElementById('ex').value = ''; loadList(); }
+    function parseWorkoutRow(row) {
+      const raw = String(row.exercise || '');
+      if (raw.startsWith('YUTO_SESSION:')) {
+        try {
+          const obj = JSON.parse(raw.slice('YUTO_SESSION:'.length));
+          return Object.assign({ id: row.id, created_at: row.created_at, isSession: true }, obj);
+        } catch (e) {}
+      }
+      return {
+        id: row.id,
+        created_at: row.created_at,
+        isSession: false,
+        title: raw || 'Тренировка',
+        items: [{
+          type: (row.weight > 0) ? 'strength' : 'bodyweight',
+          name: raw,
+          sideMul: 1,
+          sets: Array.from({ length: row.sets || 1 }, () => ({ w: row.weight || '', r: row.reps || '' })),
+          note: ''
+        }]
+      };
     }
 
-    async function delItem(id) {
-      await db.from('workouts').delete().eq('id', id);
-      loadList();
+    function calcItemVolume(item) {
+      if (item.type === 'video') return { val: Number(item.duration) || 0, unit: 'мин' };
+      const mul = (item.type === 'strength' && item.sideMul === 2) ? 2 : 1;
+      let sum = 0;
+      (item.sets || []).forEach(s => {
+        const w = parseFloat(s.w) || 0;
+        const r = parseFloat(s.r) || 0;
+        sum += (item.type === 'strength' && w > 0) ? (w * mul * r) : r;
+      });
+      const hasWeights = item.type === 'strength' && sum > 0 && (item.sets || []).some(s => parseFloat(s.w) > 0);
+      return { val: Math.round(sum * 10) / 10, unit: hasWeights ? 'кг' : 'повт.' };
     }
+
+    function getLastMatchingItem(name, templateId) {
+      const norm = String(name || '').trim().toLowerCase();
+      if (!norm) return null;
+      for (let i = 0; i < parsedWorkoutSessions.length; i++) {
+        const s = parsedWorkoutSessions[i];
+        if (templateId && s.templateId && s.templateId !== templateId) continue;
+        const found = (s.items || []).find(it => String(it.name || '').trim().toLowerCase() === norm);
+        if (found) return found;
+      }
+      return null;
+    }
+
+    function loadWoTemplates() {
+      if (!user) return;
+      try {
+        const raw = localStorage.getItem('yuto_fit_wo_sets_' + user.id);
+        woTemplates = raw ? JSON.parse(raw) : [];
+      } catch (e) { woTemplates = []; }
+    }
+
+    function saveWoTemplates() {
+      if (!user) return;
+      localStorage.setItem('yuto_fit_wo_sets_' + user.id, JSON.stringify(woTemplates));
+    }
+
+    function openWoSubTab(name, btn) {
+      document.querySelectorAll('#tab-workouts .sub-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('#tab-workouts .sub-pane').forEach(p => p.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      const pane = document.getElementById('wo-' + name);
+      if (pane) pane.classList.add('active');
+    }
+
+    (function initWoSubTabSwipe() {
+      const pane = document.getElementById('tab-workouts');
+      if (!pane) return;
+      const order = ['session', 'sets', 'history'];
+      let startX = 0, startY = 0;
+      pane.addEventListener('touchstart', (e) => {
+        if (e.touches.length !== 1) return;
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+      }, { passive: true });
+      pane.addEventListener('touchend', (e) => {
+        if (!e.changedTouches || e.changedTouches.length !== 1) return;
+        const dx = e.changedTouches[0].clientX - startX;
+        const dy = e.changedTouches[0].clientY - startY;
+        if (Math.abs(dx) < 55 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+        const numpad = document.getElementById('numpad-box');
+        if (numpad && numpad.style.display === 'block') return;
+        if (document.querySelector('.modal-bg:not(.hide), .viewer-bg:not(.hide)')) return;
+        const curIdx = order.findIndex(n => document.getElementById('wo-' + n)?.classList.contains('active'));
+        if (curIdx === -1) return;
+        const nextIdx = dx < 0 ? curIdx + 1 : curIdx - 1;
+        if (nextIdx >= 0 && nextIdx < order.length) {
+          const btns = document.querySelectorAll('#tab-workouts .sub-btn');
+          openWoSubTab(order[nextIdx], btns[nextIdx]);
+        }
+      }, { passive: true });
+    })();
     const PHOTO_SLOTS = ['Спереди', 'Левый бок', 'Сзади', 'Правый бок'];
     let allCheckins = [];
     let slotPhotoFiles = [null, null, null, null];
