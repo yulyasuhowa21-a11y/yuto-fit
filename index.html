@@ -105,7 +105,8 @@
  .photo-rm { position: absolute; top: 3px; right: 3px; width: 18px; height: 18px; border-radius: 50%; background: rgba(15,23,42,0.7); color: #fff; border: none; font-size: 12px; line-height: 1; display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 2; padding: 0; }
     .cmp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .cmp-col { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 8px; text-align: center; }
-    .cmp-col select { width: 100%; padding: 6px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--text); font-size: 12px; margin-bottom: 8px; }
+    .cmp-date-btn { width: 100%; padding: 7px 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--text); font-size: clamp(10.5px, 2.9vw, 12px); font-weight: 600; margin-bottom: 8px; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 4px; white-space: nowrap; }
+    .cmp-date-btn:hover { border-color: var(--accent); }
     .cmp-photo { width: 100%; aspect-ratio: 3/4; border-radius: 8px; background: var(--card); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; overflow: hidden; color: var(--muted); font-size: 12px; margin-bottom: 8px; }
     .cmp-photo img { width: 100%; height: 100%; object-fit: cover; }
     .cmp-metrics { font-size: 12px; line-height: 1.5; color: var(--text); }
@@ -659,15 +660,28 @@
       el.textContent = isToday ? `Сегодня (${formatted})` : formatted;
     }
 
-    function openCiCalModal() {
-      calViewYear = selectedCiDate.getFullYear();
-      calViewMonth = selectedCiDate.getMonth();
+    let calMode = 'checkin';
+    let cmpIdxLeft = undefined;
+    let cmpIdxRight = undefined;
+    let cmpAngleActive = undefined;
+
+    function openCiCalModal(mode) {
+      calMode = mode || 'checkin';
+      let targetDate = selectedCiDate;
+      if (calMode === 'cmpLeft' && allCheckins[cmpIdxLeft]) {
+        targetDate = new Date(allCheckins[cmpIdxLeft].created_at);
+      } else if (calMode === 'cmpRight' && allCheckins[cmpIdxRight]) {
+        targetDate = new Date(allCheckins[cmpIdxRight].created_at);
+      }
+      calViewYear = targetDate.getFullYear();
+      calViewMonth = targetDate.getMonth();
+
       const mSel = document.getElementById('calMonthSel');
       const ySel = document.getElementById('calYearSel');
       if (mSel && !mSel.options.length) {
         mSel.innerHTML = CAL_MONTHS.map((m, i) => `<option value="${i}">${m}</option>`).join('');
       }
-          const maxYear = new Date().getFullYear();
+      const maxYear = new Date().getFullYear();
       if (ySel) {
         let yrs = '';
         for (let y = 2000; y <= maxYear; y++) yrs += `<option value="${y}">${y}</option>`;
@@ -684,7 +698,7 @@
     function shiftCiCalMonth(delta) {
       calViewMonth += delta;
       if (calViewMonth < 0) { calViewMonth = 11; calViewYear = Math.max(2000, calViewYear - 1); }
-      if (calViewMonth > 11) { calViewMonth = 0; calViewYear = Math.min(2100, calViewYear + 1); }
+      if (calViewMonth > 11) { calViewMonth = 0; calViewYear = Math.min(new Date().getFullYear(), calViewYear + 1); }
       renderCiCal();
     }
 
@@ -695,20 +709,41 @@
     }
 
     function pickCiDay(day) {
-      selectedCiDate = new Date(calViewYear, calViewMonth, day, 12, 0, 0);
-      updateCiDateLabel();
+      const picked = new Date(calViewYear, calViewMonth, day, 12, 0, 0);
+      if (calMode === 'checkin') {
+        selectedCiDate = picked;
+        updateCiDateLabel();
+      } else {
+        const k = getDateKey(picked);
+        const foundIdx = allCheckins.findIndex(c => getDateKey(new Date(c.created_at)) === k);
+        if (foundIdx !== -1) {
+          if (calMode === 'cmpLeft') cmpIdxLeft = foundIdx;
+          if (calMode === 'cmpRight') cmpIdxRight = foundIdx;
+          renderCompare(cmpIdxLeft, cmpIdxRight, cmpAngleActive);
+        }
+      }
       renderCiCal();
     }
 
     function pickCiToday() {
-      selectedCiDate = new Date();
-      calViewYear = selectedCiDate.getFullYear();
-      calViewMonth = selectedCiDate.getMonth();
-      updateCiDateLabel();
+      if (calMode === 'checkin') {
+        selectedCiDate = new Date();
+        calViewYear = selectedCiDate.getFullYear();
+        calViewMonth = selectedCiDate.getMonth();
+        updateCiDateLabel();
+      } else if (allCheckins.length) {
+        const targetIdx = calMode === 'cmpLeft' ? allCheckins.length - 1 : 0;
+        const d = new Date(allCheckins[targetIdx].created_at);
+        calViewYear = d.getFullYear();
+        calViewMonth = d.getMonth();
+        if (calMode === 'cmpLeft') cmpIdxLeft = targetIdx;
+        if (calMode === 'cmpRight') cmpIdxRight = targetIdx;
+        renderCompare(cmpIdxLeft, cmpIdxRight, cmpAngleActive);
+      }
       renderCiCal();
     }
 
-       function renderCiCal() {
+    function renderCiCal() {
       const nowInit = new Date();
       if (calViewYear === nowInit.getFullYear() && calViewMonth > nowInit.getMonth()) {
         calViewMonth = nowInit.getMonth();
@@ -719,6 +754,7 @@
       });
       mSelEl.value = calViewMonth;
       document.getElementById('calYearSel').value = calViewYear;
+
       const grid = document.getElementById('ciCalGrid');
       const dows = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
       let html = dows.map(d => `<div class="cal-dow">${d}</div>`).join('');
@@ -733,7 +769,10 @@
       const now = new Date();
       const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
       const todayKey = getDateKey(now);
-      const selKey = getDateKey(selectedCiDate);
+
+      let selKey = getDateKey(selectedCiDate);
+      if (calMode === 'cmpLeft' && allCheckins[cmpIdxLeft]) selKey = getDateKey(new Date(allCheckins[cmpIdxLeft].created_at));
+      if (calMode === 'cmpRight' && allCheckins[cmpIdxRight]) selKey = getDateKey(new Date(allCheckins[cmpIdxRight].created_at));
 
       const nextBtn = document.getElementById('calNextBtn');
       if (nextBtn) {
@@ -742,8 +781,18 @@
 
       const todayBtn = document.getElementById('ciTodayBtn');
       if (todayBtn) {
-        const isViewingCurrentMonth = (calViewYear === now.getFullYear() && calViewMonth === now.getMonth());
-        todayBtn.disabled = (selKey === todayKey && isViewingCurrentMonth);
+        if (calMode === 'checkin') {
+          todayBtn.textContent = 'Сегодня';
+          const isViewingCurrentMonth = (calViewYear === now.getFullYear() && calViewMonth === now.getMonth());
+          todayBtn.disabled = (selKey === todayKey && isViewingCurrentMonth);
+        } else {
+          const isLeft = calMode === 'cmpLeft';
+          todayBtn.textContent = isLeft ? 'Первый замер' : 'Последний замер';
+          const edgeIdx = isLeft ? allCheckins.length - 1 : 0;
+          const edgeDate = allCheckins[edgeIdx] ? new Date(allCheckins[edgeIdx].created_at) : null;
+          const isEdgeSelected = edgeDate && (selKey === getDateKey(edgeDate)) && (calViewYear === edgeDate.getFullYear() && calViewMonth === edgeDate.getMonth());
+          todayBtn.disabled = !!isEdgeSelected;
+        }
       }
 
       for (let d = 1; d <= daysInMonth; d++) {
@@ -753,11 +802,13 @@
         const isToday = k === todayKey;
         const isDone = ciDays.has(k);
         const isSel = k === selKey;
+        const isDisabled = calMode === 'checkin' ? isFuture : !isDone;
         const cls = ['cal-day', isToday ? 'today' : '', isDone ? 'done' : '', isSel ? 'selected' : ''].filter(Boolean).join(' ');
-        html += `<button type="button" class="${cls}" ${isFuture ? 'disabled' : `onclick="pickCiDay(${d})"`}>${d}</button>`;
+        html += `<button type="button" class="${cls}" ${isDisabled ? 'disabled' : `onclick="pickCiDay(${d})"`}>${d}</button>`;
       }
       grid.innerHTML = html;
     }
+
     updateCiDateLabel();
     
     function openSubTab(name, btn) {
@@ -914,8 +965,8 @@
       renderCompare();
     }
 
-    function fmtCiDate(iso) {
-      return new Date(iso).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short', year: '2-digit' });
+      function fmtCiDate(iso) {
+      return new Date(iso).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' }).replace(/\s*г\.?$/i, '');
     }
 
     function fmtCiMetrics(c) {
@@ -957,7 +1008,7 @@
       }).join('');
     }
 
-    function renderCompare(idxLeft, idxRight, angleIdx) {
+       function renderCompare(idxLeft, idxRight, angleIdx) {
       const box = document.getElementById('cmpContainer');
       if (!box) return;
       if (allCheckins.length < 2) {
@@ -970,8 +1021,10 @@
           </div>`;
         return;
       }
-      const l = idxLeft !== undefined ? idxLeft : allCheckins.length - 1;
-      const r = idxRight !== undefined ? idxRight : 0;
+      const l = idxLeft !== undefined ? Math.min(idxLeft, allCheckins.length - 1) : allCheckins.length - 1;
+      const r = idxRight !== undefined ? Math.min(idxRight, allCheckins.length - 1) : 0;
+      cmpIdxLeft = l;
+      cmpIdxRight = r;
       const cL = allCheckins[l];
       const cR = allCheckins[r];
       const slotsL = getCheckinSlots(cL);
@@ -989,48 +1042,63 @@
       } else {
         activeAngle = -1;
       }
+      cmpAngleActive = activeAngle;
 
-      const angleBar = `<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:10px;">
+      const angleBar = `<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-bottom:10px;">
         ${PHOTO_SLOTS.map((lbl, i) => {
           const hasAny = !!(slotsL[i] || slotsR[i]);
           const isAct = anyPhotoAtAll && i === activeAngle;
-          return `<button type="button" ${hasAny ? `onclick="renderCompare(${l}, ${r}, ${i})"` : 'disabled'} style="padding:5px 2px;border-radius:7px;border:1.5px solid ${isAct ? 'var(--accent)' : 'var(--border)'};background:${isAct ? 'var(--card)' : 'var(--bg)'};color:var(--text);font-size:10px;font-weight:${isAct ? '700' : '500'};opacity:${hasAny ? '1' : '0.35'};cursor:${hasAny ? 'pointer' : 'default'};white-space:nowrap;">${lbl}</button>`;
+          return `<button type="button" ${hasAny ? `onclick="renderCompare(${l}, ${r}, ${i})"` : 'disabled'} style="padding:5px 2px;border-radius:7px;border:1.5px solid ${isAct ? 'var(--accent)' : 'var(--border)'};background:${isAct ? 'var(--card)' : 'var(--bg)'};color:var(--text);font-size:clamp(9.5px,2.6vw,11px);font-weight:${isAct ? '700' : '500'};opacity:${hasAny ? '1' : '0.35'};cursor:${hasAny ? 'pointer' : 'default'};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${lbl}</button>`;
         }).join('')}
       </div>`;
 
-      const opts = (sel) => allCheckins.map((c, i) => `<option value="${i}" ${i === sel ? 'selected' : ''}>${fmtCiDate(c.created_at)}</option>`).join('');
       const photoHtml = (slots) => {
         if (!anyPhotoAtAll) return '';
         const p = slots[activeAngle];
         const u = p ? signedPhotoUrls[p] : null;
         return `<div class="cmp-photo">${u ? `<img src="${u}" alt="" />` : '<span>Нет фото</span>'}</div>`;
       };
-      const metricsHtml = (c) => `
-        <div>Вес: <b>${c.weight ? c.weight + ' кг' : '—'}</b></div>
-        <div>Грудь: <b>${c.chest ? c.chest + ' см' : '—'}</b></div>
-        <div>Талия: <b>${c.waist ? c.waist + ' см' : '—'}</b></div>
-        <div>Бёдра: <b>${c.hips ? c.hips + ' см' : '—'}</b></div>
-        <div>Нога: <b>${c.thigh ? c.thigh + ' см' : '—'}</b></div>
-        <div>Рука: <b>${c.arm ? c.arm + ' см' : '—'}</b></div>
-      `;
+
+      const metricDefs = [
+        { key: 'weight', label: 'Вес', unit: 'кг' },
+        { key: 'chest', label: 'Грудь', unit: 'см' },
+        { key: 'waist', label: 'Талия', unit: 'см' },
+        { key: 'hips', label: 'Бёдра', unit: 'см' },
+        { key: 'thigh', label: 'Нога', unit: 'см' },
+        { key: 'arm', label: 'Рука', unit: 'см' }
+      ];
+      const hasVal = (v) => v !== null && v !== undefined && v !== '';
+      const activeMetrics = metricDefs.filter(m => hasVal(cL[m.key]) || hasVal(cR[m.key]));
+
+      const metricsHtml = (c) => {
+        if (!activeMetrics.length) return '';
+        return `<div class="cmp-metrics">${activeMetrics.map(m =>
+          `<div>${m.label}: <b>${hasVal(c[m.key]) ? c[m.key] + ' ' + m.unit : '—'}</b></div>`
+        ).join('')}</div>`;
+      };
 
       box.innerHTML = `
         ${angleBar}
         <div class="cmp-grid">
           <div class="cmp-col">
-            <select onchange="renderCompare(Number(this.value), ${r}, ${activeAngle})">${opts(l)}</select>
+            <button type="button" class="cmp-date-btn" onclick="openCiCalModal('cmpLeft')">
+              <span style="overflow:hidden;text-overflow:ellipsis;">${fmtCiDate(cL.created_at)}</span>
+              <span style="color:var(--muted);flex-shrink:0;">▾</span>
+            </button>
             ${photoHtml(slotsL)}
-            <div class="cmp-metrics">${metricsHtml(cL)}</div>
+            ${metricsHtml(cL)}
           </div>
           <div class="cmp-col">
-            <select onchange="renderCompare(${l}, Number(this.value), ${activeAngle})">${opts(r)}</select>
+            <button type="button" class="cmp-date-btn" onclick="openCiCalModal('cmpRight')">
+              <span style="overflow:hidden;text-overflow:ellipsis;">${fmtCiDate(cR.created_at)}</span>
+              <span style="color:var(--muted);flex-shrink:0;">▾</span>
+            </button>
             ${photoHtml(slotsR)}
-            <div class="cmp-metrics">${metricsHtml(cR)}</div>
+            ${metricsHtml(cR)}
           </div>
         </div>
       `;
     }
-
     async function delCheckin(id) {
       const target = allCheckins.find(c => c.id === id);
       if (target) {
