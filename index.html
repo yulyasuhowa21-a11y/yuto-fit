@@ -352,7 +352,6 @@
     </div>
   </div>
   <div id="numpad-box"></div>
-    <div id="numpad-box"></div>
   <script>
     document.write(
       '<script src="https://c' + 'dn.jsdelivr.net' +
@@ -922,8 +921,8 @@
         created_at: selectedCiDate.toISOString()
       }]);
 
-      btn.disabled = false;
-      btn.innerText = '+ Сохранить чек-ин';
+       btn.disabled = false;
+      btn.innerText = '+ Сохранить замер';
 
       if (error) {
         alert(error.message);
@@ -1099,13 +1098,15 @@
         </div>
       `;
     }
-    async function delCheckin(id) {
+      async function delCheckin(id) {
       const target = allCheckins.find(c => c.id === id);
       if (target) {
         const pList = getCheckinSlots(target).filter(Boolean);
         if (pList.length) await db.storage.from('progress-photos').remove(pList);
       }
       await db.from('checkins').delete().eq('id', id);
+      cmpIdxLeft = undefined;
+      cmpIdxRight = undefined;
       loadCheckins();
     }
     renderPhotoGrid();
