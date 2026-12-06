@@ -371,11 +371,11 @@
       </div>
     </div>
   </div>
-    <div id="ciDetailModal" class="modal-bg hide" onpointerdown="if(event.target===this){event.preventDefault();event.stopPropagation();closeCiDetailModal();}">
+    <div id="ciDetailModal" class="modal-bg hide" onpointerdown="if(event.target===this && !detailEditMode){event.preventDefault();event.stopPropagation();closeCiDetailModal();}">
     <div class="modal-card" style="padding:18px;max-width:420px;max-height:88vh;overflow-y:auto;">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
         <h3 id="ciDetailTitle" style="margin:0;font-size:18px;">Замер</h3>
-        <button type="button" onclick="closeCiDetailModal()" style="border:none;background:transparent;color:var(--muted);font-size:22px;line-height:1;cursor:pointer;padding:0 4px;">×</button>
+        <button type="button" onclick="onCiDetailCloseClick()" style="border:none;background:transparent;color:var(--muted);font-size:22px;line-height:1;cursor:pointer;padding:0 4px;">×</button>
       </div>
       <div id="ciDetailBody"></div>
     </div>
@@ -398,6 +398,16 @@
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
         <button type="button" class="t-opt" onclick="closeDeleteConfirmModal()">Отмена</button>
         <button type="button" class="primary" style="padding:10px;" onclick="execConfirmedDelete()">Удалить</button>
+      </div>
+    </div>
+  </div>
+    <div id="editExitConfirmModal" class="modal-bg hide" style="z-index:105;" onpointerdown="if(event.target===this){event.preventDefault();event.stopPropagation();closeEditExitConfirmModal();}">
+    <div class="modal-card" style="padding:20px;max-width:320px;text-align:center;">
+      <div style="font-size:17px;font-weight:700;margin-bottom:8px;color:var(--text);">Подтвердите выход</div>
+      <p style="font-size:13.5px;color:var(--muted);line-height:1.45;margin:0 0 18px;">Вы действительно хотите выйти из режима редактирования без сохранения?</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <button type="button" class="t-opt" onclick="closeEditExitConfirmModal()">Отмена</button>
+        <button type="button" class="primary" style="padding:10px;" onclick="execConfirmedEditExit()">Выйти</button>
       </div>
     </div>
   </div>
@@ -1331,6 +1341,22 @@
       document.getElementById('ciDetailModal').classList.add('hide');
       detailCiId = null;
       detailEditMode = false;
+    }
+        function onCiDetailCloseClick() {
+      if (detailEditMode) {
+        document.getElementById('editExitConfirmModal').classList.remove('hide');
+      } else {
+        closeCiDetailModal();
+      }
+    }
+
+    function closeEditExitConfirmModal() {
+      document.getElementById('editExitConfirmModal').classList.add('hide');
+    }
+
+    function execConfirmedEditExit() {
+      closeEditExitConfirmModal();
+      closeCiDetailModal();
     }
      function enterCiEditMode() {
       const c = allCheckins.find(item => item.id === detailCiId);
