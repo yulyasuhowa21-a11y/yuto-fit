@@ -1394,7 +1394,7 @@
           </div>
           ${photosHtml}
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;">
-            <button type="button" class="danger-btn" style="width:100%;padding:10px;" onclick="confirmDeleteCheckin('${c.id}')">Удалить</button>
+            <button type="button" class="t-opt" onclick="confirmDeleteCheckin('${c.id}')">Удалить</button>
             <button type="button" class="primary" style="padding:10px;" onclick="enterCiEditMode()">Редактировать</button>
           </div>
         `;
@@ -1559,7 +1559,7 @@
             activeField.value = val.slice(0, -1);
             holdTimer = setTimeout(() => { if (activeField) activeField.value = ''; }, 450);
           } else if (k === 'PREV' || k === 'NEXT') {
-            const pane = activeField.closest('.tab-pane');
+            const pane = activeField.closest('.modal-card, .tab-pane');
             const fields = pane ? Array.from(pane.querySelectorAll('.num-field')) : [];
             const idx = fields.indexOf(activeField);
             const targetIdx = k === 'NEXT' ? idx + 1 : idx - 1;
