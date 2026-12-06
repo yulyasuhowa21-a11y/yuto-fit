@@ -1419,7 +1419,7 @@
       document.getElementById('ciDetailTitle').textContent = fmtCiDate(c.created_at);
       const body = document.getElementById('ciDetailBody');
 
-      if (!detailEditMode) {
+         if (!detailEditMode) {
         const slots = getCheckinSlots(c);
         const photosHtml = `<div class="photo-grid" style="margin-bottom:12px;">${PHOTO_SLOTS.map((lbl, idx) => {
           const p = slots[idx];
@@ -1430,19 +1430,20 @@
               <span style="position:absolute;bottom:0;left:0;right:0;background:rgba(15,23,42,0.72);color:#fff;font-size:10px;padding:2px 0;z-index:1;">${lbl}</span>
             </div>`;
           }
-             return `<div class="photo-slot" style="opacity:0.45;cursor:default;">
+          return `<div class="photo-slot" style="opacity:0.45;cursor:default;">
             <span style="font-size:10px;line-height:1.15;">${lbl}</span>
           </div>`;
         }).join('')}</div>`;
 
-          body.innerHTML = `
+        const roStyle = 'background:transparent;border-color:color-mix(in srgb, var(--border) 55%, transparent);color:var(--text);font-weight:600;cursor:default;';
+        body.innerHTML = `
           <div class="ci-grid" style="pointer-events:none;">
-            <div><label>Вес (кг)</label><input type="text" readonly tabindex="-1" value="${c.weight || '—'}" /></div>
-            <div><label>Грудь (см)</label><input type="text" readonly tabindex="-1" value="${c.chest || '—'}" /></div>
-            <div><label>Талия (см)</label><input type="text" readonly tabindex="-1" value="${c.waist || '—'}" /></div>
-            <div><label>Бёдра (см)</label><input type="text" readonly tabindex="-1" value="${c.hips || '—'}" /></div>
-            <div><label>Нога (см)</label><input type="text" readonly tabindex="-1" value="${c.thigh || '—'}" /></div>
-            <div><label>Рука (см)</label><input type="text" readonly tabindex="-1" value="${c.arm || '—'}" /></div>
+            <div><label style="opacity:0.75;">Вес (кг)</label><input type="text" readonly tabindex="-1" style="${roStyle}" value="${c.weight || '—'}" /></div>
+            <div><label style="opacity:0.75;">Грудь (см)</label><input type="text" readonly tabindex="-1" style="${roStyle}" value="${c.chest || '—'}" /></div>
+            <div><label style="opacity:0.75;">Талия (см)</label><input type="text" readonly tabindex="-1" style="${roStyle}" value="${c.waist || '—'}" /></div>
+            <div><label style="opacity:0.75;">Бёдра (см)</label><input type="text" readonly tabindex="-1" style="${roStyle}" value="${c.hips || '—'}" /></div>
+            <div><label style="opacity:0.75;">Нога (см)</label><input type="text" readonly tabindex="-1" style="${roStyle}" value="${c.thigh || '—'}" /></div>
+            <div><label style="opacity:0.75;">Рука (см)</label><input type="text" readonly tabindex="-1" style="${roStyle}" value="${c.arm || '—'}" /></div>
           </div>
           ${photosHtml}
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;">
@@ -1451,15 +1452,14 @@
           </div>
         `;
       } else {
-                 const roStyle = 'color:var(--text);-webkit-text-fill-color:var(--text);font-weight:600;opacity:1;';
-          body.innerHTML = `
-          <div class="ci-grid" style="opacity:0.72;pointer-events:none;">
-            <div><label>Вес (кг)</label><input type="text" disabled style="${roStyle}" value="${c.weight || '—'}" /></div>
-            <div><label>Грудь (см)</label><input type="text" disabled style="${roStyle}" value="${c.chest || '—'}" /></div>
-            <div><label>Талия (см)</label><input type="text" disabled style="${roStyle}" value="${c.waist || '—'}" /></div>
-            <div><label>Бёдра (см)</label><input type="text" disabled style="${roStyle}" value="${c.hips || '—'}" /></div>
-            <div><label>Нога (см)</label><input type="text" disabled style="${roStyle}" value="${c.thigh || '—'}" /></div>
-            <div><label>Рука (см)</label><input type="text" disabled style="${roStyle}" value="${c.arm || '—'}" /></div>
+        body.innerHTML = `
+          <div class="ci-grid">
+            <div><label>Вес (кг)</label><input type="text" readonly class="num-field" id="edCiWeight" value="${c.weight || ''}" placeholder="58.5" data-decimal="1" /></div>
+            <div><label>Грудь (см)</label><input type="text" readonly class="num-field" id="edCiChest" value="${c.chest || ''}" placeholder="86" data-decimal="1" /></div>
+            <div><label>Талия (см)</label><input type="text" readonly class="num-field" id="edCiWaist" value="${c.waist || ''}" placeholder="64" data-decimal="1" /></div>
+            <div><label>Бёдра (см)</label><input type="text" readonly class="num-field" id="edCiHips" value="${c.hips || ''}" placeholder="92" data-decimal="1" /></div>
+            <div><label>Нога (см)</label><input type="text" readonly class="num-field" id="edCiThigh" value="${c.thigh || ''}" placeholder="52" data-decimal="1" /></div>
+            <div><label>Рука (см)</label><input type="text" readonly class="num-field" id="edCiArm" value="${c.arm || ''}" placeholder="26" data-decimal="1" /></div>
           </div>
           <input type="file" id="editCiPhotoInput" accept="image/*" class="hide" onchange="handleEditSlotPhotoSelected(this)" />
           <div class="photo-grid" id="editCiPhotoGrid"></div>
