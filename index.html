@@ -706,6 +706,10 @@
         document.getElementById('userEmail').innerText = user.email;
         setDailyQuote();
         applyUserGreeting();
+        loadWoTemplates();
+        renderWoSession();
+        renderWoSets();
+        renderWoHistory();
         loadList();
         loadCheckins();
       }
@@ -2155,10 +2159,11 @@
             if (activeField.dataset.decimal === '1' && !val.includes('.')) {
               activeField.value = (val ? val : '0') + '.';
             }
-          } else {
+                   } else {
             if (val === '0' && k !== '.') val = '';
             if (val.length < 6) activeField.value = val + k;
           }
+          if (activeField) activeField.dispatchEvent(new Event('input'));
         });
 
         const clearHold = () => { if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; } };
