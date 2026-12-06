@@ -1172,11 +1172,11 @@
     function renderDiary() {
       const box = document.getElementById('ciList');
       if (!box) return;
-      if (!allCheckins.length) {
+          if (!allCheckins.length) {
         box.innerHTML = `
-          <div style="text-align:center;padding:24px 12px 16px;">
+          <div style="text-align:center;padding:10px 12px;">
             <div style="font-size:16px;font-weight:700;color:var(--text);margin-bottom:8px;">Пока нет сохранённых замеров</div>
-            <p style="color:var(--muted);font-size:13.5px;line-height:1.45;max-width:340px;margin:0 auto 18px;">Здесь будут сохраняться все твои замеры и фото, чтобы отслеживать свой путь шаг за шагом.</p>
+            <p style="color:var(--muted);font-size:13.5px;line-height:1.45;max-width:340px;margin:0 auto 14px;">Здесь будут сохраняться все твои замеры и фото, чтобы отслеживать свой путь шаг за шагом.</p>
             <button type="button" class="primary" style="max-width:240px;margin:0 auto;" onclick="openSubTab('checkin', document.getElementById('subBtnCheckin'))">Добавить первый замер</button>
           </div>`;
         return;
@@ -1200,12 +1200,12 @@
         function renderCompare(idxLeft, idxRight, angleIdx) {
       const box = document.getElementById('cmpContainer');
       if (!box) return;
-      if (allCheckins.length < 2) {
+        if (allCheckins.length < 2) {
         const btnLabel = allCheckins.length === 0 ? 'Добавить первый замер' : 'Добавить второй замер';
         box.innerHTML = `
-          <div style="text-align:center;padding:24px 12px 16px;">
+          <div style="text-align:center;padding:10px 12px;">
             <div style="font-size:16px;font-weight:700;color:var(--text);margin-bottom:8px;">Пока нет данных для сравнения</div>
-            <p style="color:var(--muted);font-size:13.5px;line-height:1.45;max-width:340px;margin:0 auto 18px;">Сделай хотя бы 2 замера в разные дни — здесь появится наглядное сравнение «Было / Стало» по параметрам и форме.</p>
+            <p style="color:var(--muted);font-size:13.5px;line-height:1.45;max-width:340px;margin:0 auto 14px;">Сделай хотя бы 2 замера в разные дни — здесь появится наглядное сравнение «Было / Стало» по параметрам и форме.</p>
             <button type="button" class="primary" style="max-width:240px;margin:0 auto;" onclick="openSubTab('checkin', document.getElementById('subBtnCheckin'))">${btnLabel}</button>
           </div>`;
         return;
