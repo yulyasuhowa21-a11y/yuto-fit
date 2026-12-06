@@ -111,10 +111,22 @@
     .cmp-photo { width: 100%; aspect-ratio: 9/16; border-radius: 8px; background: var(--card); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; overflow: hidden; color: var(--muted); font-size: 12px; margin-bottom: 8px; }
     .cmp-photo img { width: 100%; height: 100%; object-fit: cover; }
     .cmp-metrics { font-size: 12px; line-height: 1.5; color: var(--text); }
-    .ci-item { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+        .ci-item { display: flex; align-items: center; gap: 12px; height: 102px; padding: 10px 6px; border-bottom: 1px solid var(--border); cursor: pointer; border-radius: 8px; }
+    .ci-item:hover { background: rgba(128, 128, 128, 0.05); }
     .ci-item:last-child { border-bottom: none; }
-    .ci-thumb { width: 46px; height: 82px; border-radius: 8px; background: var(--bg); border: 1px solid var(--border); flex-shrink: 0; overflow: hidden; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 11px; }
+    .ci-thumb { width: 46px; height: 82px; border-radius: 8px; background: var(--bg); border: 1px solid var(--border); flex-shrink: 0; overflow: hidden; display: flex; align-items: center; justify-content: center; color: var(--muted); }
     .ci-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .ci-info { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 4px; }
+    .ci-metrics-line { font-size: 12.5px; color: var(--muted); line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .ci-view-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 14px; }
+    .ci-view-stat { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 10px; text-align: center; }
+    .ci-view-stat span { display: block; font-size: 11px; color: var(--muted); margin-bottom: 3px; }
+    .ci-view-stat b { font-size: 16px; color: var(--text); }
+    .viewer-bg { position: fixed; inset: 0; background: rgba(10, 15, 28, 0.94); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; z-index: 120; }
+    .viewer-bg.hide { display: none; }
+    .viewer-img { max-width: 100%; max-height: 76vh; border-radius: 12px; object-fit: contain; box-shadow: 0 8px 32px rgba(0,0,0,0.5); }
+    .viewer-nav { width: 42px; height: 42px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.25); background: rgba(255,255,255,0.12); color: #fff; font-size: 20px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .viewer-nav:disabled { opacity: 0.25; cursor: default; }
     @media (pointer: coarse) { .num-field:focus { outline: none; border-color: var(--border); } }
  .num-field.kb-active { border-color: var(--accent) !important; box-shadow: 0 0 0 2px rgba(224, 122, 95, 0.25); }
  body.dark .num-field.kb-active { box-shadow: 0 0 0 2px rgba(46, 213, 156, 0.25); }
@@ -350,6 +362,39 @@
         <button type="button" class="cal-today-btn" id="ciTodayBtn" onclick="pickCiToday()">Сегодня</button>
         <button type="button" class="primary" style="padding:10px;" onclick="closeCiCalModal()">Готово</button>
       </div>
+    </div>
+  </div>
+    <div id="ciDetailModal" class="modal-bg hide" onclick="if(event.target===this)closeCiDetailModal()">
+    <div class="modal-card" style="padding:18px;max-width:420px;max-height:88vh;overflow-y:auto;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <h3 id="ciDetailTitle" style="margin:0;font-size:18px;">Замер</h3>
+        <button type="button" onclick="closeCiDetailModal()" style="border:none;background:transparent;color:var(--muted);font-size:22px;line-height:1;cursor:pointer;padding:0 4px;">×</button>
+      </div>
+      <div id="ciDetailBody"></div>
+    </div>
+  </div>
+
+  <div id="photoActionModal" class="modal-bg hide" style="z-index:90;" onclick="if(event.target===this)closePhotoActionModal()">
+    <div class="modal-card" style="padding:18px;max-width:300px;text-align:center;">
+      <div id="photoActionTitle" style="font-size:15px;font-weight:700;margin-bottom:14px;color:var(--text);">Фото</div>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <button type="button" class="primary" style="padding:10px;" onclick="execPhotoActionView()">Посмотреть фото</button>
+        <button type="button" class="t-opt" onclick="execPhotoActionReplace()">Выбрать другое</button>
+        <button type="button" class="sec" style="margin-top:4px;" onclick="closePhotoActionModal()">Отмена</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="photoViewerModal" class="viewer-bg hide" onclick="if(event.target===this)closePhotoViewer()">
+    <div style="width:100%;max-width:440px;display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;color:#fff;">
+      <span id="viewerCaption" style="font-size:14px;font-weight:600;"></span>
+      <button type="button" onclick="closePhotoViewer()" style="border:none;background:rgba(255,255,255,0.15);color:#fff;width:34px;height:34px;border-radius:50%;font-size:20px;line-height:1;cursor:pointer;">×</button>
+    </div>
+    <img id="viewerImg" class="viewer-img" src="" alt="" />
+    <div id="viewerControls" style="display:flex;align-items:center;gap:18px;margin-top:14px;">
+      <button type="button" class="viewer-nav" id="viewerPrevBtn" onclick="stepPhotoViewer(-1)">‹</button>
+      <span id="viewerCounter" style="color:#fff;font-size:13px;font-weight:600;"></span>
+      <button type="button" class="viewer-nav" id="viewerNextBtn" onclick="stepPhotoViewer(1)">›</button>
     </div>
   </div>
   <div id="numpad-box"></div>
@@ -832,6 +877,88 @@
       if (name !== 'compare') resetCompareSelection();
     }
 
+        let photoActionCtx = null;
+    let viewerItems = [];
+    let viewerIndex = 0;
+
+    function openPhotoActionMenu(ctx) {
+      photoActionCtx = ctx;
+      const lbl = PHOTO_SLOTS[ctx.slot] || 'Фото';
+      document.getElementById('photoActionTitle').textContent = lbl;
+      document.getElementById('photoActionModal').classList.remove('hide');
+    }
+
+    function closePhotoActionModal() {
+      document.getElementById('photoActionModal').classList.add('hide');
+    }
+
+    function execPhotoActionView() {
+      const ctx = photoActionCtx;
+      closePhotoActionModal();
+      if (!ctx) return;
+      openPhotoViewer(ctx.items, ctx.viewIdx);
+    }
+
+    function execPhotoActionReplace() {
+      const ctx = photoActionCtx;
+      closePhotoActionModal();
+      if (!ctx) return;
+      if (ctx.source === 'checkin') {
+        triggerSlotPhoto(ctx.slot);
+      } else if (ctx.source === 'edit') {
+        triggerEditSlotPhoto(ctx.slot);
+      }
+    }
+
+    function openPhotoViewer(items, startIdx) {
+      if (!items || !items.length) return;
+      viewerItems = items;
+      viewerIndex = Math.max(0, Math.min(startIdx || 0, items.length - 1));
+      renderPhotoViewer();
+      document.getElementById('photoViewerModal').classList.remove('hide');
+    }
+
+    function closePhotoViewer() {
+      document.getElementById('photoViewerModal').classList.add('hide');
+    }
+
+    function stepPhotoViewer(delta) {
+      viewerIndex = Math.max(0, Math.min(viewerItems.length - 1, viewerIndex + delta));
+      renderPhotoViewer();
+    }
+
+    function renderPhotoViewer() {
+      const cur = viewerItems[viewerIndex];
+      if (!cur) return;
+      document.getElementById('viewerImg').src = cur.url;
+      document.getElementById('viewerCaption').textContent = cur.label || '';
+      const ctrl = document.getElementById('viewerControls');
+      if (viewerItems.length > 1) {
+        ctrl.style.display = 'flex';
+        document.getElementById('viewerCounter').textContent = `${viewerIndex + 1} / ${viewerItems.length}`;
+        document.getElementById('viewerPrevBtn').disabled = viewerIndex === 0;
+        document.getElementById('viewerNextBtn').disabled = viewerIndex === viewerItems.length - 1;
+      } else {
+        ctrl.style.display = 'none';
+      }
+    }
+
+    function onCheckinSlotClick(idx) {
+      const file = slotPhotoFiles[idx];
+      if (!file) {
+        triggerSlotPhoto(idx);
+        return;
+      }
+      const items = [];
+      let viewIdx = 0;
+      slotPhotoFiles.forEach((f, i) => {
+        if (!f) return;
+        if (i === idx) viewIdx = items.length;
+        items.push({ url: URL.createObjectURL(f), label: PHOTO_SLOTS[i] });
+      });
+      openPhotoActionMenu({ source: 'checkin', slot: idx, items, viewIdx });
+    }
+
     function renderPhotoGrid() {
       const grid = document.getElementById('ciPhotoGrid');
       if (!grid) return;
@@ -839,7 +966,7 @@
         const file = slotPhotoFiles[idx];
         if (file) {
           const url = URL.createObjectURL(file);
-          return `<div class="photo-slot" style="border-style:solid;" onclick="triggerSlotPhoto(${idx})">
+          return `<div class="photo-slot" style="border-style:solid;" onclick="onCheckinSlotClick(${idx})">
             <img src="${url}" alt="${lbl}" />
             <button type="button" class="photo-rm" onclick="event.stopPropagation(); clearSlotPhoto(${idx})">×</button>
             <span style="position:absolute;bottom:0;left:0;right:0;background:rgba(15,23,42,0.72);color:#fff;font-size:10px;padding:2px 0;z-index:1;">${lbl}</span>
@@ -983,17 +1110,20 @@
       return new Date(iso).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' }).replace(/\s*г\.?$/i, '');
     }
 
+      const SILHOUETTE_SVG = `<svg width="24" height="44" viewBox="0 0 24 44" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.55;"><circle cx="12" cy="6" r="3.5"/><path d="M7.5 14.5C7.5 12.5 9.5 11.5 12 11.5C14.5 11.5 16.5 12.5 16.5 14.5L17.5 23H15L14.2 39H12.5L12 27L11.5 39H9.8L9 23H6.5L7.5 14.5Z"/></svg>`;
+
     function fmtCiMetrics(c) {
       const parts = [];
-      if (c.weight) parts.push(`${c.weight} кг`);
-      const vol = [c.chest, c.waist, c.hips, c.thigh, c.arm].filter(v => v !== null && v !== undefined);
-      if (vol.length) {
-        parts.push(`${c.chest || '—'}/${c.waist || '—'}/${c.hips || '—'} · нога ${c.thigh || '—'} · рука ${c.arm || '—'}`);
-      }
+      if (c.weight) parts.push(`Вес ${c.weight} кг`);
+      if (c.chest) parts.push(`Грудь ${c.chest}`);
+      if (c.waist) parts.push(`Талия ${c.waist}`);
+      if (c.hips) parts.push(`Бёдра ${c.hips}`);
+      if (c.thigh) parts.push(`Нога ${c.thigh}`);
+      if (c.arm) parts.push(`Рука ${c.arm}`);
       return parts.join(' · ') || 'Только фото';
     }
 
-        function renderDiary() {
+    function renderDiary() {
       const box = document.getElementById('ciList');
       if (!box) return;
       if (!allCheckins.length) {
@@ -1010,18 +1140,17 @@
         const slots = getCheckinSlots(c).filter(Boolean);
         const url = slots[0] ? signedPhotoUrls[slots[0]] : null;
         const badge = slots.length > 1 ? `<span style="position:absolute;bottom:2px;right:2px;background:rgba(15,23,42,0.75);color:#fff;font-size:9px;padding:1px 4px;border-radius:4px;">+${slots.length - 1}</span>` : '';
-        const thumb = url ? `<div style="position:relative;width:100%;height:100%;"><img src="${url}" alt="" />${badge}</div>` : '<span>Нет фото</span>';
-        return `<div class="ci-item">
+        const thumb = url ? `<div style="position:relative;width:100%;height:100%;"><img src="${url}" alt="" />${badge}</div>` : SILHOUETTE_SVG;
+        return `<div class="ci-item" onclick="openCiDetailModal('${c.id}')">
           <div class="ci-thumb">${thumb}</div>
-          <div style="flex:1;min-width:0;">
-            <b>${fmtCiDate(c.created_at)}</b>
-            <div style="font-size:12px;color:var(--muted);">${fmtCiMetrics(c)}</div>
+          <div class="ci-info">
+            <b style="font-size:15px;color:var(--text);">${fmtCiDate(c.created_at)}</b>
+            <div class="ci-metrics-line">${fmtCiMetrics(c)}</div>
           </div>
-          <button class="del" onclick="delCheckin('${c.id}')">×</button>
+          <span style="color:var(--muted);font-size:18px;font-weight:600;padding-left:4px;">›</span>
         </div>`;
       }).join('');
     }
-
         function renderCompare(idxLeft, idxRight, angleIdx) {
       const box = document.getElementById('cmpContainer');
       if (!box) return;
@@ -1136,7 +1265,248 @@
         </div>
       `;
     }
+    let detailCiId = null;
+    let detailEditMode = false;
+    let editSlotState = [null, null, null, null];
+    let activeEditUploadSlot = 0;
 
+    function openCiDetailModal(id) {
+      detailCiId = id;
+      detailEditMode = false;
+      renderCiDetailModal();
+      document.getElementById('ciDetailModal').classList.remove('hide');
+    }
+
+    function closeCiDetailModal() {
+      document.getElementById('ciDetailModal').classList.add('hide');
+      detailCiId = null;
+      detailEditMode = false;
+    }
+
+    function enterCiEditMode() {
+      const c = allCheckins.find(item => item.id === detailCiId);
+      if (!c) return;
+      const slots = getCheckinSlots(c);
+      editSlotState = slots.map(p => p ? { path: p, file: null, removed: false } : { path: '', file: null, removed: false });
+      detailEditMode = true;
+      renderCiDetailModal();
+    }
+
+    function openDetailPhotoView(slotIdx) {
+      const c = allCheckins.find(item => item.id === detailCiId);
+      if (!c) return;
+      const slots = getCheckinSlots(c);
+      const items = [];
+      let viewIdx = 0;
+      slots.forEach((p, i) => {
+        if (!p || !signedPhotoUrls[p]) return;
+        if (i === slotIdx) viewIdx = items.length;
+        items.push({ url: signedPhotoUrls[p], label: PHOTO_SLOTS[i] });
+      });
+      openPhotoViewer(items, viewIdx);
+    }
+
+    function onEditSlotClick(idx) {
+      const st = editSlotState[idx];
+      const hasImg = st && (st.file || (st.path && !st.removed && signedPhotoUrls[st.path]));
+      if (!hasImg) {
+        triggerEditSlotPhoto(idx);
+        return;
+      }
+      const items = [];
+      let viewIdx = 0;
+      editSlotState.forEach((s, i) => {
+        const u = s.file ? URL.createObjectURL(s.file) : (s.path && !s.removed ? signedPhotoUrls[s.path] : null);
+        if (!u) return;
+        if (i === idx) viewIdx = items.length;
+        items.push({ url: u, label: PHOTO_SLOTS[i] });
+      });
+      openPhotoActionMenu({ source: 'edit', slot: idx, items, viewIdx });
+    }
+
+    function triggerEditSlotPhoto(idx) {
+      activeEditUploadSlot = idx;
+      const inp = document.getElementById('editCiPhotoInput');
+      if (!inp) return;
+      inp.value = '';
+      inp.click();
+    }
+
+    function handleEditSlotPhotoSelected(inp) {
+      if (!inp.files || !inp.files[0]) return;
+      editSlotState[activeEditUploadSlot] = { path: editSlotState[activeEditUploadSlot].path, file: inp.files[0], removed: false };
+      inp.value = '';
+      renderEditPhotoGrid();
+    }
+
+    function clearEditSlotPhoto(idx) {
+      editSlotState[idx] = { path: editSlotState[idx].path, file: null, removed: true };
+      renderEditPhotoGrid();
+    }
+
+    function renderEditPhotoGrid() {
+      const grid = document.getElementById('editCiPhotoGrid');
+      if (!grid) return;
+      grid.innerHTML = PHOTO_SLOTS.map((lbl, idx) => {
+        const st = editSlotState[idx];
+        const url = st.file ? URL.createObjectURL(st.file) : (st.path && !st.removed ? signedPhotoUrls[st.path] : null);
+        if (url) {
+          return `<div class="photo-slot" style="border-style:solid;" onclick="onEditSlotClick(${idx})">
+            <img src="${url}" alt="${lbl}" />
+            <button type="button" class="photo-rm" onclick="event.stopPropagation(); clearEditSlotPhoto(${idx})">×</button>
+            <span style="position:absolute;bottom:0;left:0;right:0;background:rgba(15,23,42,0.72);color:#fff;font-size:10px;padding:2px 0;z-index:1;">${lbl}</span>
+          </div>`;
+        }
+        return `<div class="photo-slot" onclick="triggerEditSlotPhoto(${idx})">
+          <span style="font-size:18px;line-height:1;margin-bottom:4px;">+</span>
+          <span style="font-size:10px;line-height:1.15;">${lbl}</span>
+        </div>`;
+      }).join('');
+    }
+        function renderCiDetailModal() {
+      const c = allCheckins.find(item => item.id === detailCiId);
+      if (!c) return;
+      document.getElementById('ciDetailTitle').textContent = fmtCiDate(c.created_at);
+      const body = document.getElementById('ciDetailBody');
+
+      if (!detailEditMode) {
+        const metricDefs = [
+          { key: 'weight', label: 'Вес', unit: 'кг' },
+          { key: 'chest', label: 'Грудь', unit: 'см' },
+          { key: 'waist', label: 'Талия', unit: 'см' },
+          { key: 'hips', label: 'Бёдра', unit: 'см' },
+          { key: 'thigh', label: 'Нога', unit: 'см' },
+          { key: 'arm', label: 'Рука', unit: 'см' }
+        ];
+        const filled = metricDefs.filter(m => c[m.key] !== null && c[m.key] !== undefined && c[m.key] !== '');
+        const statsHtml = filled.length
+          ? `<div class="ci-view-grid">${filled.map(m => `<div class="ci-view-stat"><span>${m.label}</span><b>${c[m.key]} ${m.unit}</b></div>`).join('')}</div>`
+          : '';
+
+        const slots = getCheckinSlots(c);
+        const hasPhotos = slots.some(p => p && signedPhotoUrls[p]);
+        const photosHtml = hasPhotos
+          ? `<div class="photo-grid" style="margin-bottom:16px;">${PHOTO_SLOTS.map((lbl, idx) => {
+              const p = slots[idx];
+              const u = p ? signedPhotoUrls[p] : null;
+              if (!u) return '';
+              return `<div class="photo-slot" style="border-style:solid;" onclick="openDetailPhotoView(${idx})">
+                <img src="${u}" alt="${lbl}" />
+                <span style="position:absolute;bottom:0;left:0;right:0;background:rgba(15,23,42,0.72);color:#fff;font-size:10px;padding:2px 0;z-index:1;">${lbl}</span>
+              </div>`;
+            }).join('')}</div>`
+          : '';
+
+        body.innerHTML = `
+          ${statsHtml}
+          ${photosHtml}
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px;">
+            <button type="button" class="danger-btn" style="width:100%;padding:10px;" onclick="confirmDeleteCheckin('${c.id}')">Удалить</button>
+            <button type="button" class="primary" style="padding:10px;" onclick="enterCiEditMode()">Редактировать</button>
+          </div>
+        `;
+      } else {
+        body.innerHTML = `
+          <div class="ci-grid">
+            <div><label>Вес (кг)</label><input type="text" readonly class="num-field" id="edCiWeight" value="${c.weight || ''}" placeholder="58.5" data-decimal="1" /></div>
+            <div><label>Грудь (см)</label><input type="text" readonly class="num-field" id="edCiChest" value="${c.chest || ''}" placeholder="86" data-decimal="1" /></div>
+            <div><label>Талия (см)</label><input type="text" readonly class="num-field" id="edCiWaist" value="${c.waist || ''}" placeholder="64" data-decimal="1" /></div>
+            <div><label>Бёдра (см)</label><input type="text" readonly class="num-field" id="edCiHips" value="${c.hips || ''}" placeholder="92" data-decimal="1" /></div>
+            <div><label>Нога (см)</label><input type="text" readonly class="num-field" id="edCiThigh" value="${c.thigh || ''}" placeholder="52" data-decimal="1" /></div>
+            <div><label>Рука (см)</label><input type="text" readonly class="num-field" id="edCiArm" value="${c.arm || ''}" placeholder="26" data-decimal="1" /></div>
+          </div>
+          <input type="file" id="editCiPhotoInput" accept="image/*" class="hide" onchange="handleEditSlotPhotoSelected(this)" />
+          <div class="photo-grid" id="editCiPhotoGrid"></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px;">
+            <button type="button" class="t-opt" onclick="detailEditMode=false;renderCiDetailModal()">Отмена</button>
+            <button type="button" class="primary" id="saveEditCiBtn" style="padding:10px;" onclick="saveEditedCheckin()">Сохранить</button>
+          </div>
+        `;
+        if (!window.matchMedia('(pointer: coarse)').matches) {
+          body.querySelectorAll('.num-field').forEach(el => {
+            el.removeAttribute('readonly');
+            el.setAttribute('inputmode', 'decimal');
+          });
+        }
+        renderEditPhotoGrid();
+      }
+    }
+
+    async function saveEditedCheckin() {
+      const c = allCheckins.find(item => item.id === detailCiId);
+      if (!c || !user) return;
+
+      const weight = parseFloat(document.getElementById('edCiWeight').value) || null;
+      const chest = parseFloat(document.getElementById('edCiChest').value) || null;
+      const waist = parseFloat(document.getElementById('edCiWaist').value) || null;
+      const hips = parseFloat(document.getElementById('edCiHips').value) || null;
+      const thigh = parseFloat(document.getElementById('edCiThigh').value) || null;
+      const arm = parseFloat(document.getElementById('edCiArm').value) || null;
+
+      const btn = document.getElementById('saveEditCiBtn');
+      btn.disabled = true;
+      btn.textContent = 'Сохранение...';
+
+      const finalPaths = ['', '', '', ''];
+      const toRemove = [];
+
+      for (let i = 0; i < 4; i++) {
+        const st = editSlotState[i];
+        if (st.file) {
+          if (st.path) toRemove.push(st.path);
+          const compressed = await compressImage(st.file);
+          const fileName = `${user.id}/${Date.now()}_slot${i}.jpg`;
+          const { error: upErr } = await db.storage
+            .from('progress-photos')
+            .upload(fileName, compressed, { contentType: 'image/jpeg' });
+          if (upErr) {
+            btn.disabled = false;
+            btn.textContent = 'Сохранить';
+            return alert('Ошибка загрузки фото: ' + upErr.message);
+          }
+          finalPaths[i] = fileName;
+        } else if (st.removed) {
+          if (st.path) toRemove.push(st.path);
+          finalPaths[i] = '';
+        } else {
+          finalPaths[i] = st.path || '';
+        }
+      }
+
+      const firstValid = finalPaths.find(Boolean) || null;
+      if (!weight && !chest && !waist && !hips && !thigh && !arm && !firstValid) {
+        btn.disabled = false;
+        btn.textContent = 'Сохранить';
+        return alert('Заполни хотя бы один параметр или прикрепи фото');
+      }
+
+      if (toRemove.length) {
+        await db.storage.from('progress-photos').remove(toRemove);
+      }
+
+      const { error } = await db.from('checkins').update({
+        weight, chest, waist, hips, thigh, arm,
+        photo_path: firstValid,
+        photo_paths: finalPaths
+      }).eq('id', c.id);
+
+      btn.disabled = false;
+      btn.textContent = 'Сохранить';
+
+      if (error) {
+        alert(error.message);
+      } else {
+        detailEditMode = false;
+        await loadCheckins();
+        renderCiDetailModal();
+      }
+    }
+
+    async function confirmDeleteCheckin(id) {
+      if (!confirm('Удалить этот замер?')) return;
+      closeCiDetailModal();
+      await delCheckin(id);
+    }
       async function delCheckin(id) {
       const target = allCheckins.find(c => c.id === id);
       if (target) {
