@@ -379,17 +379,6 @@
   </div>
 
   <div id="photoActionModal" class="modal-bg hide" style="z-index:90;" onclick="if(event.target===this)closePhotoActionModal()">
-    <div id="deleteConfirmModal" class="modal-bg hide" style="z-index:100;" onpointerdown="if(event.target===this)closeDeleteConfirmModal()">
-    <div class="modal-card" style="padding:20px;max-width:320px;text-align:center;">
-      <div style="font-size:17px;font-weight:700;margin-bottom:8px;color:var(--text);">Подтвердите удаление</div>
-      <p style="font-size:13.5px;color:var(--muted);line-height:1.45;margin:0 0 18px;">Вы действительно хотите удалить этот замер из истории?</p>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-        <button type="button" class="t-opt" onclick="closeDeleteConfirmModal()">Отмена</button>
-        <button type="button" class="primary" style="padding:10px;" onclick="execConfirmedDelete()">Удалить</button>
-      </div>
-    </div>
-  </div>
-
     <div class="modal-card" style="padding:18px;max-width:300px;text-align:center;">
       <div id="photoActionTitle" style="font-size:15px;font-weight:700;margin-bottom:14px;color:var(--text);">Фото</div>
       <div style="display:flex;flex-direction:column;gap:8px;">
@@ -399,7 +388,16 @@
       </div>
     </div>
   </div>
-
+  <div id="deleteConfirmModal" class="modal-bg hide" style="z-index:100;" onpointerdown="if(event.target===this)closeDeleteConfirmModal()">
+    <div class="modal-card" style="padding:20px;max-width:320px;text-align:center;">
+      <div style="font-size:17px;font-weight:700;margin-bottom:8px;color:var(--text);">Подтвердите удаление</div>
+      <p style="font-size:13.5px;color:var(--muted);line-height:1.45;margin:0 0 18px;">Вы действительно хотите удалить этот замер из истории?</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <button type="button" class="t-opt" onclick="closeDeleteConfirmModal()">Отмена</button>
+        <button type="button" class="primary" style="padding:10px;" onclick="execConfirmedDelete()">Удалить</button>
+      </div>
+    </div>
+  </div>
   <div id="photoViewerModal" class="viewer-bg hide" onclick="if(event.target===this)closePhotoViewer()">
     <div style="width:100%;max-width:440px;display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;color:#fff;">
       <span id="viewerCaption" style="font-size:14px;font-weight:600;"></span>
