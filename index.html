@@ -114,11 +114,11 @@
     .cmp-photo { width: 100%; aspect-ratio: 9/16; border-radius: 8px; background: var(--card); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; overflow: hidden; color: var(--muted); font-size: 12px; margin-bottom: 8px; }
     .cmp-photo img { width: 100%; height: 100%; object-fit: cover; }
     .cmp-metrics { font-size: 12px; line-height: 1.5; color: var(--text); }
-    #ciList, #sub-compare { max-height: calc(100dvh - 235px); overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding-right: 2px; }
-    #sub-checkin.kb-scroll { max-height: calc(100dvh - 235px); overflow-y: auto; overscroll-behavior: contain; padding-bottom: 245px; }
-    #list { max-height: calc(100dvh - 435px); overflow-y: auto; overscroll-behavior: contain; }
+    #ciList, #sub-compare { max-height: calc(100dvh - 275px - env(safe-area-inset-bottom, 0px)); overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding-right: 2px; }
+    #sub-checkin.kb-scroll { max-height: calc(100dvh - 275px - env(safe-area-inset-bottom, 0px)); overflow-y: auto; overscroll-behavior: contain; padding-bottom: 245px; }
+    #list { max-height: calc(100dvh - 450px - env(safe-area-inset-bottom, 0px)); overflow-y: auto; overscroll-behavior: contain; }
     .ci-item { display: flex; align-items: center; gap: 12px; height: 102px; padding: 10px 12px; background: var(--bg); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 10px; cursor: pointer; }
-    .ci-item:last-child { margin-bottom: 4px; }
+    .ci-item:last-child { margin-bottom: 14px; }
     .ci-thumb { width: 46px; height: 82px; border-radius: 8px; background: var(--bg); border: 1px solid var(--border); flex-shrink: 0; overflow: hidden; display: flex; align-items: center; justify-content: center; color: var(--muted); }
     .ci-thumb img { width: 100%; height: 100%; object-fit: cover; }
     .ci-info { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 4px; }
