@@ -265,7 +265,7 @@
         <div class="sub-tabs">
           <button class="sub-btn active" id="subBtnCheckin" onclick="openSubTab('checkin', this)">Замеры</button>
           <button class="sub-btn" onclick="openSubTab('compare', this)">Сравнение</button>
-          <button class="sub-btn" onclick="openSubTab('diary', this)">Все замеры</button>
+          <button class="sub-btn" onclick="openSubTab('diary', this)">Хронология</button>
         </div>
 
         <div id="sub-checkin" class="sub-pane active">
@@ -1125,7 +1125,7 @@
       return new Date(iso).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' }).replace(/\s*г\.?$/i, '');
     }
 
-      const SILHOUETTE_SVG = `<svg width="28" height="48" viewBox="0 0 28 48" fill="none" style="color:var(--accent);opacity:0.72;"><circle cx="14" cy="7" r="3.5" stroke="currentColor" stroke-width="1.35"/><path d="M9.2 15.5C9.2 13.4 11.2 12.2 14 12.2C16.8 12.2 18.8 13.4 18.8 15.5L19.6 23.5H17.3L16.4 41.5H14.6L14 28.5L13.4 41.5H11.6L10.7 23.5H8.4L9.2 15.5Z" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+      const SILHOUETTE_SVG = `<svg width="28" height="48" viewBox="0 0 28 48" fill="none" style="color:var(--border);"><circle cx="14" cy="7" r="3.5" stroke="currentColor" stroke-width="1.6"/><path d="M9.2 15.5C9.2 13.4 11.2 12.2 14 12.2C16.8 12.2 18.8 13.4 18.8 15.5L19.6 23.5H17.3L16.4 41.5H14.6L14 28.5L13.4 41.5H11.6L10.7 23.5H8.4L9.2 15.5Z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
       function fmtCiMetrics(c) {
       const v = (val, unit) => (val !== null && val !== undefined && val !== '') ? `${val}${unit ? ' ' + unit : ''}` : '—';
       const sep = '<span style="opacity:0.4;margin:0 4px;">|</span>';
@@ -1152,7 +1152,7 @@
         const badge = slots.length > 1 ? `<span style="position:absolute;bottom:2px;right:2px;background:rgba(15,23,42,0.75);color:#fff;font-size:9px;padding:1px 4px;border-radius:4px;">+${slots.length - 1}</span>` : '';
         const thumb = url ? `<div style="position:relative;width:100%;height:100%;"><img src="${url}" alt="" />${badge}</div>` : SILHOUETTE_SVG;
         return `<div class="ci-item" onclick="openCiDetailModal('${c.id}')">
-          <div class="ci-thumb">${thumb}</div>
+          <div class="ci-thumb" style="${url ? '' : 'border-color:var(--accent);'}">${thumb}</div>
           <div class="ci-info">
              <b style="font-size:15px;color:var(--accent);">${fmtCiDate(c.created_at)}</b>
             <div class="ci-metrics-line">${fmtCiMetrics(c)}</div>
