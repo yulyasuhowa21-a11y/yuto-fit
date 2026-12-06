@@ -28,9 +28,10 @@
       --accent-text: #042F21;
     }
     * { box-sizing: border-box; font-family: 'Segoe UI', Roboto, Arial, sans-serif; transition: background 0.2s, color 0.2s, border-color 0.2s; }
-    body { margin: 0; background-color: var(--bg); color: var(--text); min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: calc(env(safe-area-inset-top, 0px) + 18px) 20px 20px; }
+    html, body { height: 100dvh; overflow: hidden; overscroll-behavior: none; }
+    body { margin: 0; background-color: var(--bg); color: var(--text); height: 100dvh; display: flex; justify-content: center; align-items: center; padding: calc(env(safe-area-inset-top, 0px) + 18px) 20px 20px; }
     .auth-box { width: 100%; max-width: 420px; }
-    .main-box { width: 100%; max-width: 1020px; margin: 0 auto; }
+    .main-box { width: 100%; max-width: 1020px; height: 100%; margin: 0 auto; display: flex; flex-direction: column; overflow: hidden; }
     .header { display: flex; justify-content: space-between; align-items: center; padding-top: 0; padding-bottom: 10px; margin-bottom: 14px; border-bottom: 1px solid var(--border); }
     .header h1 { font-size: 24px; margin: 0; line-height: 1; color: var(--text); }
     .header h1 span { color: var(--accent); }
@@ -113,7 +114,10 @@
     .cmp-photo { width: 100%; aspect-ratio: 9/16; border-radius: 8px; background: var(--card); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; overflow: hidden; color: var(--muted); font-size: 12px; margin-bottom: 8px; }
     .cmp-photo img { width: 100%; height: 100%; object-fit: cover; }
     .cmp-metrics { font-size: 12px; line-height: 1.5; color: var(--text); }
-    .ci-item { display: flex; align-items: center; gap: 12px; height: 102px; padding: 10px 12px; background: var(--bg); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 10px; cursor: pointer; }    .ci-item:last-child { margin-bottom: 0; }
+    #ciList, #sub-compare { max-height: calc(100dvh - 245px); overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding-right: 2px; }
+    #sub-checkin.kb-scroll { max-height: calc(100dvh - 245px); overflow-y: auto; overscroll-behavior: contain; padding-bottom: 245px; }
+    #list { max-height: calc(100dvh - 435px); overflow-y: auto; overscroll-behavior: contain; }
+    .ci-item { display: flex; align-items: center; gap: 12px; height: 102px; padding: 10px 12px; background: var(--bg); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 10px; cursor: pointer; }
     .ci-thumb { width: 46px; height: 82px; border-radius: 8px; background: var(--bg); border: 1px solid var(--border); flex-shrink: 0; overflow: hidden; display: flex; align-items: center; justify-content: center; color: var(--muted); }
     .ci-thumb img { width: 100%; height: 100%; object-fit: cover; }
     .ci-info { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 4px; }
@@ -1618,22 +1622,26 @@
         });
       }
 
-            function openNumpad(inp) {
+           function openNumpad(inp) {
         if (!isTouchDevice()) return;
         if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
         document.querySelectorAll('.num-field.kb-active').forEach(el => el.classList.remove('kb-active'));
         document.querySelectorAll('.modal-bg.kb-open').forEach(el => el.classList.remove('kb-open'));
+        document.getElementById('sub-checkin')?.classList.remove('kb-scroll');
         activeField = inp;
         activeField.classList.add('kb-active');
         const modalBg = activeField.closest('.modal-bg');
+        const subCheckin = activeField.closest('#sub-checkin');
         if (modalBg) modalBg.classList.add('kb-open');
+        if (subCheckin) subCheckin.classList.add('kb-scroll');
         box.style.display = 'block';
         setTimeout(() => {
-          if (modalBg) return;
+          const container = modalBg ? modalBg.querySelector('.modal-card') : subCheckin;
+          if (!container) return;
           const rect = activeField.getBoundingClientRect();
           const kbTop = box.getBoundingClientRect().top;
           if (rect.bottom > kbTop - 16) {
-            window.scrollBy({ top: rect.bottom - kbTop + 24, behavior: 'smooth' });
+            container.scrollBy({ top: rect.bottom - kbTop + 24, behavior: 'smooth' });
           }
         }, 40);
       }
@@ -1642,6 +1650,7 @@
         if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
         document.querySelectorAll('.num-field.kb-active').forEach(el => el.classList.remove('kb-active'));
         document.querySelectorAll('.modal-bg.kb-open').forEach(el => el.classList.remove('kb-open'));
+        document.getElementById('sub-checkin')?.classList.remove('kb-scroll');
         activeField = null;
         box.style.display = 'none';
       }
