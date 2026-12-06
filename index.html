@@ -94,7 +94,7 @@
     .modal-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; max-width: 460px; width: 100%; padding: 22px; box-shadow: 0 12px 32px rgba(0,0,0,0.2); }
     .modal-bg.kb-open { align-items: flex-end; padding-top: calc(env(safe-area-inset-top, 0px) + 12px); padding-bottom: 282px; }
     .modal-bg.kb-open .modal-card { max-height: 100% !important; }
-     .sub-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: -14px -14px 14px; border-bottom: 1px solid var(--border); }
+.sub-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: -14px -14px 10px; border-bottom: 1px solid var(--border); }
  .sub-btn { height: 42px; padding: 0 6px; background: transparent; border: none; border-bottom: 2.5px solid transparent; border-radius: 0; color: var(--muted); font-size: 13px; font-weight: 500; cursor: pointer; margin-bottom: -1px; }
  .sub-btn.active { background: transparent; color: var(--text); border-bottom-color: var(--accent); font-weight: 700; }
     .sub-pane { display: none; }
@@ -114,11 +114,11 @@
     .cmp-photo { width: 100%; aspect-ratio: 9/16; border-radius: 8px; background: var(--card); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; overflow: hidden; color: var(--muted); font-size: 12px; margin-bottom: 8px; }
     .cmp-photo img { width: 100%; height: 100%; object-fit: cover; }
     .cmp-metrics { font-size: 12px; line-height: 1.5; color: var(--text); }
-    #ciList, #sub-compare { max-height: calc(100dvh - 275px - env(safe-area-inset-bottom, 0px)); overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding-right: 2px; }
-    #sub-checkin.kb-scroll { max-height: calc(100dvh - 275px - env(safe-area-inset-bottom, 0px)); overflow-y: auto; overscroll-behavior: contain; padding-bottom: 245px; }
+    #ciList, #sub-compare { max-height: calc(100dvh - 242px - env(safe-area-inset-bottom, 0px)); overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding-right: 2px; }
+    #sub-checkin.kb-scroll { max-height: calc(100dvh - 242px - env(safe-area-inset-bottom, 0px)); overflow-y: auto; overscroll-behavior: contain; padding-bottom: 245px; }
     #list { max-height: calc(100dvh - 450px - env(safe-area-inset-bottom, 0px)); overflow-y: auto; overscroll-behavior: contain; }
     .ci-item { display: flex; align-items: center; gap: 12px; height: 102px; padding: 10px 12px; background: var(--bg); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 10px; cursor: pointer; }
-    .ci-item:last-child { margin-bottom: 14px; }
+    .ci-item:last-child { margin-bottom: 0; }
     .ci-thumb { width: 46px; height: 82px; border-radius: 8px; background: var(--bg); border: 1px solid var(--border); flex-shrink: 0; overflow: hidden; display: flex; align-items: center; justify-content: center; color: var(--muted); }
     .ci-thumb img { width: 100%; height: 100%; object-fit: cover; }
     .ci-info { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 4px; }
@@ -260,7 +260,7 @@
     </div>
 
          <div id="tab-body" class="tab-pane">
-      <div class="card" style="padding:14px;">
+      <div class="card" style="padding:10px;">
         <div class="sub-tabs">
           <button class="sub-btn active" id="subBtnCheckin" onclick="openSubTab('checkin', this)">Замеры</button>
           <button class="sub-btn" onclick="openSubTab('compare', this)">Сравнение</button>
@@ -1124,7 +1124,7 @@
       return new Date(iso).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' }).replace(/\s*г\.?$/i, '');
     }
 
-      const SILHOUETTE_SVG = `<svg width="28" height="48" viewBox="0 0 28 48" fill="none" style="color:var(--accent);opacity:0.72;"><circle cx="14" cy="7" r="3.5" stroke="currentColor" stroke-width="1.35"/><path d="M9.2 15.5C9.2 13.4 11.2 12.2 14 12.2C16.8 12.2 18.8 13.4 18.8 15.5L19.6 23.5H17.3L16.4 41.5H14.6L14 28.5L13.4 41.5H11.6L10.7 23.5H8.4L9.2 15.5Z" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/><path d="M8.5 17.5Q14 19 19.5 17.5" stroke="currentColor" stroke-width="1" stroke-dasharray="1.8 1.8" opacity="0.65"/><path d="M9.8 21.5Q14 22.8 18.2 21.5" stroke="currentColor" stroke-width="1" stroke-dasharray="1.8 1.8" opacity="0.65"/><path d="M8.8 25.5Q14 27 19.2 25.5" stroke="currentColor" stroke-width="1" stroke-dasharray="1.8 1.8" opacity="0.65"/></svg>`;
+      const SILHOUETTE_SVG = `<svg width="28" height="48" viewBox="0 0 28 48" fill="none" style="color:var(--accent);opacity:0.72;"><circle cx="14" cy="7" r="3.5" stroke="currentColor" stroke-width="1.35"/><path d="M9.2 15.5C9.2 13.4 11.2 12.2 14 12.2C16.8 12.2 18.8 13.4 18.8 15.5L19.6 23.5H17.3L16.4 41.5H14.6L14 28.5L13.4 41.5H11.6L10.7 23.5H8.4L9.2 15.5Z" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
       function fmtCiMetrics(c) {
       const v = (val, unit) => (val !== null && val !== undefined && val !== '') ? `${val}${unit ? ' ' + unit : ''}` : '—';
       const sep = '<span style="opacity:0.4;margin:0 4px;">|</span>';
