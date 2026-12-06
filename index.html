@@ -1451,14 +1451,15 @@
           </div>
         `;
       } else {
-        body.innerHTML = `
-          <div class="ci-grid">
-            <div><label>Вес (кг)</label><input type="text" readonly class="num-field" id="edCiWeight" value="${c.weight || ''}" placeholder="58.5" data-decimal="1" /></div>
-            <div><label>Грудь (см)</label><input type="text" readonly class="num-field" id="edCiChest" value="${c.chest || ''}" placeholder="86" data-decimal="1" /></div>
-            <div><label>Талия (см)</label><input type="text" readonly class="num-field" id="edCiWaist" value="${c.waist || ''}" placeholder="64" data-decimal="1" /></div>
-            <div><label>Бёдра (см)</label><input type="text" readonly class="num-field" id="edCiHips" value="${c.hips || ''}" placeholder="92" data-decimal="1" /></div>
-            <div><label>Нога (см)</label><input type="text" readonly class="num-field" id="edCiThigh" value="${c.thigh || ''}" placeholder="52" data-decimal="1" /></div>
-            <div><label>Рука (см)</label><input type="text" readonly class="num-field" id="edCiArm" value="${c.arm || ''}" placeholder="26" data-decimal="1" /></div>
+                 const roStyle = 'color:var(--text);-webkit-text-fill-color:var(--text);font-weight:600;opacity:1;';
+          body.innerHTML = `
+          <div class="ci-grid" style="opacity:0.72;pointer-events:none;">
+            <div><label>Вес (кг)</label><input type="text" disabled style="${roStyle}" value="${c.weight || '—'}" /></div>
+            <div><label>Грудь (см)</label><input type="text" disabled style="${roStyle}" value="${c.chest || '—'}" /></div>
+            <div><label>Талия (см)</label><input type="text" disabled style="${roStyle}" value="${c.waist || '—'}" /></div>
+            <div><label>Бёдра (см)</label><input type="text" disabled style="${roStyle}" value="${c.hips || '—'}" /></div>
+            <div><label>Нога (см)</label><input type="text" disabled style="${roStyle}" value="${c.thigh || '—'}" /></div>
+            <div><label>Рука (см)</label><input type="text" disabled style="${roStyle}" value="${c.arm || '—'}" /></div>
           </div>
           <input type="file" id="editCiPhotoInput" accept="image/*" class="hide" onchange="handleEditSlotPhotoSelected(this)" />
           <div class="photo-grid" id="editCiPhotoGrid"></div>
