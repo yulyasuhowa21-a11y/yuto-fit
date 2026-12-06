@@ -742,7 +742,8 @@
 
       const todayBtn = document.getElementById('ciTodayBtn');
       if (todayBtn) {
-        todayBtn.disabled = (selKey === todayKey);
+        const isViewingCurrentMonth = (calViewYear === now.getFullYear() && calViewMonth === now.getMonth());
+        todayBtn.disabled = (selKey === todayKey && isViewingCurrentMonth);
       }
 
       for (let d = 1; d <= daysInMonth; d++) {
