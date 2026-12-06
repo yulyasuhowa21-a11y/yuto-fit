@@ -370,7 +370,7 @@
       </div>
     </div>
   </div>
-    <div id="ciDetailModal" class="modal-bg hide" onpointerdown="if(event.target===this)closeCiDetailModal()">
+    <div id="ciDetailModal" class="modal-bg hide" onpointerdown="if(event.target===this){event.preventDefault();event.stopPropagation();closeCiDetailModal();}">
     <div class="modal-card" style="padding:18px;max-width:420px;max-height:88vh;overflow-y:auto;">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
         <h3 id="ciDetailTitle" style="margin:0;font-size:18px;">Замер</h3>
@@ -390,7 +390,7 @@
       </div>
     </div>
   </div>
-  <div id="deleteConfirmModal" class="modal-bg hide" style="z-index:100;" onpointerdown="if(event.target===this)closeDeleteConfirmModal()">
+  <div id="deleteConfirmModal" class="modal-bg hide" style="z-index:100;" onpointerdown="if(event.target===this){event.preventDefault();event.stopPropagation();closeDeleteConfirmModal();}">
     <div class="modal-card" style="padding:20px;max-width:320px;text-align:center;">
       <div style="font-size:17px;font-weight:700;margin-bottom:8px;color:var(--text);">Подтвердите удаление</div>
       <p style="font-size:13.5px;color:var(--muted);line-height:1.45;margin:0 0 18px;">Вы действительно хотите удалить этот замер из хронологии?</p>
@@ -884,13 +884,45 @@
     }
     updateCiDateLabel();
     
-     function openSubTab(name, btn) {
+          function openSubTab(name, btn) {
       document.querySelectorAll('.sub-btn').forEach(b => b.classList.remove('active'));
       document.querySelectorAll('.sub-pane').forEach(p => p.classList.remove('active'));
       if (btn) btn.classList.add('active');
       document.getElementById('sub-' + name).classList.add('active');
       if (name !== 'compare') resetCompareSelection();
     }
+
+    (function initSubTabSwipe() {
+      const card = document.querySelector('#tab-body .card');
+      if (!card) return;
+      const order = ['checkin', 'compare', 'diary'];
+      let startX = 0, startY = 0;
+
+      card.addEventListener('touchstart', (e) => {
+        if (e.touches.length !== 1) return;
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+      }, { passive: true });
+
+      card.addEventListener('touchend', (e) => {
+        if (!e.changedTouches || e.changedTouches.length !== 1) return;
+        const dx = e.changedTouches[0].clientX - startX;
+        const dy = e.changedTouches[0].clientY - startY;
+        if (Math.abs(dx) < 55 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+
+        const numpad = document.getElementById('numpad-box');
+        if (numpad && numpad.style.display === 'block') return;
+        if (document.querySelector('.modal-bg:not(.hide), .viewer-bg:not(.hide)')) return;
+
+        const curIdx = order.findIndex(name => document.getElementById('sub-' + name)?.classList.contains('active'));
+        if (curIdx === -1) return;
+        const nextIdx = dx < 0 ? curIdx + 1 : curIdx - 1;
+        if (nextIdx >= 0 && nextIdx < order.length) {
+          const btns = document.querySelectorAll('#tab-body .sub-btn');
+          openSubTab(order[nextIdx], btns[nextIdx]);
+        }
+      }, { passive: true });
+    })();
 
         let photoActionCtx = null;
     let viewerItems = [];
@@ -1280,7 +1312,10 @@
     let editSlotState = [null, null, null, null];
     let activeEditUploadSlot = 0;
 
+       let ciModalClosedAt = 0;
+
     function openCiDetailModal(id) {
+      if (Date.now() - ciModalClosedAt < 350) return;
       detailCiId = id;
       detailEditMode = false;
       renderCiDetailModal();
@@ -1288,11 +1323,11 @@
     }
 
     function closeCiDetailModal() {
+      ciModalClosedAt = Date.now();
       document.getElementById('ciDetailModal').classList.add('hide');
       detailCiId = null;
       detailEditMode = false;
     }
-
      function enterCiEditMode() {
       const c = allCheckins.find(item => item.id === detailCiId);
       if (!c) return;
