@@ -386,8 +386,8 @@
       <div id="photoActionTitle" style="font-size:15px;font-weight:700;margin-bottom:14px;color:var(--text);">Фото</div>
       <div style="display:flex;flex-direction:column;gap:8px;">
         <button type="button" class="primary" style="padding:10px;" onclick="execPhotoActionView()">Посмотреть фото</button>
-        <button type="button" class="t-opt" onclick="execPhotoActionReplace()">Выбрать другое</button>
-        <button type="button" class="sec" style="margin-top:4px;" onclick="closePhotoActionModal()">Отмена</button>
+        <button type="button" class="t-opt" style="border-color:var(--accent);" onclick="execPhotoActionReplace()">Выбрать другое фото</button>
+        <button type="button" class="t-opt" onclick="closePhotoActionModal()">Отмена</button>
       </div>
     </div>
   </div>
@@ -932,10 +932,10 @@
     let viewerItems = [];
     let viewerIndex = 0;
 
-    function openPhotoActionMenu(ctx) {
+        function openPhotoActionMenu(ctx) {
       photoActionCtx = ctx;
-      const lbl = PHOTO_SLOTS[ctx.slot] || 'Фото';
-      document.getElementById('photoActionTitle').textContent = lbl;
+      const lbl = PHOTO_SLOTS[ctx.slot];
+      document.getElementById('photoActionTitle').textContent = lbl ? `Фото · ${lbl}` : 'Действие с фото';
       document.getElementById('photoActionModal').classList.remove('hide');
     }
 
