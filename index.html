@@ -724,18 +724,18 @@
       renderCiCal();
     }
 
-    function pickCiToday() {
+      function pickCiToday() {
       if (calMode === 'checkin') {
         selectedCiDate = new Date();
         calViewYear = selectedCiDate.getFullYear();
         calViewMonth = selectedCiDate.getMonth();
         updateCiDateLabel();
-         } else if (allCheckins.length) {
+      } else if (allCheckins.length) {
         const d = new Date(allCheckins[0].created_at);
         calViewYear = d.getFullYear();
         calViewMonth = d.getMonth();
-        if (calMode === 'cmpLeft') cmpIdxLeft = 0;
-        if (calMode === 'cmpRight') cmpIdxRight = 0;
+        if (calMode === 'cmpLeft' && cmpIdxRight !== 0) cmpIdxLeft = 0;
+        if (calMode === 'cmpRight' && cmpIdxLeft !== 0) cmpIdxRight = 0;
         renderCompare(cmpIdxLeft, cmpIdxRight, cmpAngleActive);
       }
       renderCiCal();
@@ -769,8 +769,14 @@
       const todayKey = getDateKey(now);
 
       let selKey = getDateKey(selectedCiDate);
-      if (calMode === 'cmpLeft' && allCheckins[cmpIdxLeft]) selKey = getDateKey(new Date(allCheckins[cmpIdxLeft].created_at));
-      if (calMode === 'cmpRight' && allCheckins[cmpIdxRight]) selKey = getDateKey(new Date(allCheckins[cmpIdxRight].created_at));
+      let otherColKey = '';
+      if (calMode === 'cmpLeft') {
+        if (allCheckins[cmpIdxLeft]) selKey = getDateKey(new Date(allCheckins[cmpIdxLeft].created_at));
+        if (allCheckins[cmpIdxRight]) otherColKey = getDateKey(new Date(allCheckins[cmpIdxRight].created_at));
+      } else if (calMode === 'cmpRight') {
+        if (allCheckins[cmpIdxRight]) selKey = getDateKey(new Date(allCheckins[cmpIdxRight].created_at));
+        if (allCheckins[cmpIdxLeft]) otherColKey = getDateKey(new Date(allCheckins[cmpIdxLeft].created_at));
+      }
 
       const nextBtn = document.getElementById('calNextBtn');
       if (nextBtn) {
@@ -783,11 +789,13 @@
           todayBtn.textContent = 'Сегодня';
           const isViewingCurrentMonth = (calViewYear === now.getFullYear() && calViewMonth === now.getMonth());
           todayBtn.disabled = (selKey === todayKey && isViewingCurrentMonth);
-          } else {
+        } else {
           todayBtn.textContent = 'Последний замер';
           const latestDate = allCheckins[0] ? new Date(allCheckins[0].created_at) : null;
-          const isLatestSelected = latestDate && (selKey === getDateKey(latestDate)) && (calViewYear === latestDate.getFullYear() && calViewMonth === latestDate.getMonth());
-          todayBtn.disabled = !!isLatestSelected;
+          const latestKey = latestDate ? getDateKey(latestDate) : '';
+          const isLatestTakenOther = (latestKey && latestKey === otherColKey);
+          const isViewingLatestMonth = latestDate && (calViewYear === latestDate.getFullYear() && calViewMonth === latestDate.getMonth());
+          todayBtn.disabled = !latestDate || isLatestTakenOther || !!isViewingLatestMonth;
         }
       }
 
@@ -798,13 +806,13 @@
         const isToday = k === todayKey;
         const isDone = ciDays.has(k);
         const isSel = k === selKey;
-        const isDisabled = calMode === 'checkin' ? isFuture : !isDone;
+        const isTakenOther = (calMode !== 'checkin' && k === otherColKey);
+        const isDisabled = calMode === 'checkin' ? isFuture : (!isDone || isTakenOther);
         const cls = ['cal-day', isToday ? 'today' : '', isDone ? 'done' : '', isSel ? 'selected' : ''].filter(Boolean).join(' ');
         html += `<button type="button" class="${cls}" ${isDisabled ? 'disabled' : `onclick="pickCiDay(${d})"`}>${d}</button>`;
       }
       grid.innerHTML = html;
     }
-
     updateCiDateLabel();
     
     function openSubTab(name, btn) {
