@@ -280,7 +280,7 @@
          <span>Дата замера</span>
          <strong><span id="ciDateText" style="color:var(--text);">Сегодня</span> ▾</strong>
        </div>
-          <div class="ci-grid">
+          
             <div><label>Вес (кг)</label><input type="text" readonly class="num-field" id="ciWeight" placeholder="58.5" data-decimal="1" /></div>
             <div><label>Грудь (см)</label><input type="text" readonly class="num-field" id="ciChest" placeholder="86" data-decimal="1" /></div>
             <div><label>Талия (см)</label><input type="text" readonly class="num-field" id="ciWaist" placeholder="64" data-decimal="1" /></div>
@@ -1668,11 +1668,12 @@
       });
     }
 
-    async function loadCheckins() {
+     async function loadCheckins() {
       if (!user) return;
       const { data, error } = await db.from('checkins').select('*').order('created_at', { ascending: false });
       if (error) return;
       allCheckins = data || [];
+      prefillCheckinForm();
 
       const paths = [];
       allCheckins.forEach(c => {
@@ -2023,15 +2024,15 @@
       } else {
         body.innerHTML = `
           <div class="ci-grid">
-            <div><label>Вес (кг)</label><input type="text" readonly class="num-field" id="edCiWeight" value="${c.weight || ''}" placeholder="58.5" data-decimal="1" /></div>
-            <div><label>Грудь (см)</label><input type="text" readonly class="num-field" id="edCiChest" value="${c.chest || ''}" placeholder="86" data-decimal="1" /></div>
-            <div><label>Талия (см)</label><input type="text" readonly class="num-field" id="edCiWaist" value="${c.waist || ''}" placeholder="64" data-decimal="1" /></div>
-            <div><label>Таз (см)</label><input type="text" readonly class="num-field" id="edCiHips" value="${c.hips || ''}" placeholder="92" data-decimal="1" /></div>
-            <div><label>Бедро (см)</label><input type="text" readonly class="num-field" id="edCiThigh" value="${c.thigh || ''}" placeholder="52" data-decimal="1" /></div>
-            <div><label>Голень (см)</label><input type="text" readonly class="num-field" id="edCiCalf" value="${c.calf || ''}" placeholder="34" data-decimal="1" /></div>
-            <div><label>Правый бицепс (см)</label><input type="text" readonly class="num-field" id="edCiBicepR" value="${c.bicep_r || ''}" placeholder="26" data-decimal="1" /></div>
-            <div><label>Левый бицепс (см)</label><input type="text" readonly class="num-field" id="edCiBicepL" value="${c.bicep_l || ''}" placeholder="26" data-decimal="1" /></div>
-            <div><label>Шея (см)</label><input type="text" readonly class="num-field" id="edCiNeck" value="${c.neck || ''}" placeholder="32" data-decimal="1" /></div>
+            <div><label>Вес (кг)</label><input type="text" readonly class="num-field" id="ciWeight" data-decimal="1" /></div>
+            <div><label>Грудь (см)</label><input type="text" readonly class="num-field" id="ciChest" data-decimal="1" /></div>
+            <div><label>Талия (см)</label><input type="text" readonly class="num-field" id="ciWaist" data-decimal="1" /></div>
+            <div><label>Таз (см)</label><input type="text" readonly class="num-field" id="ciHips" data-decimal="1" /></div>
+            <div><label>Бедро (см)</label><input type="text" readonly class="num-field" id="ciThigh" data-decimal="1" /></div>
+            <div><label>Голень (см)</label><input type="text" readonly class="num-field" id="ciCalf" data-decimal="1" /></div>
+            <div><label>Правый бицепс (см)</label><input type="text" readonly class="num-field" id="ciBicepR" data-decimal="1" /></div>
+            <div><label>Левый бицепс (см)</label><input type="text" readonly class="num-field" id="ciBicepL" data-decimal="1" /></div>
+            <div><label>Шея (см)</label><input type="text" readonly class="num-field" id="ciNeck" data-decimal="1" /></div>
           </div>
           <input type="file" id="editCiPhotoInput" accept="image/*" class="hide" onchange="handleEditSlotPhotoSelected(this)" />
           <div class="photo-grid" id="editCiPhotoGrid"></div>
