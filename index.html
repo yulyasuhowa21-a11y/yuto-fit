@@ -90,7 +90,7 @@
     .del { width: auto; border: none; background: transparent; color: #ef4444; font-size: 18px; padding: 4px 8px; cursor: pointer; }
     .err { color: #ef4444; font-size: 13px; text-align: center; }
     .modal-bg { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 50; }
-    .modal-bg.hide { display: none; }
+    .modal-bg
     .modal-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; max-width: 460px; width: 100%; padding: 22px; box-shadow: 0 12px 32px rgba(0,0,0,0.2); }
     .modal-bg.kb-open { align-items: flex-end; padding-top: calc(env(safe-area-inset-top, 0px) + 12px); padding-bottom: 282px; }
     .modal-bg.kb-open .modal-card { max-height: 100% !important; }
@@ -140,7 +140,7 @@
     .ci-view-stat span { display: block; font-size: 11px; color: var(--muted); margin-bottom: 3px; }
     .ci-view-stat b { font-size: 16px; color: var(--text); }
     .viewer-bg { position: fixed; inset: 0; background: rgba(10, 15, 28, 0.94); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; z-index: 120; }
-    .viewer-bg.hide { display: none; }
+    .viewer-bg
     .viewer-img { width: 100%; max-width: min(92vw, 440px); max-height: 76dvh; border-radius: 12px; object-fit: contain; box-shadow: 0 8px 32px rgba(0,0,0,0.5); }
     .viewer-nav { width: 42px; height: 42px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.25); background: rgba(255,255,255,0.12); color: #fff; font-size: 20px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; }
     .viewer-nav:disabled { opacity: 0.25; cursor: default; }
@@ -181,6 +181,14 @@
     .cal-day:disabled { opacity: 0.35; cursor: default; }
     .cal-today-btn { width: 100%; padding: 10px 8px; border-radius: 8px; background: var(--card); border: 1.5px solid var(--accent); color: var(--text); font-size: 14px; font-weight: 600; cursor: pointer; }
     .cal-today-btn:disabled { border-color: var(--border); color: var(--muted); font-weight: 500; opacity: 0.45; cursor: default; }
+     @media (min-width: 769px) {
+      .main-box { max-width: 680px; }
+      #tab-body .card, #tab-workouts .card { max-width: 560px; margin: 0 auto; }
+      .ci-grid { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 8px; }
+      .ci-grid label { font-size: 11px; }
+      .photo-grid { max-width: 420px; margin: 0 auto 12px; gap: 10px; }
+      .photo-slot { aspect-ratio: 3/4; }
+    }
     .hide { display: none; }
   </style>
 </head>
