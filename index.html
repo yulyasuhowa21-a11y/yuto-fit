@@ -1673,13 +1673,15 @@
     }
 
       const SILHOUETTE_SVG = `<svg width="28" height="48" viewBox="0 0 28 48" fill="none" style="color:var(--muted);opacity:0.55;"><circle cx="14" cy="7" r="3.5" stroke="currentColor" stroke-width="1.35"/><path d="M9.2 15.5C9.2 13.4 11.2 12.2 14 12.2C16.8 12.2 18.8 13.4 18.8 15.5L19.6 23.5H17.3L16.4 41.5H14.6L14 28.5L13.4 41.5H11.6L10.7 23.5H8.4L9.2 15.5Z" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-      function fmtCiMetrics(c) {
+     function fmtCiMetrics(c) {
       const v = (val, unit) => (val !== null && val !== undefined && val !== '') ? `${val}${unit ? ' ' + unit : ''}` : '—';
-      const sep = '<span style="opacity:0.4;margin:0 4px;">|</span>';
-      const row1 = `Вес ${v(c.weight, 'кг')}${sep}Грудь ${v(c.chest)}${sep}Талия ${v(c.waist)}`;
-      const row2 = `Таз ${v(c.hips)}${sep}Бедро ${v(c.thigh)}${sep}Голень ${v(c.calf)}`;
-      const row3 = `Пр. биц. ${v(c.bicep_r)}${sep}Лев. биц. ${v(c.bicep_l)}${sep}Шея ${v(c.neck)}`;
-      return `<div>${row1}</div><div>${row2}</div><div>${row3}</div>`;
+      const cell = (lbl, val, isFirst) => `<div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;${isFirst ? 'padding-right:4px;' : 'border-left:1px solid var(--border);padding-left:6px;padding-right:2px;'}">${lbl} ${val}</div>`;
+      const rowStyle = 'display:grid;grid-template-columns:1fr 1.15fr 0.85fr;align-items:center;font-size:clamp(9px,2.45vw,11.5px);line-height:1.45;';
+      return `
+        <div style="${rowStyle}">${cell('Вес', v(c.weight, 'кг'), true)}${cell('Грудь', v(c.chest), false)}${cell('Талия', v(c.waist), false)}</div>
+        <div style="${rowStyle}">${cell('Таз', v(c.hips), true)}${cell('Бедро', v(c.thigh), false)}${cell('Голень', v(c.calf), false)}</div>
+        <div style="${rowStyle}">${cell('Правый бицепс', v(c.bicep_r), true)}${cell('Левый бицепс', v(c.bicep_l), false)}${cell('Шея', v(c.neck), false)}</div>
+      `;
     }
     function renderDiary() {
       const box = document.getElementById('ciList');
