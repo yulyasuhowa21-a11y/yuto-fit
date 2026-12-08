@@ -100,9 +100,9 @@
  .sub-btn.active::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2.5px; background: var(--accent); }
     .sub-pane { display: none; }
     .sub-pane.active { display: block; }
-     .ci-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
- .ci-grid label { font-size: 11px; margin-bottom: 4px; }
- .ci-grid input { padding: 8px 10px; font-size: 16px; border-radius: 8px; margin-bottom: 0; }
+.ci-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-bottom: 10px; }
+ .ci-grid label { font-size: 10px; margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+ .ci-grid input { padding: 6px 8px; font-size: 15px; border-radius: 8px; margin-bottom: 0; }
  .photo-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
  .photo-slot { aspect-ratio: 9/16; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--muted); font-size: 11px; text-align: center; cursor: pointer; position: relative; overflow: hidden; padding: 4px; }
  .photo-slot img { width: 100%; height: 100%; object-fit: cover; position: absolute; inset: 0; }
@@ -129,12 +129,12 @@
     .wo-set-row.bw { grid-template-columns: 24px 1fr 28px; }
     .wo-set-row input { padding: 7px 8px; font-size: 15px; border-radius: 8px; margin-bottom: 0; text-align: center; }
     .wo-pill { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 6px; background: var(--card); border: 1px solid var(--border); font-size: 11.5px; font-weight: 600; color: var(--text); }
-    .ci-item { display: flex; align-items: center; gap: 12px; height: 102px; padding: 10px 12px; background: var(--bg); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 10px; cursor: pointer; }
+    .ci-item { display: flex; align-items: center; gap: 12px; height: 112px; padding: 10px 12px; background: var(--bg); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 10px; cursor: pointer; }
     .ci-item:last-child { margin-bottom: 0; }
-    .ci-thumb { width: 46px; height: 82px; border-radius: 8px; background: var(--bg); border: 1px solid var(--border); flex-shrink: 0; overflow: hidden; display: flex; align-items: center; justify-content: center; color: var(--muted); }
+    .ci-thumb { width: 50px; height: 88px; border-radius: 8px; background: var(--bg); border: 1px solid var(--border); flex-shrink: 0; overflow: hidden; display: flex; align-items: center; justify-content: center; color: var(--muted); }
     .ci-thumb img { width: 100%; height: 100%; object-fit: cover; }
     .ci-info { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 4px; }
-    .ci-metrics-line { font-size: 12.5px; color: var(--muted); line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .ci-metrics-line { font-size: 12px; color: var(--muted); line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
     .ci-view-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 14px; }
     .ci-view-stat { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 10px; text-align: center; }
     .ci-view-stat span { display: block; font-size: 11px; color: var(--muted); margin-bottom: 3px; }
@@ -284,9 +284,12 @@
             <div><label>Вес (кг)</label><input type="text" readonly class="num-field" id="ciWeight" placeholder="58.5" data-decimal="1" /></div>
             <div><label>Грудь (см)</label><input type="text" readonly class="num-field" id="ciChest" placeholder="86" data-decimal="1" /></div>
             <div><label>Талия (см)</label><input type="text" readonly class="num-field" id="ciWaist" placeholder="64" data-decimal="1" /></div>
-            <div><label>Бёдра (см)</label><input type="text" readonly class="num-field" id="ciHips" placeholder="92" data-decimal="1" /></div>
-            <div><label>Нога (см)</label><input type="text" readonly class="num-field" id="ciThigh" placeholder="52" data-decimal="1" /></div>
-            <div><label>Рука (см)</label><input type="text" readonly class="num-field" id="ciArm" placeholder="26" data-decimal="1" /></div>
+            <div><label>Таз (см)</label><input type="text" readonly class="num-field" id="ciHips" placeholder="92" data-decimal="1" /></div>
+            <div><label>Бедро (см)</label><input type="text" readonly class="num-field" id="ciThigh" placeholder="52" data-decimal="1" /></div>
+            <div><label>Голень (см)</label><input type="text" readonly class="num-field" id="ciCalf" placeholder="34" data-decimal="1" /></div>
+            <div><label>Прав. бицепс (см)</label><input type="text" readonly class="num-field" id="ciBicepR" placeholder="26" data-decimal="1" /></div>
+            <div><label>Лев. бицепс (см)</label><input type="text" readonly class="num-field" id="ciBicepL" placeholder="26" data-decimal="1" /></div>
+            <div><label>Шея (см)</label><input type="text" readonly class="num-field" id="ciNeck" placeholder="32" data-decimal="1" /></div>
           </div>
           <input type="file" id="ciPhotoInput" accept="image/*" class="hide" onchange="handleSlotPhotoSelected(this)" />
           <div class="photo-grid" id="ciPhotoGrid"></div>
@@ -1575,10 +1578,13 @@
       const waist = parseFloat(document.getElementById('ciWaist').value) || null;
       const hips = parseFloat(document.getElementById('ciHips').value) || null;
       const thigh = parseFloat(document.getElementById('ciThigh').value) || null;
-      const arm = parseFloat(document.getElementById('ciArm').value) || null;
+      const calf = parseFloat(document.getElementById('ciCalf').value) || null;
+      const bicep_r = parseFloat(document.getElementById('ciBicepR').value) || null;
+      const bicep_l = parseFloat(document.getElementById('ciBicepL').value) || null;
+      const neck = parseFloat(document.getElementById('ciNeck').value) || null;
       const hasAnyPhoto = slotPhotoFiles.some(Boolean);
 
-      if (!weight && !chest && !waist && !hips && !thigh && !arm && !hasAnyPhoto) {
+      if (!weight && !chest && !waist && !hips && !thigh && !calf && !bicep_r && !bicep_l && !neck && !hasAnyPhoto) {
         return alert('Заполни хотя бы один параметр или прикрепи фото');
       }
 
@@ -1610,7 +1616,10 @@
         waist,
         hips,
         thigh,
-        arm,
+        calf,
+        bicep_r,
+        bicep_l,
+        neck,
         photo_path: firstValid,
         photo_paths: uploadedPaths,
         created_at: selectedCiDate.toISOString()
@@ -1622,7 +1631,7 @@
       if (error) {
         alert(error.message);
       } else {
-        ['ciWeight', 'ciChest', 'ciWaist', 'ciHips', 'ciThigh', 'ciArm'].forEach(id => document.getElementById(id).value = '');
+        ['ciWeight', 'ciChest', 'ciWaist', 'ciHips', 'ciThigh', 'ciCalf', 'ciBicepR', 'ciBicepL', 'ciNeck'].forEach(id => document.getElementById(id).value = '');
         slotPhotoFiles = [null, null, null, null];
         pickCiToday();
         renderPhotoGrid();
@@ -1668,8 +1677,9 @@
       const v = (val, unit) => (val !== null && val !== undefined && val !== '') ? `${val}${unit ? ' ' + unit : ''}` : '—';
       const sep = '<span style="opacity:0.4;margin:0 4px;">|</span>';
       const row1 = `Вес ${v(c.weight, 'кг')}${sep}Грудь ${v(c.chest)}${sep}Талия ${v(c.waist)}`;
-      const row2 = `Бёдра ${v(c.hips)}${sep}Нога ${v(c.thigh)}${sep}Рука ${v(c.arm)}`;
-      return `<div>${row1}</div><div>${row2}</div>`;
+      const row2 = `Таз ${v(c.hips)}${sep}Бедро ${v(c.thigh)}${sep}Голень ${v(c.calf)}`;
+      const row3 = `Пр. биц. ${v(c.bicep_r)}${sep}Лев. биц. ${v(c.bicep_l)}${sep}Шея ${v(c.neck)}`;
+      return `<div>${row1}</div><div>${row2}</div><div>${row3}</div>`;
     }
     function renderDiary() {
       const box = document.getElementById('ciList');
@@ -1773,9 +1783,12 @@
         { key: 'weight', label: 'Вес', unit: 'кг' },
         { key: 'chest', label: 'Грудь', unit: 'см' },
         { key: 'waist', label: 'Талия', unit: 'см' },
-        { key: 'hips', label: 'Бёдра', unit: 'см' },
-        { key: 'thigh', label: 'Нога', unit: 'см' },
-        { key: 'arm', label: 'Рука', unit: 'см' }
+        { key: 'hips', label: 'Таз', unit: 'см' },
+        { key: 'thigh', label: 'Бедро', unit: 'см' },
+        { key: 'calf', label: 'Голень', unit: 'см' },
+        { key: 'bicep_r', label: 'Прав. бицепс', unit: 'см' },
+        { key: 'bicep_l', label: 'Лев. бицепс', unit: 'см' },
+        { key: 'neck', label: 'Шея', unit: 'см' }
       ];
       const hasVal = (v) => v !== null && v !== undefined && v !== '';
       const activeMetrics = metricDefs.filter(m => (cL && hasVal(cL[m.key])) || (cR && hasVal(cR[m.key])));
@@ -1953,15 +1966,18 @@
           </div>`;
         }).join('')}</div>`;
 
-        const roStyle = 'background:transparent;border-color:color-mix(in srgb, var(--border) 55%, transparent);color:var(--text);font-weight:600;cursor:default;';
+       const roStyle = 'background:transparent;border-color:color-mix(in srgb, var(--border) 55%, transparent);color:var(--text);font-weight:600;cursor:default;';
         body.innerHTML = `
           <div class="ci-grid" style="pointer-events:none;">
             <div><label style="opacity:0.75;">Вес (кг)</label><input type="text" readonly tabindex="-1" style="${roStyle}" value="${c.weight || '—'}" /></div>
             <div><label style="opacity:0.75;">Грудь (см)</label><input type="text" readonly tabindex="-1" style="${roStyle}" value="${c.chest || '—'}" /></div>
             <div><label style="opacity:0.75;">Талия (см)</label><input type="text" readonly tabindex="-1" style="${roStyle}" value="${c.waist || '—'}" /></div>
-            <div><label style="opacity:0.75;">Бёдра (см)</label><input type="text" readonly tabindex="-1" style="${roStyle}" value="${c.hips || '—'}" /></div>
-            <div><label style="opacity:0.75;">Нога (см)</label><input type="text" readonly tabindex="-1" style="${roStyle}" value="${c.thigh || '—'}" /></div>
-            <div><label style="opacity:0.75;">Рука (см)</label><input type="text" readonly tabindex="-1" style="${roStyle}" value="${c.arm || '—'}" /></div>
+            <div><label style="opacity:0.75;">Таз (см)</label><input type="text" readonly tabindex="-1" style="${roStyle}" value="${c.hips || '—'}" /></div>
+            <div><label style="opacity:0.75;">Бедро (см)</label><input type="text" readonly tabindex="-1" style="${roStyle}" value="${c.thigh || '—'}" /></div>
+            <div><label style="opacity:0.75;">Голень (см)</label><input type="text" readonly tabindex="-1" style="${roStyle}" value="${c.calf || '—'}" /></div>
+            <div><label style="opacity:0.75;">Прав. бицепс (см)</label><input type="text" readonly tabindex="-1" style="${roStyle}" value="${c.bicep_r || '—'}" /></div>
+            <div><label style="opacity:0.75;">Лев. бицепс (см)</label><input type="text" readonly tabindex="-1" style="${roStyle}" value="${c.bicep_l || '—'}" /></div>
+            <div><label style="opacity:0.75;">Шея (см)</label><input type="text" readonly tabindex="-1" style="${roStyle}" value="${c.neck || '—'}" /></div>
           </div>
           ${photosHtml}
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;">
@@ -1975,9 +1991,12 @@
             <div><label>Вес (кг)</label><input type="text" readonly class="num-field" id="edCiWeight" value="${c.weight || ''}" placeholder="58.5" data-decimal="1" /></div>
             <div><label>Грудь (см)</label><input type="text" readonly class="num-field" id="edCiChest" value="${c.chest || ''}" placeholder="86" data-decimal="1" /></div>
             <div><label>Талия (см)</label><input type="text" readonly class="num-field" id="edCiWaist" value="${c.waist || ''}" placeholder="64" data-decimal="1" /></div>
-            <div><label>Бёдра (см)</label><input type="text" readonly class="num-field" id="edCiHips" value="${c.hips || ''}" placeholder="92" data-decimal="1" /></div>
-            <div><label>Нога (см)</label><input type="text" readonly class="num-field" id="edCiThigh" value="${c.thigh || ''}" placeholder="52" data-decimal="1" /></div>
-            <div><label>Рука (см)</label><input type="text" readonly class="num-field" id="edCiArm" value="${c.arm || ''}" placeholder="26" data-decimal="1" /></div>
+            <div><label>Таз (см)</label><input type="text" readonly class="num-field" id="edCiHips" value="${c.hips || ''}" placeholder="92" data-decimal="1" /></div>
+            <div><label>Бедро (см)</label><input type="text" readonly class="num-field" id="edCiThigh" value="${c.thigh || ''}" placeholder="52" data-decimal="1" /></div>
+            <div><label>Голень (см)</label><input type="text" readonly class="num-field" id="edCiCalf" value="${c.calf || ''}" placeholder="34" data-decimal="1" /></div>
+            <div><label>Прав. бицепс (см)</label><input type="text" readonly class="num-field" id="edCiBicepR" value="${c.bicep_r || ''}" placeholder="26" data-decimal="1" /></div>
+            <div><label>Лев. бицепс (см)</label><input type="text" readonly class="num-field" id="edCiBicepL" value="${c.bicep_l || ''}" placeholder="26" data-decimal="1" /></div>
+            <div><label>Шея (см)</label><input type="text" readonly class="num-field" id="edCiNeck" value="${c.neck || ''}" placeholder="32" data-decimal="1" /></div>
           </div>
           <input type="file" id="editCiPhotoInput" accept="image/*" class="hide" onchange="handleEditSlotPhotoSelected(this)" />
           <div class="photo-grid" id="editCiPhotoGrid"></div>
@@ -2005,8 +2024,10 @@
       const waist = parseFloat(document.getElementById('edCiWaist').value) || null;
       const hips = parseFloat(document.getElementById('edCiHips').value) || null;
       const thigh = parseFloat(document.getElementById('edCiThigh').value) || null;
-      const arm = parseFloat(document.getElementById('edCiArm').value) || null;
-
+      const calf = parseFloat(document.getElementById('edCiCalf').value) || null;
+      const bicep_r = parseFloat(document.getElementById('edCiBicepR').value) || null;
+      const bicep_l = parseFloat(document.getElementById('edCiBicepL').value) || null;
+      const neck = parseFloat(document.getElementById('edCiNeck').value) || null;
       const btn = document.getElementById('saveEditCiBtn');
       btn.disabled = true;
       btn.textContent = 'Сохранение...';
@@ -2037,8 +2058,8 @@
         }
       }
 
-      const firstValid = finalPaths.find(Boolean) || null;
-      if (!weight && !chest && !waist && !hips && !thigh && !arm && !firstValid) {
+       const firstValid = finalPaths.find(Boolean) || null;
+      if (!weight && !chest && !waist && !hips && !thigh && !calf && !bicep_r && !bicep_l && !neck && !firstValid) {
         btn.disabled = false;
         btn.textContent = 'Сохранить';
         return alert('Заполни хотя бы один параметр или прикрепи фото');
@@ -2049,11 +2070,10 @@
       }
 
       const { error } = await db.from('checkins').update({
-        weight, chest, waist, hips, thigh, arm,
+        weight, chest, waist, hips, thigh, calf, bicep_r, bicep_l, neck,
         photo_path: firstValid,
         photo_paths: finalPaths
       }).eq('id', c.id);
-
       btn.disabled = false;
       btn.textContent = 'Сохранить';
 
