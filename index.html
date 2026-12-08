@@ -181,6 +181,25 @@
     .cal-day:disabled { opacity: 0.35; cursor: default; }
     .cal-today-btn { width: 100%; padding: 10px 8px; border-radius: 8px; background: var(--card); border: 1.5px solid var(--accent); color: var(--text); font-size: 14px; font-weight: 600; cursor: pointer; }
     .cal-today-btn:disabled { border-color: var(--border); color: var(--muted); font-weight: 500; opacity: 0.45; cursor: default; }
+    @media (min-width: 769px) {
+      #sub-checkin.active {
+        display: grid;
+        grid-template-columns: 1.15fr 1fr;
+        column-gap: 18px;
+        align-items: start;
+      }
+      #sub-checkin .ci-date-bar,
+      #sub-checkin .ci-grid,
+      #sub-checkin #saveCiBtn {
+        grid-column: 1;
+      }
+      #sub-checkin .photo-grid {
+        grid-column: 2;
+        grid-row: 1 / span 3;
+        margin-bottom: 0;
+        align-self: stretch;
+      }
+    }
     .hide { display: none; }
   </style>
 </head>
