@@ -89,8 +89,8 @@
     .item:last-child { border-bottom: none; }
     .del { width: auto; border: none; background: transparent; color: #ef4444; font-size: 18px; padding: 4px 8px; cursor: pointer; }
     .err { color: #ef4444; font-size: 13px; text-align: center; }
-    .modal-bg { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 50; }
-    .modal-bg
+     { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 50; }
+    .modal-bg.hide { display: none; }
     .modal-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; max-width: 460px; width: 100%; padding: 22px; box-shadow: 0 12px 32px rgba(0,0,0,0.2); }
     .modal-bg.kb-open { align-items: flex-end; padding-top: calc(env(safe-area-inset-top, 0px) + 12px); padding-bottom: 282px; }
     .modal-bg.kb-open .modal-card { max-height: 100% !important; }
@@ -140,7 +140,7 @@
     .ci-view-stat span { display: block; font-size: 11px; color: var(--muted); margin-bottom: 3px; }
     .ci-view-stat b { font-size: 16px; color: var(--text); }
     .viewer-bg { position: fixed; inset: 0; background: rgba(10, 15, 28, 0.94); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; z-index: 120; }
-    .viewer-bg
+    .viewer-bg.hide { display: none; }
     .viewer-img { width: 100%; max-width: min(92vw, 440px); max-height: 76dvh; border-radius: 12px; object-fit: contain; box-shadow: 0 8px 32px rgba(0,0,0,0.5); }
     .viewer-nav { width: 42px; height: 42px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.25); background: rgba(255,255,255,0.12); color: #fff; font-size: 20px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; }
     .viewer-nav:disabled { opacity: 0.25; cursor: default; }
@@ -276,20 +276,20 @@
         </div>
 
         <div id="sub-checkin" class="sub-pane active">
-        <div class="ci-date-bar" onclick="openCiCalModal()">
+       <div class="ci-date-bar" onclick="openCiCalModal()">
          <span>Дата замера</span>
          <strong><span id="ciDateText" style="color:var(--text);">Сегодня</span> ▾</strong>
        </div>
-          
-            <div><label>Вес (кг)</label><input type="text" readonly class="num-field" id="ciWeight" placeholder="58.5" data-decimal="1" /></div>
-            <div><label>Грудь (см)</label><input type="text" readonly class="num-field" id="ciChest" placeholder="86" data-decimal="1" /></div>
-            <div><label>Талия (см)</label><input type="text" readonly class="num-field" id="ciWaist" placeholder="64" data-decimal="1" /></div>
-            <div><label>Таз (см)</label><input type="text" readonly class="num-field" id="ciHips" placeholder="92" data-decimal="1" /></div>
-            <div><label>Бедро (см)</label><input type="text" readonly class="num-field" id="ciThigh" placeholder="52" data-decimal="1" /></div>
-            <div><label>Голень (см)</label><input type="text" readonly class="num-field" id="ciCalf" placeholder="34" data-decimal="1" /></div>
-            <div><label>Правый бицепс (см)</label><input type="text" readonly class="num-field" id="ciBicepR" placeholder="26" data-decimal="1" /></div>
-            <div><label>Левый бицепс (см)</label><input type="text" readonly class="num-field" id="ciBicepL" placeholder="26" data-decimal="1" /></div>
-            <div><label>Шея (см)</label><input type="text" readonly class="num-field" id="ciNeck" placeholder="32" data-decimal="1" /></div>
+          <div class="ci-grid">
+            <div><label>Вес (кг)</label><input type="text" readonly class="num-field" id="ciWeight" data-decimal="1" /></div>
+            <div><label>Грудь (см)</label><input type="text" readonly class="num-field" id="ciChest" data-decimal="1" /></div>
+            <div><label>Талия (см)</label><input type="text" readonly class="num-field" id="ciWaist" data-decimal="1" /></div>
+            <div><label>Таз (см)</label><input type="text" readonly class="num-field" id="ciHips" data-decimal="1" /></div>
+            <div><label>Бедро (см)</label><input type="text" readonly class="num-field" id="ciThigh" data-decimal="1" /></div>
+            <div><label>Голень (см)</label><input type="text" readonly class="num-field" id="ciCalf" data-decimal="1" /></div>
+            <div><label>Правый бицепс (см)</label><input type="text" readonly class="num-field" id="ciBicepR" data-decimal="1" /></div>
+            <div><label>Левый бицепс (см)</label><input type="text" readonly class="num-field" id="ciBicepL" data-decimal="1" /></div>
+            <div><label>Шея (см)</label><input type="text" readonly class="num-field" id="ciNeck" data-decimal="1" /></div>
           </div>
           <input type="file" id="ciPhotoInput" accept="image/*" class="hide" onchange="handleSlotPhotoSelected(this)" />
           <div class="photo-grid" id="ciPhotoGrid"></div>
@@ -2024,15 +2024,15 @@
       } else {
         body.innerHTML = `
           <div class="ci-grid">
-            <div><label>Вес (кг)</label><input type="text" readonly class="num-field" id="ciWeight" data-decimal="1" /></div>
-            <div><label>Грудь (см)</label><input type="text" readonly class="num-field" id="ciChest" data-decimal="1" /></div>
-            <div><label>Талия (см)</label><input type="text" readonly class="num-field" id="ciWaist" data-decimal="1" /></div>
-            <div><label>Таз (см)</label><input type="text" readonly class="num-field" id="ciHips" data-decimal="1" /></div>
-            <div><label>Бедро (см)</label><input type="text" readonly class="num-field" id="ciThigh" data-decimal="1" /></div>
-            <div><label>Голень (см)</label><input type="text" readonly class="num-field" id="ciCalf" data-decimal="1" /></div>
-            <div><label>Правый бицепс (см)</label><input type="text" readonly class="num-field" id="ciBicepR" data-decimal="1" /></div>
-            <div><label>Левый бицепс (см)</label><input type="text" readonly class="num-field" id="ciBicepL" data-decimal="1" /></div>
-            <div><label>Шея (см)</label><input type="text" readonly class="num-field" id="ciNeck" data-decimal="1" /></div>
+            <div><label>Вес (кг)</label><input type="text" readonly class="num-field" id="edCiWeight" value="${c.weight || ''}" data-decimal="1" /></div>
+            <div><label>Грудь (см)</label><input type="text" readonly class="num-field" id="edCiChest" value="${c.chest || ''}" data-decimal="1" /></div>
+            <div><label>Талия (см)</label><input type="text" readonly class="num-field" id="edCiWaist" value="${c.waist || ''}" data-decimal="1" /></div>
+            <div><label>Таз (см)</label><input type="text" readonly class="num-field" id="edCiHips" value="${c.hips || ''}" data-decimal="1" /></div>
+            <div><label>Бедро (см)</label><input type="text" readonly class="num-field" id="edCiThigh" value="${c.thigh || ''}" data-decimal="1" /></div>
+            <div><label>Голень (см)</label><input type="text" readonly class="num-field" id="edCiCalf" value="${c.calf || ''}" data-decimal="1" /></div>
+            <div><label>Правый бицепс (см)</label><input type="text" readonly class="num-field" id="edCiBicepR" value="${c.bicep_r || ''}" data-decimal="1" /></div>
+            <div><label>Левый бицепс (см)</label><input type="text" readonly class="num-field" id="edCiBicepL" value="${c.bicep_l || ''}" data-decimal="1" /></div>
+            <div><label>Шея (см)</label><input type="text" readonly class="num-field" id="edCiNeck" value="${c.neck || ''}" data-decimal="1" /></div>
           </div>
           <input type="file" id="editCiPhotoInput" accept="image/*" class="hide" onchange="handleEditSlotPhotoSelected(this)" />
           <div class="photo-grid" id="editCiPhotoGrid"></div>
