@@ -1647,6 +1647,27 @@
       return [c.photo_path || '', '', '', ''];
     }
 
+  function prefillCheckinForm() {
+      const map = [
+        ['ciWeight', 'weight'],
+        ['ciChest', 'chest'],
+        ['ciWaist', 'waist'],
+        ['ciHips', 'hips'],
+        ['ciThigh', 'thigh'],
+        ['ciCalf', 'calf'],
+        ['ciBicepR', 'bicep_r'],
+        ['ciBicepL', 'bicep_l'],
+        ['ciNeck', 'neck']
+      ];
+      const latest = (allCheckins && allCheckins.length) ? allCheckins[0] : null;
+      map.forEach(([elId, key]) => {
+        const el = document.getElementById(elId);
+        if (!el) return;
+        const val = latest ? latest[key] : null;
+        el.value = (val !== null && val !== undefined && val !== '') ? String(val) : '';
+      });
+    }
+
     async function loadCheckins() {
       if (!user) return;
       const { data, error } = await db.from('checkins').select('*').order('created_at', { ascending: false });
@@ -1664,6 +1685,7 @@
         (urls || []).forEach(u => { if (u.signedUrl) signedPhotoUrls[u.path] = u.signedUrl; });
       }
 
+      prefillCheckinForm();
       renderDiary();
       renderCompare();
     }
