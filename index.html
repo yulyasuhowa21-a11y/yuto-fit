@@ -101,7 +101,7 @@
     .sub-pane { display: none; }
     .sub-pane.active { display: block; }
 .ci-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-bottom: 10px; }
- .ci-grid label { font-size: 10px; margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+ .ci-grid label { font-size: clamp(8.5px, 2.5vw, 10px); margin-bottom: 3px; white-space: nowrap; }
  .ci-grid input { padding: 6px 8px; font-size: 15px; border-radius: 8px; margin-bottom: 0; }
  .photo-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
  .photo-slot { aspect-ratio: 9/16; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--muted); font-size: 11px; text-align: center; cursor: pointer; position: relative; overflow: hidden; padding: 4px; }
@@ -287,8 +287,8 @@
             <div><label>Таз (см)</label><input type="text" readonly class="num-field" id="ciHips" placeholder="92" data-decimal="1" /></div>
             <div><label>Бедро (см)</label><input type="text" readonly class="num-field" id="ciThigh" placeholder="52" data-decimal="1" /></div>
             <div><label>Голень (см)</label><input type="text" readonly class="num-field" id="ciCalf" placeholder="34" data-decimal="1" /></div>
-            <div><label>Прав. бицепс (см)</label><input type="text" readonly class="num-field" id="ciBicepR" placeholder="26" data-decimal="1" /></div>
-            <div><label>Лев. бицепс (см)</label><input type="text" readonly class="num-field" id="ciBicepL" placeholder="26" data-decimal="1" /></div>
+            <div><label>Правый бицепс (см)</label><input type="text" readonly class="num-field" id="ciBicepR" placeholder="26" data-decimal="1" /></div>
+            <div><label>Левый бицепс (см)</label><input type="text" readonly class="num-field" id="ciBicepL" placeholder="26" data-decimal="1" /></div>
             <div><label>Шея (см)</label><input type="text" readonly class="num-field" id="ciNeck" placeholder="32" data-decimal="1" /></div>
           </div>
           <input type="file" id="ciPhotoInput" accept="image/*" class="hide" onchange="handleSlotPhotoSelected(this)" />
@@ -1786,8 +1786,8 @@
         { key: 'hips', label: 'Таз', unit: 'см' },
         { key: 'thigh', label: 'Бедро', unit: 'см' },
         { key: 'calf', label: 'Голень', unit: 'см' },
-        { key: 'bicep_r', label: 'Прав. бицепс', unit: 'см' },
-        { key: 'bicep_l', label: 'Лев. бицепс', unit: 'см' },
+        { key: 'bicep_r', label: 'Правый бицепс', unit: 'см' },
+        { key: 'bicep_l', label: 'Левый бицепс', unit: 'см' },
         { key: 'neck', label: 'Шея', unit: 'см' }
       ];
       const hasVal = (v) => v !== null && v !== undefined && v !== '';
@@ -1975,8 +1975,8 @@
             <div><label style="opacity:0.75;">Таз (см)</label><input type="text" readonly tabindex="-1" style="${roStyle}" value="${c.hips || '—'}" /></div>
             <div><label style="opacity:0.75;">Бедро (см)</label><input type="text" readonly tabindex="-1" style="${roStyle}" value="${c.thigh || '—'}" /></div>
             <div><label style="opacity:0.75;">Голень (см)</label><input type="text" readonly tabindex="-1" style="${roStyle}" value="${c.calf || '—'}" /></div>
-            <div><label style="opacity:0.75;">Прав. бицепс (см)</label><input type="text" readonly tabindex="-1" style="${roStyle}" value="${c.bicep_r || '—'}" /></div>
-            <div><label style="opacity:0.75;">Лев. бицепс (см)</label><input type="text" readonly tabindex="-1" style="${roStyle}" value="${c.bicep_l || '—'}" /></div>
+            <div><label style="opacity:0.75;">Правый бицепс (см)</label><input type="text" readonly tabindex="-1" style="${roStyle}" value="${c.bicep_r || '—'}" /></div>
+            <div><label style="opacity:0.75;">Левый бицепс (см)</label><input type="text" readonly tabindex="-1" style="${roStyle}" value="${c.bicep_l || '—'}" /></div>
             <div><label style="opacity:0.75;">Шея (см)</label><input type="text" readonly tabindex="-1" style="${roStyle}" value="${c.neck || '—'}" /></div>
           </div>
           ${photosHtml}
@@ -1994,8 +1994,8 @@
             <div><label>Таз (см)</label><input type="text" readonly class="num-field" id="edCiHips" value="${c.hips || ''}" placeholder="92" data-decimal="1" /></div>
             <div><label>Бедро (см)</label><input type="text" readonly class="num-field" id="edCiThigh" value="${c.thigh || ''}" placeholder="52" data-decimal="1" /></div>
             <div><label>Голень (см)</label><input type="text" readonly class="num-field" id="edCiCalf" value="${c.calf || ''}" placeholder="34" data-decimal="1" /></div>
-            <div><label>Прав. бицепс (см)</label><input type="text" readonly class="num-field" id="edCiBicepR" value="${c.bicep_r || ''}" placeholder="26" data-decimal="1" /></div>
-            <div><label>Лев. бицепс (см)</label><input type="text" readonly class="num-field" id="edCiBicepL" value="${c.bicep_l || ''}" placeholder="26" data-decimal="1" /></div>
+            <div><label>Правый бицепс (см)</label><input type="text" readonly class="num-field" id="edCiBicepR" value="${c.bicep_r || ''}" placeholder="26" data-decimal="1" /></div>
+            <div><label>Левый бицепс (см)</label><input type="text" readonly class="num-field" id="edCiBicepL" value="${c.bicep_l || ''}" placeholder="26" data-decimal="1" /></div>
             <div><label>Шея (см)</label><input type="text" readonly class="num-field" id="edCiNeck" value="${c.neck || ''}" placeholder="32" data-decimal="1" /></div>
           </div>
           <input type="file" id="editCiPhotoInput" accept="image/*" class="hide" onchange="handleEditSlotPhotoSelected(this)" />
