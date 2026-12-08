@@ -134,7 +134,7 @@
     .ci-thumb { width: 50px; height: 88px; border-radius: 8px; background: var(--bg); border: 1px solid var(--border); flex-shrink: 0; overflow: hidden; display: flex; align-items: center; justify-content: center; color: var(--muted); }
     .ci-thumb img { width: 100%; height: 100%; object-fit: cover; }
     .ci-info { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 4px; }
-    .ci-metrics-line { font-size: 12px; color: var(--muted); line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.ci-metrics-line { font-size: 12px; color: var(--muted); line-height: 1.35; }
     .ci-view-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 14px; }
     .ci-view-stat { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 10px; text-align: center; }
     .ci-view-stat span { display: block; font-size: 11px; color: var(--muted); margin-bottom: 3px; }
@@ -1676,8 +1676,8 @@
      function fmtCiMetrics(c) {
       const v = (val, unit) => (val !== null && val !== undefined && val !== '') ? `${val}${unit ? ' ' + unit : ''}` : '—';
       const cell = (lbl, val, isFirst) => `<div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;${isFirst ? 'padding-right:4px;' : 'border-left:1px solid var(--border);padding-left:6px;padding-right:2px;'}">${lbl} ${val}</div>`;
-      const rowStyle = 'display:grid;grid-template-columns:1fr 1.15fr 0.85fr;align-items:center;font-size:clamp(9px,2.45vw,11.5px);line-height:1.45;';
-      return `
+const rowStyle = 'display:grid;grid-template-columns:1.18fr 1.18fr 0.64fr;align-items:center;font-size:clamp(8.5px,2.3vw,11px);line-height:1.45;';
+       return `
         <div style="${rowStyle}">${cell('Вес', v(c.weight, 'кг'), true)}${cell('Грудь', v(c.chest), false)}${cell('Талия', v(c.waist), false)}</div>
         <div style="${rowStyle}">${cell('Таз', v(c.hips), true)}${cell('Бедро', v(c.thigh), false)}${cell('Голень', v(c.calf), false)}</div>
         <div style="${rowStyle}">${cell('Правый бицепс', v(c.bicep_r), true)}${cell('Левый бицепс', v(c.bicep_l), false)}${cell('Шея', v(c.neck), false)}</div>
