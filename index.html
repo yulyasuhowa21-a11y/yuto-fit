@@ -92,7 +92,7 @@
      .modal-bg { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 50; }
     .modal-bg.hide { display: none; }
     .modal-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; max-width: 460px; width: 100%; padding: 22px; box-shadow: 0 12px 32px rgba(0,0,0,0.2); }
-    .modal-bg.kb-open { align-items: flex-end; padding-top: calc(env(safe-area-inset-top, 0px) + 12px); padding-bottom: 282px; }
+    .modal-bg.kb-open { align-items: flex-end; padding-top: calc(env(safe-area-inset-top, 0px) + 12px); padding-bottom: 228px; }
     .modal-bg.kb-open .modal-card { max-height: 100% !important; }
      .sub-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: -14px -14px 10px; border-bottom: 1px solid var(--border); }
  .sub-btn { position: relative; height: 42px; padding: 3px 6px 0; background: transparent; border: none; border-radius: 0; color: var(--muted); font-size: 13px; font-weight: 500; cursor: pointer; display: flex; align-items: center; justify-content: center; line-height: 1; }
@@ -117,10 +117,10 @@
     .cmp-metrics { font-size: 12px; line-height: 1.5; color: var(--text); }
     #tab-body.active { flex: 1; }
     #ciList, #sub-compare { max-height: calc(100dvh - 205px - env(safe-area-inset-bottom, 0px)); overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding-right: 2px; }
-    #sub-checkin.kb-scroll { max-height: calc(100dvh - 205px - env(safe-area-inset-bottom, 0px)); overflow-y: auto; overscroll-behavior: contain; padding-bottom: 245px; }
+    #sub-checkin.kb-scroll { max-height: calc(100dvh - 205px - env(safe-area-inset-bottom, 0px)); overflow-y: auto; overscroll-behavior: contain; padding-bottom: 195px; }
     #tab-workouts.active { flex: 1; }
     #wo-session, #wo-sets, #wo-history { max-height: calc(100dvh - 205px - env(safe-area-inset-bottom, 0px)); overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding-right: 2px; }
-    #wo-session.kb-scroll, #wo-sets.kb-scroll { padding-bottom: 245px; }
+    #wo-session.kb-scroll, #wo-sets.kb-scroll { padding-bottom: 195px; }
     .wo-box { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 10px; }
     .wo-type-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-bottom: 10px; }
     .wo-type-btn { padding: 8px 4px; border-radius: 8px; border: 1.5px solid var(--border); background: var(--card); color: var(--text); font-size: clamp(11px, 3vw, 12.5px); font-weight: 500; cursor: pointer; text-align: center; }
