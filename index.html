@@ -454,12 +454,12 @@
       <button type="button" class="viewer-nav" id="viewerNextBtn" onclick="stepPhotoViewer(1)">›</button>
     </div>
   </div>
-    <div id="planCiModal" class="modal-bg hide" style="z-index:110;">
-    <div class="modal-card" style="padding:20px;max-width:320px;text-align:center;">
-      <div id="planCiTitle" style="font-size:16.5px;font-weight:700;margin-bottom:16px;color:var(--text);line-height:1.35;">Запланировать замер?</div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-        <button type="button" class="t-opt" onclick="closePlanCiModal()">Отмена</button>
-        <button type="button" class="primary" id="planCiConfirmBtn" style="padding:10px;" onclick="execPlanCiAction()">Запланировать</button>
+     <div id="planCiModal" class="modal-bg hide" style="z-index:110;">
+    <div class="modal-card" style="padding:18px;max-width:335px;text-align:center;background:var(--bg);">
+      <div id="planCiTitle" style="font-size:16px;font-weight:700;margin-bottom:14px;color:var(--text);line-height:1.35;">Запланировать замер?</div>
+      <div style="display:grid;grid-template-columns:1fr 1.35fr;gap:8px;">
+        <button type="button" class="t-opt" style="padding:10px 6px;" onclick="closePlanCiModal()">Отмена</button>
+        <button type="button" class="primary" id="planCiConfirmBtn" style="padding:10px 8px;font-size:13.5px;white-space:nowrap;" onclick="execPlanCiAction()">Запланировать</button>
       </div>
     </div>
   </div>
