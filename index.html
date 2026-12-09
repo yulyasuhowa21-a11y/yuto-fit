@@ -746,6 +746,7 @@
         renderWoSets();
         renderWoHistory();
         loadList();
+        loadPlannedCheckins();
         loadCheckins();
       }
     }
@@ -1867,8 +1868,9 @@
       }
 
       prefillCheckinForm();
-      renderDiary();
-      renderCompare();
+     renderDiary();
+renderCompare();
+updatePlanBell();
     }
 
       function fmtCiDate(iso) {
