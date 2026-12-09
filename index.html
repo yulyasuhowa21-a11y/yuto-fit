@@ -147,7 +147,7 @@
     @media (pointer: coarse) { .num-field:focus { outline: none; border-color: var(--border); } }
  .num-field.kb-active { border-color: var(--accent) !important; box-shadow: 0 0 0 2px rgba(224, 122, 95, 0.25); }
  body.dark .num-field.kb-active { box-shadow: 0 0 0 2px rgba(46, 213, 156, 0.25); }
-#numpad-box { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10050; background: #eceae2; border-top: 1px solid #dcd9cf; padding: 7px 6px calc(env(safe-area-inset-bottom, 0px) + 8px);
+#numpad-box { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10050; background: #eceae2; border-top: 1px solid #dcd9cf; padding: 7px 6px calc(env(safe-area-inset-bottom, 0px) + 8px); user-select: none; -webkit-user-select: none; box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.14); display: none; }
  body.dark #numpad-box { background: #0f172a; border-top-color: #334155; box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.55); }
 .np-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px 5px; }
  .np-bottom-row { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
