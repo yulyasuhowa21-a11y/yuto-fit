@@ -383,7 +383,7 @@
     <div id="ciDetailModal" class="modal-bg hide" onpointerdown="if(event.target===this && !detailEditMode){event.preventDefault();event.stopPropagation();closeCiDetailModal();}">
     <div class="modal-card" style="padding:18px;max-width:420px;max-height:88vh;overflow-y:auto;">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
-        <h3 id="ciDetailTitle" style="margin:0;font-size:18px;">Замер</h3>
+<h3 id="ciDetailTitle" style="margin:0;font-size:18px;color:var(--accent);">Замер</h3>
         <button type="button" onclick="onCiDetailCloseClick()" style="border:none;background:transparent;color:var(--muted);font-size:22px;line-height:1;cursor:pointer;padding:0 4px;">×</button>
       </div>
       <div id="ciDetailBody"></div>
@@ -2002,7 +2002,7 @@
           </div>`;
         }).join('')}</div>`;
 
-       const roStyle = 'background:transparent;border-color:color-mix(in srgb, var(--border) 55%, transparent);color:var(--text);font-weight:600;cursor:default;';
+const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--border) 55%, transparent);color:var(--text);font-weight:600;cursor:default;';
         body.innerHTML = `
           <div class="ci-grid" style="pointer-events:none;">
             <div><label style="opacity:0.75;">Вес (кг)</label><input type="text" readonly tabindex="-1" style="${roStyle}" value="${c.weight || '—'}" /></div>
