@@ -454,17 +454,17 @@
       <button type="button" class="viewer-nav" id="viewerNextBtn" onclick="stepPhotoViewer(1)">›</button>
     </div>
   </div>
-     <div id="planCiModal" class="modal-bg hide" style="z-index:110;">
-    <div class="modal-card" style="padding:18px;max-width:335px;text-align:center;background:var(--bg);">
-      <div id="planCiTitle" style="font-size:16px;font-weight:700;margin-bottom:14px;color:var(--text);line-height:1.35;">Запланировать замер?</div>
-      <div style="display:grid;grid-template-columns:1fr 1.35fr;gap:8px;">
-        <button type="button" class="t-opt" style="padding:10px 6px;" onclick="closePlanCiModal()">Отмена</button>
-        <button type="button" class="primary" id="planCiConfirmBtn" style="padding:10px 8px;font-size:13.5px;white-space:nowrap;" onclick="execPlanCiAction()">Запланировать</button>
+      <div id="planCiModal" class="modal-bg hide" style="z-index:110;">
+    <div class="modal-card" style="padding:20px;max-width:320px;text-align:center;">
+      <div id="planCiTitle" style="font-size:17px;font-weight:700;margin-bottom:18px;color:var(--text);">Запланировать замер?</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <button type="button" class="t-opt" onclick="closePlanCiModal()">Отмена</button>
+        <button type="button" class="primary" id="planCiConfirmBtn" style="padding:10px 6px;font-size:13px;white-space:nowrap;" onclick="execPlanCiAction()">Запланировать</button>
       </div>
     </div>
   </div>
   <div id="planNoticeModal" class="modal-bg hide" style="z-index:110;">
-    <div class="modal-card" style="padding:20px;max-width:330px;text-align:center;">
+    <div class="modal-card" style="padding:20px;max-width:320px;text-align:center;">
       <div id="planNoticeTitle" style="font-size:17px;font-weight:700;margin-bottom:8px;color:var(--text);">Напоминание о замере</div>
       <p id="planNoticeText" style="font-size:13.5px;color:var(--muted);line-height:1.45;margin:0 0 18px;"></p>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
