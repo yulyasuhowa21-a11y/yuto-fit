@@ -168,6 +168,10 @@
     .cal-sel { appearance: none; -webkit-appearance: none; padding: 6px 24px 6px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 14px; font-weight: 600; cursor: pointer; }
     .cal-sel:focus { outline: none; border-color: var(--accent); }
     .cal-sel-wrap::after { content: '▾'; position: absolute; right: 9px; font-size: 11px; color: var(--muted); pointer-events: none; }
+    .cal-wheel { height: 36px; overflow-y: auto; scroll-snap-type: y mandatory; scrollbar-width: none; -ms-overflow-style: none; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); position: relative; mask-image: linear-gradient(to bottom, transparent, #000 22%, #000 78%, transparent); -webkit-mask-image: linear-gradient(to bottom, transparent, #000 22%, #000 78%, transparent); }
+.cal-wheel::-webkit-scrollbar { display: none; }
+.cal-wheel-item { height: 34px; scroll-snap-align: center; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600; color: var(--text); padding: 0 10px; white-space: nowrap; cursor: pointer; user-select: none; }
+.cal-wheel-item.dis { opacity: 0.3; pointer-events: none; }
     .cal-box { background: var(--bg); border: 1px solid var(--border); border-radius: 14px; padding: 12px 8px; }
     .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); grid-template-rows: auto repeat(6, 36px); gap: 4px; justify-items: center; align-items: center; }
     .cal-dow { font-size: 11px; font-weight: 600; color: var(--muted); padding-bottom: 2px; }
@@ -365,9 +369,9 @@
     <div class="modal-card" style="padding:18px;max-width:350px;">
       <div class="cal-head">
         <button type="button" class="cal-nav" onclick="shiftCiCalMonth(-1)">‹</button>
-        <div style="display:flex;gap:6px;justify-content:center;">
-          <div class="cal-sel-wrap"><select id="calMonthSel" class="cal-sel" onchange="onCiCalSelectChange()"></select></div>
-          <div class="cal-sel-wrap"><select id="calYearSel" class="cal-sel" onchange="onCiCalSelectChange()"></select></div>
+          <div style="display:flex;gap:6px;justify-content:center;">
+          <div id="calMonthWheel" class="cal-wheel" style="width:106px;"></div>
+          <div id="calYearWheel" class="cal-wheel" style="width:74px;"></div>
         </div>
         <button type="button" class="cal-nav" id="calNextBtn" onclick="shiftCiCalMonth(1)">›</button>
       </div>
@@ -1232,7 +1236,23 @@
     let cmpIdxRight = null;
     let cmpAngleActive = undefined;
 
-     function openCiCalModal(mode) {
+        let calWheelTimer = null;
+    function syncCalWheels(smooth) {
+      const mW = document.getElementById('calMonthWheel');
+      const yW = document.getElementById('calYearWheel');
+      const now = new Date();
+      if (mW) {
+        Array.from(mW.children).forEach((el, idx) => {
+          el.classList.toggle('dis', calViewYear === now.getFullYear() && idx > now.getMonth());
+        });
+        mW.scrollTo({ top: calViewMonth * 34, behavior: smooth ? 'smooth' : 'auto' });
+      }
+      if (yW) {
+        yW.scrollTo({ top: (calViewYear - 2000) * 34, behavior: smooth ? 'smooth' : 'auto' });
+      }
+    }
+
+    function openCiCalModal(mode) {
       calMode = mode || 'checkin';
       let targetDate = (calMode === 'workout') ? selectedWoDate : selectedCiDate;
       if (calMode === 'cmpLeft' && allCheckins[cmpIdxLeft]) {
@@ -1243,19 +1263,35 @@
       calViewYear = targetDate.getFullYear();
       calViewMonth = targetDate.getMonth();
 
-      const mSel = document.getElementById('calMonthSel');
-      const ySel = document.getElementById('calYearSel');
-      if (mSel && !mSel.options.length) {
-        mSel.innerHTML = CAL_MONTHS.map((m, i) => `<option value="${i}">${m}</option>`).join('');
+      const mW = document.getElementById('calMonthWheel');
+      const yW = document.getElementById('calYearWheel');
+      if (mW && !mW.children.length) {
+        mW.innerHTML = CAL_MONTHS.map((m, i) => `<div class="cal-wheel-item" onclick="calViewMonth=${i};renderCiCal(true)">${m}</div>`).join('');
+        mW.addEventListener('scroll', () => {
+          clearTimeout(calWheelTimer);
+          calWheelTimer = setTimeout(() => {
+            const idx = Math.max(0, Math.min(11, Math.round(mW.scrollTop / 34)));
+            if (idx !== calViewMonth) { calViewMonth = idx; renderCiCal(true); }
+          }, 90);
+        }, { passive: true });
       }
       const maxYear = new Date().getFullYear();
-      if (ySel) {
+      if (yW && !yW.children.length) {
         let yrs = '';
-        for (let y = 2000; y <= maxYear; y++) yrs += `<option value="${y}">${y}</option>`;
-        ySel.innerHTML = yrs;
+        for (let y = 2000; y <= maxYear; y++) {
+          yrs += `<div class="cal-wheel-item" onclick="calViewYear=${y};renderCiCal(true)">${y}</div>`;
+        }
+        yW.innerHTML = yrs;
+        yW.addEventListener('scroll', () => {
+          clearTimeout(calWheelTimer);
+          calWheelTimer = setTimeout(() => {
+            const y = Math.max(2000, Math.min(maxYear, 2000 + Math.round(yW.scrollTop / 34)));
+            if (y !== calViewYear) { calViewYear = y; renderCiCal(true); }
+          }, 90);
+        }, { passive: true });
       }
-      renderCiCal();
       document.getElementById('ciCalModal').classList.remove('hide');
+      renderCiCal(false);
     }
 
     function closeCiCalModal() {
@@ -1266,13 +1302,7 @@
       calViewMonth += delta;
       if (calViewMonth < 0) { calViewMonth = 11; calViewYear = Math.max(2000, calViewYear - 1); }
       if (calViewMonth > 11) { calViewMonth = 0; calViewYear = Math.min(new Date().getFullYear(), calViewYear + 1); }
-      renderCiCal();
-    }
-
-    function onCiCalSelectChange() {
-      calViewMonth = parseInt(document.getElementById('calMonthSel').value, 10);
-      calViewYear = parseInt(document.getElementById('calYearSel').value, 10);
-      renderCiCal();
+      renderCiCal(true);
     }
 
     function pickCiDay(day) {
@@ -1314,21 +1344,15 @@
         if (calMode === 'cmpRight' && cmpIdxLeft !== 0) cmpIdxRight = 0;
         renderCompare(cmpIdxLeft, cmpIdxRight, cmpAngleActive);
       }
-      renderCiCal();
+      renderCiCal(true);
     }
-    function renderCiCal() {
+
+    function renderCiCal(smoothWheel) {
       const nowInit = new Date();
       if (calViewYear === nowInit.getFullYear() && calViewMonth > nowInit.getMonth()) {
         calViewMonth = nowInit.getMonth();
       }
-      const mSelEl = document.getElementById('calMonthSel');
-      Array.from(mSelEl.options).forEach((opt, idx) => {
-        opt.disabled = (calViewYear === nowInit.getFullYear() && idx > nowInit.getMonth());
-      });
-      mSelEl.value = calViewMonth;
-      document.getElementById('calYearSel').value = calViewYear;
-
-      const grid = document.getElementById('ciCalGrid');
+      syncCalWheels(!!smoothWheel);
       const dows = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
       let html = dows.map(d => `<div class="cal-dow">${d}</div>`).join('');
 
