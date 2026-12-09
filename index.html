@@ -1353,6 +1353,7 @@
         calViewMonth = nowInit.getMonth();
       }
       syncCalWheels(!!smoothWheel);
+      const grid = document.getElementById('ciCalGrid');
       const dows = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
       let html = dows.map(d => `<div class="cal-dow">${d}</div>`).join('');
 
