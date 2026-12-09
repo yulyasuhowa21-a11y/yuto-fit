@@ -454,7 +454,7 @@
       <button type="button" class="viewer-nav" id="viewerNextBtn" onclick="stepPhotoViewer(1)">›</button>
     </div>
   </div>
-      <div id="planCiModal" class="modal-bg hide" style="z-index:110;">
+        <div id="planCiModal" class="modal-bg hide" style="z-index:110;">
     <div class="modal-card" style="padding:20px;max-width:320px;text-align:center;">
       <div id="planCiTitle" style="font-size:17px;font-weight:700;margin-bottom:18px;color:var(--text);">Запланировать замер?</div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
@@ -532,6 +532,10 @@
       const m = String(dateObj.getMonth() + 1).padStart(2, '0');
       const d = String(dateObj.getDate()).padStart(2, '0');
       return `${y}-${m}-${d}`;
+    }
+        function startOfLocalDay(dateObj) {
+      const d = dateObj ? new Date(dateObj) : new Date();
+      return new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, 0, 0, 0);
     }
     function updateHomeStats() {
       const elStreak = document.getElementById('statStreak');
@@ -1372,6 +1376,7 @@
     }
 
     function openPlanCiModal(key) {
+      if (!key || key <= getDateKey(new Date())) return;
       pendingPlanKey = key;
       const isPlanned = plannedCiDates.includes(key);
       const dateTxt = formatPlanDateTitle(key);
@@ -1443,11 +1448,10 @@
       openSubTab('checkin', document.getElementById('subBtnCheckin'));
     }
 
-        function pickCiDay(day) {
-      const picked = new Date(calViewYear, calViewMonth, day, 12, 0, 0);
-      const now = new Date();
-      const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-      const isFuture = picked.getTime() > todayStart;
+      function pickCiDay(day) {
+   const picked = new Date(calViewYear, calViewMonth, day, 0, 0, 0, 0);
+   const todayStart = startOfLocalDay(new Date()).getTime();
+   const isFuture = picked.getTime() > todayStart;
 
       if (calMode === 'checkin') {
         if (isFuture) {
@@ -1515,7 +1519,7 @@
 
       const daysInMonth = new Date(calViewYear, calViewMonth + 1, 0).getDate();
       const now = new Date();
-      const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+   const todayStart = startOfLocalDay(now).getTime();
       const todayKey = getDateKey(now);
 
       let selKey = (calMode === 'workout') ? getDateKey(selectedWoDate) : getDateKey(selectedCiDate);
