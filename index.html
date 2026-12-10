@@ -168,10 +168,13 @@
     .cal-sel { appearance: none; -webkit-appearance: none; padding: 6px 24px 6px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 14px; font-weight: 600; cursor: pointer; }
     .cal-sel:focus { outline: none; border-color: var(--accent); }
     .cal-sel-wrap::after { content: '▾'; position: absolute; right: 9px; font-size: 11px; color: var(--muted); pointer-events: none; }
-   .cal-wheel { height: 36px; overflow-y: auto; scroll-snap-type: y mandatory; scrollbar-width: none; -ms-overflow-style: none; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); position: relative; }
-.cal-wheel::-webkit-scrollbar { display: none; }
-.cal-wheel-item { height: 34px; scroll-snap-align: center; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600; color: var(--text); padding: 0 10px; white-space: nowrap; cursor: pointer; user-select: none; }
-.cal-wheel-item.dis { opacity: 0.3; pointer-events: none; }
+    .cal-wheel-slot { position: relative; height: 36px; flex-shrink: 0; }
+   .cal-wheel { position: absolute; left: 0; right: 0; top: 0; height: 36px; overflow-y: auto; scroll-snap-type: y mandatory; scrollbar-width: none; -ms-overflow-style: none; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); z-index: 5; transition: height 0.18s ease, top 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease; }
+   .cal-wheel.expanded { height: 84px; top: -24px; padding: 24px 0; z-index: 25; border-color: var(--accent); box-shadow: 0 8px 20px rgba(15, 23, 42, 0.18); background: var(--card); }
+   .cal-wheel::-webkit-scrollbar { display: none; }
+   .cal-wheel-item { height: 34px; scroll-snap-align: center; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600; color: var(--text); padding: 0 10px; white-space: nowrap; cursor: pointer; user-select: none; transition: opacity 0.15s ease; }
+   .cal-wheel.expanded .cal-wheel-item:not(.active) { opacity: 0.42; font-weight: 500; }
+   .cal-wheel-item.dis { opacity: 0.25 !important; pointer-events: none; }
     .cal-box { background: var(--bg); border: 1px solid var(--border); border-radius: 14px; padding: 12px 8px; }
     .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); grid-template-rows: auto repeat(6, 36px); gap: 4px; justify-items: center; align-items: center; }
     .cal-dow { font-size: 11px; font-weight: 600; color: var(--muted); padding-bottom: 2px; }
@@ -184,7 +187,7 @@
     body.dark .cal-day.selected:not(.done) { background: rgba(46, 213, 156, 0.16); }
 .cal-day:disabled { opacity: 0.35; cursor: default; }
 .cal-day.future { opacity: 0.45; }
-.cal-day.planned { position: relative; opacity: 0.9; }
+.cal-day.planned { position: relative; }
 .cal-day.planned::after { content: ''; position: absolute; bottom: 3px; left: 50%; transform: translateX(-50%); width: 4px; height: 4px; border-radius: 50%; background: var(--accent); }
 .bell-btn { position: relative; width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--border); background: var(--card); color: var(--text); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; flex-shrink: 0; }
 .bell-btn::after { content: ''; position: absolute; top: 6px; right: 7px; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
@@ -379,8 +382,8 @@
       <div class="cal-head">
         <button type="button" class="cal-nav" onclick="shiftCiCalMonth(-1)">‹</button>
           <div style="display:flex;gap:6px;justify-content:center;">
-          <div id="calMonthWheel" class="cal-wheel" style="width:106px;"></div>
-          <div id="calYearWheel" class="cal-wheel" style="width:74px;"></div>
+          <div class="cal-wheel-slot" style="width:106px;"><div id="calMonthWheel" class="cal-wheel"></div></div>
+          <div class="cal-wheel-slot" style="width:74px;"><div id="calYearWheel" class="cal-wheel"></div></div>
         </div>
         <button type="button" class="cal-nav" id="calNextBtn" onclick="shiftCiCalMonth(1)">›</button>
       </div>
@@ -1288,9 +1291,19 @@
       updatePlanBell();
     }
 
-    function getCalMaxYear() {
+       function getCalMaxYear() {
       const curY = new Date().getFullYear();
-      return (calMode === 'checkin') ? curY + 2 : curY;
+      return (calMode === 'checkin') ? 2099 : curY;
+    }
+
+    let calExpandTimers = {};
+    function expandCalWheel(el) {
+      if (!el) return;
+      el.classList.add('expanded');
+      clearTimeout(calExpandTimers[el.id]);
+      calExpandTimers[el.id] = setTimeout(() => {
+        el.classList.remove('expanded');
+      }, 650);
     }
 
     function syncCalWheels(smooth) {
@@ -1301,14 +1314,17 @@
         Array.from(mW.children).forEach((el, idx) => {
           const lockFutureMonth = (calMode !== 'checkin' && calViewYear === now.getFullYear() && idx > now.getMonth());
           el.classList.toggle('dis', lockFutureMonth);
+          el.classList.toggle('active', idx === calViewMonth);
         });
         mW.scrollTo({ top: calViewMonth * 34, behavior: smooth ? 'smooth' : 'auto' });
       }
       if (yW) {
+        Array.from(yW.children).forEach((el, idx) => {
+          el.classList.toggle('active', (2000 + idx) === calViewYear);
+        });
         yW.scrollTo({ top: (calViewYear - 2000) * 34, behavior: smooth ? 'smooth' : 'auto' });
       }
     }
-
     function openCiCalModal(mode) {
       calMode = mode || 'checkin';
       let targetDate = (calMode === 'workout') ? selectedWoDate : selectedCiDate;
@@ -1320,11 +1336,11 @@
       calViewYear = targetDate.getFullYear();
       calViewMonth = targetDate.getMonth();
 
-      const mW = document.getElementById('calMonthWheel');
-      const yW = document.getElementById('calYearWheel');
-      if (mW && !mW.children.length) {
+           if (mW && !mW.children.length) {
         mW.innerHTML = CAL_MONTHS.map((m, i) => `<div class="cal-wheel-item" onclick="calViewMonth=${i};renderCiCal(true)">${m}</div>`).join('');
+        mW.addEventListener('pointerdown', () => expandCalWheel(mW), { passive: true });
         mW.addEventListener('scroll', () => {
+          expandCalWheel(mW);
           clearTimeout(calWheelTimer);
           calWheelTimer = setTimeout(() => {
             const idx = Math.max(0, Math.min(11, Math.round(mW.scrollTop / 34)));
@@ -1341,7 +1357,9 @@
         yW.innerHTML = yrs;
         if (!yW.dataset.bound) {
           yW.dataset.bound = '1';
+          yW.addEventListener('pointerdown', () => expandCalWheel(yW), { passive: true });
           yW.addEventListener('scroll', () => {
+            expandCalWheel(yW);
             clearTimeout(calWheelTimer);
             calWheelTimer = setTimeout(() => {
               const limY = getCalMaxYear();
