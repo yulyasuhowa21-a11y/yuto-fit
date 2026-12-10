@@ -1296,15 +1296,22 @@
       return (calMode === 'checkin') ? 2099 : curY;
     }
 
-    let calExpandTimers = {};
+       let calExpandTimers = {};
+    function collapseAllCalWheels() {
+      document.querySelectorAll('.cal-wheel.expanded').forEach(w => w.classList.remove('expanded'));
+    }
     function expandCalWheel(el) {
       if (!el) return;
+      document.querySelectorAll('.cal-wheel.expanded').forEach(w => { if (w !== el) w.classList.remove('expanded'); });
       el.classList.add('expanded');
       clearTimeout(calExpandTimers[el.id]);
       calExpandTimers[el.id] = setTimeout(() => {
         el.classList.remove('expanded');
-      }, 650);
+      }, 500);
     }
+    document.addEventListener('pointerdown', (e) => {
+      if (!e.target.closest || !e.target.closest('.cal-wheel')) collapseAllCalWheels();
+    }, { passive: true });
           let calProgrammaticScroll = false;
     let calManualWheel = false;
 
