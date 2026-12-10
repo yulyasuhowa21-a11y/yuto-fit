@@ -1305,27 +1305,43 @@
         el.classList.remove('expanded');
       }, 650);
     }
-         let calProgrammaticScroll = false;
+          let calProgrammaticScroll = false;
+    let calManualWheel = false;
+
+    function highlightWheelLive(el, activeIdx) {
+      if (!el) return;
+      Array.from(el.children).forEach((child, idx) => {
+        child.classList.toggle('active', idx === activeIdx);
+      });
+    }
+
     function syncCalWheels(smooth) {
       const mW = document.getElementById('calMonthWheel');
       const yW = document.getElementById('calYearWheel');
       const now = new Date();
-      calProgrammaticScroll = true;
       if (mW) {
         Array.from(mW.children).forEach((el, idx) => {
           const lockFutureMonth = (calMode !== 'checkin' && calViewYear === now.getFullYear() && idx > now.getMonth());
           el.classList.toggle('dis', lockFutureMonth);
           el.classList.toggle('active', idx === calViewMonth);
         });
-        mW.scrollTo({ top: calViewMonth * 24, behavior: smooth ? 'smooth' : 'auto' });
+        if (!calManualWheel) {
+          calProgrammaticScroll = true;
+          mW.scrollTo({ top: calViewMonth * 24, behavior: smooth ? 'smooth' : 'auto' });
+        }
       }
       if (yW) {
         Array.from(yW.children).forEach((el, idx) => {
           el.classList.toggle('active', (2000 + idx) === calViewYear);
         });
-        yW.scrollTo({ top: (calViewYear - 2000) * 24, behavior: smooth ? 'smooth' : 'auto' });
+        if (!calManualWheel) {
+          calProgrammaticScroll = true;
+          yW.scrollTo({ top: (calViewYear - 2000) * 24, behavior: smooth ? 'smooth' : 'auto' });
+        }
       }
-      setTimeout(() => { calProgrammaticScroll = false; }, 120);
+      if (!calManualWheel) {
+        setTimeout(() => { calProgrammaticScroll = false; }, 120);
+      }
     }
 
     function openCiCalModal(mode) {
@@ -1346,11 +1362,17 @@
         mW.addEventListener('pointerdown', () => expandCalWheel(mW), { passive: true });
         mW.addEventListener('scroll', () => {
           if (!calProgrammaticScroll) expandCalWheel(mW);
+          const liveIdx = Math.max(0, Math.min(11, Math.round(mW.scrollTop / 24)));
+          highlightWheelLive(mW, liveIdx);
           clearTimeout(calWheelTimer);
           calWheelTimer = setTimeout(() => {
-            const idx = Math.max(0, Math.min(11, Math.round(mW.scrollTop / 24)));
-            if (idx !== calViewMonth) { calViewMonth = idx; renderCiCal(true); }
-          }, 90);
+            if (liveIdx !== calViewMonth) {
+              calViewMonth = liveIdx;
+              calManualWheel = true;
+              renderCiCal(false);
+              calManualWheel = false;
+            }
+          }, 70);
         }, { passive: true });
       }
       const maxYear = getCalMaxYear();
@@ -1365,19 +1387,24 @@
           yW.addEventListener('pointerdown', () => expandCalWheel(yW), { passive: true });
           yW.addEventListener('scroll', () => {
             if (!calProgrammaticScroll) expandCalWheel(yW);
+            const limY = getCalMaxYear();
+            const liveY = Math.max(2000, Math.min(limY, 2000 + Math.round(yW.scrollTop / 24)));
+            highlightWheelLive(yW, liveY - 2000);
             clearTimeout(calWheelTimer);
             calWheelTimer = setTimeout(() => {
-              const limY = getCalMaxYear();
-              const y = Math.max(2000, Math.min(limY, 2000 + Math.round(yW.scrollTop / 24)));
-              if (y !== calViewYear) { calViewYear = y; renderCiCal(true); }
-            }, 90);
+              if (liveY !== calViewYear) {
+                calViewYear = liveY;
+                calManualWheel = true;
+                renderCiCal(false);
+                calManualWheel = false;
+              }
+            }, 70);
           }, { passive: true });
         }
       }
       document.getElementById('ciCalModal').classList.remove('hide');
       renderCiCal(false);
     }
-
     function closeCiCalModal() {
       document.getElementById('ciCalModal').classList.add('hide');
     }
