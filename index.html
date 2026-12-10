@@ -1296,8 +1296,20 @@
       return (calMode === 'checkin') ? 2099 : curY;
     }
 
-           let calExpandTimers = {};
+            let calExpandTimers = {};
     let calCollapseLockUntil = 0;
+    let calTouchingWheel = false;
+
+    document.addEventListener('touchstart', (e) => {
+      if (e.target.closest && e.target.closest('.cal-wheel')) calTouchingWheel = true;
+    }, { passive: true });
+    document.addEventListener('touchend', () => {
+      if (!calTouchingWheel) return;
+      calTouchingWheel = false;
+      const openW = document.querySelector('.cal-wheel.expanded');
+      if (openW) expandCalWheel(openW);
+    }, { passive: true });
+
     function collapseAllCalWheels() {
       calCollapseLockUntil = Date.now() + 260;
       document.querySelectorAll('.cal-wheel.expanded').forEach(w => {
@@ -1311,9 +1323,10 @@
       el.classList.add('expanded');
       clearTimeout(calExpandTimers[el.id]);
       calExpandTimers[el.id] = setTimeout(() => {
+        if (calTouchingWheel) return;
         calCollapseLockUntil = Date.now() + 260;
         el.classList.remove('expanded');
-      }, 450);
+      }, 140);
     }
     document.addEventListener('pointerdown', (e) => {
       if (!e.target.closest || !e.target.closest('.cal-wheel')) collapseAllCalWheels();
