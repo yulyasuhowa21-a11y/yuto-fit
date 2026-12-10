@@ -1452,33 +1452,6 @@
           }, { passive: true });
         }
       }
-      const maxYear = getCalMaxYear();
-      if (yW) {
-        let yrs = '';
-        for (let y = 2000; y <= maxYear; y++) {
-          yrs += `<div class="cal-wheel-item" onclick="calViewYear=${y};renderCiCal(true)">${y}</div>`;
-        }
-        yW.innerHTML = yrs;
-        if (!yW.dataset.bound) {
-          yW.dataset.bound = '1';
-          yW.addEventListener('pointerdown', () => expandCalWheel(yW), { passive: true });
-          yW.addEventListener('scroll', () => {
-            if (!calProgrammaticScroll) expandCalWheel(yW);
-            const limY = getCalMaxYear();
-            const liveY = Math.max(2000, Math.min(limY, 2000 + Math.round(yW.scrollTop / 34)));
-            highlightWheelLive(yW, liveY - 2000);
-            clearTimeout(calWheelTimer);
-            calWheelTimer = setTimeout(() => {
-              if (liveY !== calViewYear) {
-                calViewYear = liveY;
-                calManualWheel = true;
-                renderCiCal(false);
-                calManualWheel = false;
-              }
-            }, 70);
-          }, { passive: true });
-        }
-      }
       document.getElementById('ciCalModal').classList.remove('hide');
       renderCiCal(false);
     }
