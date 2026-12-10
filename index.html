@@ -1311,12 +1311,21 @@
       if (openW) expandCalWheel(openW);
     }, { passive: true });
 
+       function snapClosedWheels() {
+      const mW = document.getElementById('calMonthWheel');
+      const yW = document.getElementById('calYearWheel');
+      calProgrammaticScroll = true;
+      if (mW) mW.scrollTop = calViewMonth * 34;
+      if (yW) yW.scrollTop = (calViewYear - 2000) * 34;
+      setTimeout(() => { calProgrammaticScroll = false; }, 80);
+    }
     function collapseAllCalWheels() {
       calCollapseLockUntil = Date.now() + 260;
       document.querySelectorAll('.cal-wheel.expanded').forEach(w => {
         clearTimeout(calExpandTimers[w.id]);
         w.classList.remove('expanded');
       });
+      snapClosedWheels();
     }
     function expandCalWheel(el) {
       if (!el || Date.now() < calCollapseLockUntil) return;
@@ -1327,6 +1336,7 @@
         if (calTouchingWheel) return;
         calCollapseLockUntil = Date.now() + 260;
         el.classList.remove('expanded');
+        snapClosedWheels();
       }, 140);
     }
     document.addEventListener('pointerdown', (e) => {
@@ -1385,12 +1395,18 @@
 
       const mW = document.getElementById('calMonthWheel');
       const yW = document.getElementById('calYearWheel');
-      if (mW && !mW.children.length) {
+            if (mW && !mW.children.length) {
         mW.innerHTML = CAL_MONTHS.map((m, i) => `<div class="cal-wheel-item" onclick="calViewMonth=${i};renderCiCal(true)">${m}</div>`).join('');
-        mW.addEventListener('pointerdown', () => expandCalWheel(mW), { passive: true });
+        mW.addEventListener('pointerdown', () => {
+          expandCalWheel(mW);
+          calProgrammaticScroll = true;
+          mW.scrollTop = calViewMonth * 22;
+          setTimeout(() => { calProgrammaticScroll = false; }, 60);
+        }, { passive: true });
         mW.addEventListener('scroll', () => {
           if (!calProgrammaticScroll) expandCalWheel(mW);
-          const liveIdx = Math.max(0, Math.min(11, Math.round(mW.scrollTop / 34)));
+          const step = mW.classList.contains('expanded') ? 22 : 34;
+          const liveIdx = Math.max(0, Math.min(11, Math.round(mW.scrollTop / step)));
           highlightWheelLive(mW, liveIdx);
           clearTimeout(calWheelTimer);
           calWheelTimer = setTimeout(() => {
@@ -1402,6 +1418,39 @@
             }
           }, 70);
         }, { passive: true });
+      }
+      const maxYear = getCalMaxYear();
+      if (yW) {
+        let yrs = '';
+        for (let y = 2000; y <= maxYear; y++) {
+          yrs += `<div class="cal-wheel-item" onclick="calViewYear=${y};renderCiCal(true)">${y}</div>`;
+        }
+        yW.innerHTML = yrs;
+        if (!yW.dataset.bound) {
+          yW.dataset.bound = '1';
+          yW.addEventListener('pointerdown', () => {
+            expandCalWheel(yW);
+            calProgrammaticScroll = true;
+            yW.scrollTop = (calViewYear - 2000) * 22;
+            setTimeout(() => { calProgrammaticScroll = false; }, 60);
+          }, { passive: true });
+          yW.addEventListener('scroll', () => {
+            if (!calProgrammaticScroll) expandCalWheel(yW);
+            const step = yW.classList.contains('expanded') ? 22 : 34;
+            const limY = getCalMaxYear();
+            const liveY = Math.max(2000, Math.min(limY, 2000 + Math.round(yW.scrollTop / step)));
+            highlightWheelLive(yW, liveY - 2000);
+            clearTimeout(calWheelTimer);
+            calWheelTimer = setTimeout(() => {
+              if (liveY !== calViewYear) {
+                calViewYear = liveY;
+                calManualWheel = true;
+                renderCiCal(false);
+                calManualWheel = false;
+              }
+            }, 70);
+          }, { passive: true });
+        }
       }
       const maxYear = getCalMaxYear();
       if (yW) {
