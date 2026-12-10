@@ -1335,8 +1335,9 @@
       }
       calViewYear = targetDate.getFullYear();
       calViewMonth = targetDate.getMonth();
-
-           if (mW && !mW.children.length) {
+      const mW = document.getElementById('calMonthWheel');
+      const yW = document.getElementById('calYearWheel');
+      if (mW && !mW.children.length) {
         mW.innerHTML = CAL_MONTHS.map((m, i) => `<div class="cal-wheel-item" onclick="calViewMonth=${i};renderCiCal(true)">${m}</div>`).join('');
         mW.addEventListener('pointerdown', () => expandCalWheel(mW), { passive: true });
         mW.addEventListener('scroll', () => {
