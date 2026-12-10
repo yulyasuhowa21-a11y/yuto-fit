@@ -170,7 +170,7 @@
     .cal-sel-wrap::after { content: '▾'; position: absolute; right: 9px; font-size: 11px; color: var(--muted); pointer-events: none; }
     .cal-wheel-slot { position: relative; height: 36px; flex-shrink: 0; }
    .cal-wheel { position: absolute; left: 0; right: 0; top: 0; height: 36px; overflow-y: auto; scroll-snap-type: y mandatory; scrollbar-width: none; -ms-overflow-style: none; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); z-index: 5; transition: height 0.18s ease, top 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease; }
-   .cal-wheel.expanded { height: 84px; top: -24px; padding: 24px 0; z-index: 25; border-color: var(--accent); box-shadow: 0 8px 20px rgba(15, 23, 42, 0.18); background: var(--card); }
+   .cal-wheel.expanded { height: 56px; top: -10px; padding: 10px 0; z-index: 25; border-color: var(--accent); box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12); background: var(--card); }
    .cal-wheel::-webkit-scrollbar { display: none; }
    .cal-wheel-item { height: 34px; scroll-snap-align: center; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600; color: var(--text); padding: 0 10px; white-space: nowrap; cursor: pointer; user-select: none; transition: opacity 0.15s ease; }
    .cal-wheel.expanded .cal-wheel-item:not(.active) { opacity: 0.42; font-weight: 500; }
