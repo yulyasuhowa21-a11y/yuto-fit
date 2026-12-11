@@ -1145,10 +1145,10 @@
         return;
       }
 
-           if (!woTemplates.length) {
+                if (!woTemplates.length) {
         box.innerHTML = `<div style="text-align:center;padding:0 12px;">
           <div style="font-size:16px;font-weight:700;margin-bottom:8px;">Пока нет сохранённых комплексов</div>
-          <p style="font-size:13.5px;color:var(--muted);line-height:1.45;margin:0 0 14px;">Создавай свои программы тренировок или сохраняй любимые видеотренировки, чтобы запускать их в одно касание.</p>
+          <p style="font-size:13.5px;color:var(--muted);line-height:1.45;margin:0 0 14px;">Создавай свои программы тренировок или сохраняй любимые видеотренировки для быстрого старта.</p>
           <button type="button" class="primary" style="max-width:260px;margin:0 auto;" onclick="openWoBuilder(null)">+ Создать комплекс</button>
         </div>`;
         return;
@@ -1171,7 +1171,7 @@
         </div>
         ${listHtml}
       `;
-}
+    }
     function openWoDetailModal(id) {
       const s = parsedWorkoutSessions.find(x => x.id === id);
       if (!s) return;
