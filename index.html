@@ -1145,7 +1145,16 @@
         return;
       }
 
-      const listHtml = woTemplates.length ? woTemplates.map(t => `
+           if (!woTemplates.length) {
+        box.innerHTML = `<div style="text-align:center;padding:0 12px;">
+          <div style="font-size:16px;font-weight:700;margin-bottom:8px;">Пока нет сохранённых комплексов</div>
+          <p style="font-size:13.5px;color:var(--muted);line-height:1.45;margin:0 0 14px;">Создавай свои программы тренировок или сохраняй любимые видеотренировки, чтобы запускать их в одно касание.</p>
+          <button type="button" class="primary" style="max-width:260px;margin:0 auto;" onclick="openWoBuilder(null)">+ Создать комплекс</button>
+        </div>`;
+        return;
+      }
+
+      const listHtml = woTemplates.map(t => `
         <div class="ci-item" style="height:auto;min-height:74px;" onclick="startNewWorkoutDraft('${t.id}');openWoSubTab('session',document.getElementById('woSubBtnSession'));">
           <div class="ci-info">
             <b style="font-size:15px;color:var(--accent);">${t.title}</b>
@@ -1154,13 +1163,14 @@
           <button type="button" onclick="event.stopPropagation();openWoBuilder('${t.id}')" style="border:none;background:transparent;color:var(--muted);font-size:15px;padding:6px;cursor:pointer;">✎</button>
           <button type="button" onclick="event.stopPropagation();deleteWoTemplate('${t.id}')" style="border:none;background:transparent;color:var(--muted);font-size:18px;padding:6px;cursor:pointer;">×</button>
         </div>
-      `).join('') : `<div style="text-align:center;padding:0 12px 14px;">
-        <div style="font-size:16px;font-weight:700;margin-bottom:8px;">Нет сохранённых комплексов</div>
-        <p style="font-size:13.5px;color:var(--muted);line-height:1.45;margin:0;">Создай свои программы (например, «Сет 1», «Сет 2» или «Домашнее видео»), чтобы запускать их в 1 нажатие.</p>
-      </div>`;
+      `).join('');
 
-      box.innerHTML = `${listHtml}<button type="button" class="primary" onclick="openWoBuilder(null)">+ Создать комплекс</button>`;
-    }
+      box.innerHTML = `
+        <div class="ci-date-bar" style="border-color:var(--accent);margin-bottom:10px;" onclick="openWoBuilder(null)">
+          <strong style="color:var(--accent);font-size:13.5px;">+ Создать комплекс</strong>
+        </div>
+        ${listHtml}
+      `;
 
     function openWoDetailModal(id) {
       const s = parsedWorkoutSessions.find(x => x.id === id);
