@@ -192,7 +192,7 @@
 .bell-btn { position: relative; width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--border); background: var(--card); color: var(--text); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; flex-shrink: 0; }
 .bell-btn.has-unread::after { content: ''; position: absolute; top: 6px; right: 7px; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
 .notice-scroll-box { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; background: var(--bg); border: 1px solid var(--border); border-radius: 12px; display: flex; flex-direction: column; }
-.notice-item { padding: 11px 13px; text-align: left; flex-shrink: 0; border-bottom: 1px solid var(--border); }
+.notice-item { padding: 7px 13px 11px; text-align: left; flex-shrink: 0; border-bottom: 1px solid var(--border); }
 .cal-today-btn { width: 100%; padding: 10px 8px; border-radius: 8px; background: var(--card); border: 1.5px solid var(--accent); color: var(--text); font-size: 14px; font-weight: 600; cursor: pointer; }
 .cal-today-btn:disabled { border-color: var(--border); color: var(--muted); font-weight: 500; opacity: 0.45; cursor: default; }
 .hide { display: none; }
@@ -1580,9 +1580,9 @@
       }
            body.innerHTML = items.map(item => `
         <div class="notice-item">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:2px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:2px;">
             <span style="font-size:11.5px;font-weight:600;color:var(--accent);">${item.dateLabel}</span>
-            <button type="button" onclick="dismissPlanNotice('${item.type}','${item.key}')" title="Удалить уведомление" style="border:none;background:transparent;color:var(--muted);font-size:15px;line-height:1;padding:2px 4px;cursor:pointer;">✕</button>
+            <button type="button" onclick="dismissPlanNotice('${item.type}','${item.key}')" title="Удалить уведомление" style="border:none;background:transparent;color:var(--muted);font-size:15px;line-height:1;padding:0 4px;cursor:pointer;">✕</button>
           </div>
           <div style="font-size:14.5px;font-weight:700;color:var(--text);margin-bottom:2px;">${item.title}</div>
           <div style="font-size:13px;color:var(--muted);line-height:1.35;margin-bottom:8px;">${item.text}</div>
