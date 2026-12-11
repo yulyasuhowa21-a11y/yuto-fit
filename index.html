@@ -1533,11 +1533,18 @@
           btnLabel: 'Перейти к тренировке'
         });
       }
-   if (!list.length) {
-     list.push(
-       { type: 'checkin', key: todayKey, dateLabel: formatNoticeDateLabel(todayKey, false), title: 'Напоминание о замере', text: 'На сегодня запланирован замер параметров и фото.', btnLabel: 'Перейти к замерам' },
-       { type: 'workout', key: todayKey, dateLabel: formatNoticeDateLabel(todayKey, false), title: 'Напоминание о тренировке', text: 'На сегодня запланирована тренировка.', btnLabel: 'Перейти к тренировке' }
-     );
+    if (!list.length) {
+     for (let i = 1; i <= 6; i++) {
+       const isCi = i % 2 === 1;
+       list.push({
+         type: isCi ? 'checkin' : 'workout',
+         key: todayKey + '_t' + i,
+         dateLabel: formatNoticeDateLabel(todayKey, false),
+         title: isCi ? 'Напоминание о замере #' + i : 'Напоминание о тренировке #' + i,
+         text: isCi ? 'На сегодня запланирован замер параметров и фото.' : 'На сегодня запланирована тренировка.',
+         btnLabel: isCi ? 'Перейти к замерам' : 'Перейти к тренировке'
+       });
+     }
    }
    return list;
  }
