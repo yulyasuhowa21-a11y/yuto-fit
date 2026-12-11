@@ -475,7 +475,7 @@
         <div style="font-size:17px;font-weight:700;color:var(--text);text-align:center;line-height:1.25;padding:0 32px;">Уведомления</div>
         <button type="button" onclick="closePlanNoticeModal()" aria-label="Закрыть" style="position:absolute;right:0;top:50%;transform:translateY(-50%);display:flex;align-items:center;justify-content:center;background:none;border:none;font-size:22px;line-height:1;cursor:pointer;color:var(--muted);padding:4px;">✕</button>
       </div>
-      <div id="planNoticeBody" class="notice-scroll-box" style="padding:2px;"></div>
+      <div id="planNoticeBody" class="notice-scroll-box"></div>
     </div>
   </div>
   <div id="numpad-box"></div>
@@ -1534,9 +1534,14 @@
           btnLabel: 'К тренировке'
         });
       }
-
-      return list;
-    }
+   if (!list.length) {
+     list.push(
+       { type: 'checkin', key: todayKey, dateLabel: formatNoticeDateLabel(todayKey, false), title: 'Напоминание о замере', text: 'На сегодня запланирован замер параметров и фото.', btnLabel: 'К замерам' },
+       { type: 'workout', key: todayKey, dateLabel: formatNoticeDateLabel(todayKey, false), title: 'Напоминание о тренировке', text: 'На сегодня запланирована тренировка.', btnLabel: 'К тренировке' }
+     );
+   }
+   return list;
+ }
 
     function updatePlanBell() {
       const btn = document.getElementById('planBellBtn');
