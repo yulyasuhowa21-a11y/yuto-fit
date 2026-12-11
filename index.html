@@ -1564,9 +1564,10 @@
         plannedWorkoutDates = plannedWorkoutDates.filter(d => d !== key);
         savePlannedWorkouts();
       }
-      renderPlanNoticeList();
+       renderPlanNoticeList();
       fitPlanNoticeModalHeight();
       if (typeof renderCiCal === 'function' && !document.getElementById('ciCalModal').classList.contains('hide')) {
+        renderCiCal(false);
       }
     }
 
