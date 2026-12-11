@@ -494,7 +494,8 @@ body.dark .vkbd-key.wide { background: #334155; }
       <div id="planNoticeBody" class="notice-scroll-box"></div>
     </div>
   </div>
-  <div id="numpad-box"></div>
+   <div id="numpad-box"></div>
+  <div id="vkbd-box"></div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
     const db = window.supabase.createClient(
@@ -2676,8 +2677,9 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
         });
       }
 
-                 function openNumpad(inp) {
+        function openNumpad(inp) {
         if (!isTouchDevice()) return;
+        if (window.closeTextKeyboard) window.closeTextKeyboard();
         if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
         document.querySelectorAll('.num-field.kb-active').forEach(el => el.classList.remove('kb-active'));
         document.querySelectorAll('.modal-bg.kb-open').forEach(el => el.classList.remove('kb-open'));
