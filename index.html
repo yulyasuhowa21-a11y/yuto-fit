@@ -469,13 +469,13 @@
       </div>
     </div>
   </div>
-   <div id="planNoticeModal" class="modal-bg hide" style="z-index:110;" onclick="if(event.target===this) closePlanNoticeModal()">
-    <div class="modal-card" style="padding:20px;max-width:460px;height:min(440px, 68dvh);display:flex;flex-direction:column;">
-      <div style="position:relative;display:flex;align-items:center;justify-content:center;min-height:30px;margin-bottom:14px;flex-shrink:0;">
-        <div style="font-size:18px;font-weight:700;color:var(--text);text-align:center;">Уведомления</div>
-        <button type="button" onclick="closePlanNoticeModal()" aria-label="Закрыть" style="position:absolute;right:0;top:50%;transform:translateY(-50%);width:30px;height:30px;border:none;background:transparent;color:var(--muted);font-size:20px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;">✕</button>
+    <div id="planNoticeModal" class="modal-bg hide" style="z-index:110;align-items:flex-start;padding:calc(env(safe-area-inset-top, 0px) + 64px) 16px calc(env(safe-area-inset-bottom, 0px) + 20px);" onclick="if(event.target===this) closePlanNoticeModal()">
+    <div class="modal-card" style="padding:14px 16px 16px;max-width:500px;height:100%;display:flex;flex-direction:column;border-radius:16px;">
+      <div style="position:relative;display:flex;align-items:center;justify-content:center;min-height:30px;padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid var(--border);flex-shrink:0;">
+        <div style="font-size:17px;font-weight:700;color:var(--text);text-align:center;">Уведомления</div>
+        <button type="button" onclick="closePlanNoticeModal()" aria-label="Закрыть" style="position:absolute;right:0;top:calc(50% - 6px);transform:translateY(-50%);width:30px;height:30px;border:none;background:transparent;color:var(--muted);font-size:20px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;">✕</button>
       </div>
-      <div id="planNoticeBody" class="notice-scroll-box"></div>
+      <div id="planNoticeBody" class="notice-scroll-box" style="padding:2px;"></div>
     </div>
   </div>
   <div id="numpad-box"></div>
