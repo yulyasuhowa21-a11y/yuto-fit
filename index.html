@@ -1533,7 +1533,7 @@
       if (plannedCiDates.includes(todayKey) && !ciDays.has(todayKey)) {
         ensureItem('ci_' + todayKey, 'checkin', todayKey, 'Напоминание о замере', 'На сегодня запланирован замер параметров и фото.', 'Перейти к замерам');
       } else if (plannedCiDates.includes(yestKey) && !ciDays.has(yestKey) && !ciDays.has(todayKey)) {
-        ensureItem('ci_' + yestKey, 'checkin', yestKey, 'Напоминание о замере', 'Вчера был запланирован замер параметров и фото.', 'Перейти к замерам');
+        ensureItem('ci_' + yestKey, 'checkin', todayKey, 'Напоминание о замере', 'Вчера был запланирован замер параметров и фото.', 'Перейти к замерам');
       }
 
       if (plannedWorkoutDates.includes(todayKey) && !woDays.has(todayKey)) {
