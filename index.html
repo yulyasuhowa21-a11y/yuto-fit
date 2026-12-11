@@ -1602,7 +1602,7 @@
       const boxH = body.clientHeight;
       if (itemH > 0 && boxH >= itemH) {
         const wholeCount = Math.floor(boxH / itemH);
-        const targetBoxH = wholeCount * itemH + 2;
+        const targetBoxH = wholeCount * itemH + 1;
         const chromeH = card.offsetHeight - body.offsetHeight;
         card.style.height = (chromeH + targetBoxH) + 'px';
       }
