@@ -2863,10 +2863,11 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
               btn.classList.add('wide');
               btn.textContent = lang === 'ru' ? 'EN' : 'RU';
               btn.style.fontSize = '14px';
-            } else if (k === 'SPACE') {
+              } else if (k === 'SPACE') {
               btn.classList.add('space');
-              btn.textContent = prevLetterLang === 'en' && lang !== 'ru' ? 'Space' : 'Пробел';
+              btn.textContent = '';
             } else if (k === 'DONE') {
+
               btn.classList.add('done');
               btn.textContent = '✓';
             } else {
