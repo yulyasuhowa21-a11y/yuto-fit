@@ -2724,6 +2724,302 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
         }
       });
     })();
+        (function initFitTextKeyboard() {
+      const box = document.getElementById('vkbd-box');
+      if (!box) return;
+      const isTouchDevice = () => window.matchMedia('(pointer: coarse)').matches;
+      let activeInput = null;
+      let shiftOn = false;
+      let lang = 'ru';
+      let prevLetterLang = 'ru';
+
+      const layouts = {
+        ru: [
+          ['й','ц','у','к','е','н','г','ш','щ','з','х'],
+          ['ф','ы','в','а','п','р','о','л','д','ж','э'],
+          ['SHIFT','я','ч','с','м','и','т','ь','б','ю','BACK'],
+          ['NUM','LANG','SPACE','DONE']
+        ],
+        en: [
+          ['q','w','e','r','t','y','u','i','o','p'],
+          ['a','s','d','f','g','h','j','k','l'],
+          ['SHIFT','z','x','c','v','b','n','m','BACK'],
+          ['NUM','LANG','SPACE','DONE']
+        ],
+        num: [
+          ['1','2','3','4','5','6','7','8','9','0'],
+          ['-','/',':',';','(',')','₽','&','@','"'],
+          ['SYM','.',',','?','!',"'",'BACK'],
+          ['ABC','SPACE','DONE']
+        ],
+        sym: [
+          ['[',']','{','}','#','%','^','*','+','='],
+          ['_','\\','|','~','<','>','$','€','£','•'],
+          ['NUM','.',',','?','!',"'",'BACK'],
+          ['ABC','SPACE','DONE']
+        ]
+      };
+
+      const longPressAlts = { 'е': ['е', 'ё'], 'ь': ['ь', 'ъ'] };
+
+      function isCustomTextField(el) {
+        if (!el || el.tagName !== 'INPUT') return false;
+        if (el.classList.contains('num-field')) return false;
+        if (el.type === 'email' || el.type === 'password' || el.type === 'file' || el.type === 'checkbox') return false;
+        return !!(el.closest('#wo-session') || el.closest('#wo-sets') || el.id === 'displayNameInput');
+      }
+
+      function prepareTouchTextInputs(root) {
+        if (!isTouchDevice()) return;
+        (root || document).querySelectorAll('input').forEach(inp => {
+          if (isCustomTextField(inp) && inp.getAttribute('inputmode') !== 'none') {
+            inp.setAttribute('inputmode', 'none');
+            inp.setAttribute('autocorrect', 'off');
+            inp.setAttribute('autocapitalize', 'off');
+            inp.setAttribute('spellcheck', 'false');
+          }
+        });
+      }
+
+      function closeKeyPopup() {
+        const old = document.getElementById('vkbd-alt-popup');
+        if (old) old.remove();
+      }
+
+      function showKeyPopup(btn, baseKey) {
+        closeKeyPopup();
+        const pair = longPressAlts[baseKey.toLowerCase()];
+        if (!pair) return;
+        const items = pair.map(ch => shiftOn ? ch.toUpperCase() : ch);
+        const rect = btn.getBoundingClientRect();
+        const pop = document.createElement('div');
+        pop.id = 'vkbd-alt-popup';
+        pop.style.cssText = 'position:fixed;z-index:999999;display:flex;gap:4px;padding:5px;border-radius:12px;background:var(--card);border:1px solid var(--border);box-shadow:0 8px 20px rgba(0,0,0,0.28);transform:translateY(-100%);left:' + Math.max(8, rect.left) + 'px;top:' + (rect.top - 10) + 'px;';
+        items.forEach((ch, idx) => {
+          const opt = document.createElement('div');
+          const isDef = idx === 0;
+          opt.className = 'vkbd-alt-opt' + (isDef ? ' active' : '');
+          opt.dataset.val = ch;
+          opt.textContent = ch;
+          opt.style.cssText = 'min-width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:8px;font-size:22px;font-weight:700;cursor:pointer;user-select:none;' + (isDef ? 'background:var(--accent);color:var(--accent-text);' : 'color:var(--text);');
+          pop.appendChild(opt);
+        });
+        document.body.appendChild(pop);
+      }
+
+      function insertAtCursor(inp, str) {
+        const val = String(inp.value || '');
+        const start = typeof inp.selectionStart === 'number' ? inp.selectionStart : val.length;
+        const end = typeof inp.selectionEnd === 'number' ? inp.selectionEnd : start;
+        inp.value = val.slice(0, start) + str + val.slice(end);
+        const pos = start + str.length;
+        inp.focus();
+        try { inp.setSelectionRange(pos, pos); } catch (e) {}
+        inp.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+
+      function commitChar(ch) {
+        if (!activeInput) return;
+        insertAtCursor(activeInput, ch);
+        if (shiftOn) {
+          shiftOn = false;
+          renderKeyboard();
+        }
+      }
+      function renderKeyboard() {
+        closeKeyPopup();
+        if (!activeInput) return;
+        box.innerHTML = '';
+        const rows = layouts[lang];
+        const isLetterMode = (lang === 'ru' || lang === 'en');
+        rows.forEach(row => {
+          const rDiv = document.createElement('div');
+          rDiv.className = 'vkbd-row';
+          row.forEach(k => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'vkbd-key';
+            if (k === 'SHIFT') {
+              btn.classList.add('wide');
+              btn.innerHTML = shiftOn
+                ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 4L3 14h5v6h8v-6h5L12 4z"/></svg>'
+                : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 4L3 14h5v6h8v-6h5L12 4z"/></svg>';
+            } else if (k === 'BACK') {
+              btn.classList.add('wide');
+              btn.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 5H9l-7 7 7 7h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1z"/><line x1="18" y1="9" x2="12" y2="15"/><line x1="12" y1="9" x2="18" y2="15"/></svg>';
+            } else if (k === 'NUM') {
+              btn.classList.add('wide');
+              btn.textContent = '123';
+              btn.style.fontSize = '14px';
+            } else if (k === 'SYM') {
+              btn.classList.add('wide');
+              btn.textContent = '#+=';
+              btn.style.fontSize = '14px';
+            } else if (k === 'ABC') {
+              btn.classList.add('wide');
+              btn.textContent = prevLetterLang === 'en' ? 'ABC' : 'АБВ';
+              btn.style.fontSize = '14px';
+            } else if (k === 'LANG') {
+              btn.classList.add('wide');
+              btn.textContent = lang === 'ru' ? 'EN' : 'RU';
+              btn.style.fontSize = '14px';
+            } else if (k === 'SPACE') {
+              btn.classList.add('space');
+              btn.textContent = prevLetterLang === 'en' && lang !== 'ru' ? 'Space' : 'Пробел';
+            } else if (k === 'DONE') {
+              btn.classList.add('done');
+              btn.textContent = '✓';
+            } else {
+              btn.textContent = (isLetterMode && shiftOn) ? k.toUpperCase() : k;
+            }
+
+            if (lang === 'ru' && longPressAlts[k]) {
+              let pressTimer = null;
+              let popupOpened = false;
+              btn.addEventListener('pointerdown', e => {
+                e.preventDefault();
+                e.stopPropagation();
+                if (!activeInput) return;
+                popupOpened = false;
+                try { btn.setPointerCapture(e.pointerId); } catch (err) {}
+                pressTimer = setTimeout(() => { popupOpened = true; showKeyPopup(btn, k); }, 320);
+              });
+              btn.addEventListener('pointermove', e => {
+                if (!popupOpened) return;
+                const pop = document.getElementById('vkbd-alt-popup');
+                if (!pop) return;
+                pop.querySelectorAll('.vkbd-alt-opt').forEach(opt => {
+                  const r = opt.getBoundingClientRect();
+                  const hit = e.clientX >= r.left && e.clientX <= r.right;
+                  opt.style.background = hit ? 'var(--accent)' : 'transparent';
+                  opt.style.color = hit ? 'var(--accent-text)' : 'var(--text)';
+                  opt.classList.toggle('active', hit);
+                });
+              });
+              const finishPress = () => {
+                if (pressTimer) { clearTimeout(pressTimer); pressTimer = null; }
+                if (popupOpened) {
+                  const pop = document.getElementById('vkbd-alt-popup');
+                  const act = pop ? pop.querySelector('.vkbd-alt-opt.active') : null;
+                  const chosen = act ? act.dataset.val : '';
+                  closeKeyPopup();
+                  popupOpened = false;
+                  if (chosen) commitChar(chosen);
+                } else {
+                  commitChar(shiftOn ? k.toUpperCase() : k);
+                }
+              };
+              btn.addEventListener('pointerup', finishPress);
+              btn.addEventListener('pointercancel', () => { if (pressTimer) clearTimeout(pressTimer); popupOpened = false; closeKeyPopup(); });
+            } else {
+              btn.addEventListener('pointerdown', e => {
+                e.preventDefault();
+                e.stopPropagation();
+                if (!activeInput) return;
+                if (k === 'SHIFT') {
+                  shiftOn = !shiftOn;
+                  renderKeyboard();
+                } else if (k === 'NUM') {
+                  if (isLetterMode) prevLetterLang = lang;
+                  lang = 'num';
+                  renderKeyboard();
+                } else if (k === 'SYM') {
+                  lang = 'sym';
+                  renderKeyboard();
+                } else if (k === 'ABC') {
+                  lang = prevLetterLang || 'ru';
+                  renderKeyboard();
+                } else if (k === 'LANG') {
+                  lang = (lang === 'ru') ? 'en' : 'ru';
+                  prevLetterLang = lang;
+                  renderKeyboard();
+                } else if (k === 'BACK') {
+                  const val = String(activeInput.value || '');
+                  const start = typeof activeInput.selectionStart === 'number' ? activeInput.selectionStart : val.length;
+                  const end = typeof activeInput.selectionEnd === 'number' ? activeInput.selectionEnd : start;
+                  if (start !== end) {
+                    activeInput.value = val.slice(0, start) + val.slice(end);
+                    activeInput.focus();
+                    try { activeInput.setSelectionRange(start, start); } catch (err) {}
+                  } else if (start > 0) {
+                    activeInput.value = val.slice(0, start - 1) + val.slice(start);
+                    activeInput.focus();
+                    try { activeInput.setSelectionRange(start - 1, start - 1); } catch (err) {}
+                  }
+                  activeInput.dispatchEvent(new Event('input', { bubbles: true }));
+                } else if (k === 'SPACE') {
+                  insertAtCursor(activeInput, ' ');
+                } else if (k === 'DONE') {
+                  closeTextKeyboard();
+                } else {
+                  commitChar((isLetterMode && shiftOn) ? k.toUpperCase() : k);
+                }
+              });
+            }
+            rDiv.appendChild(btn);
+          });
+          box.appendChild(rDiv);
+        });
+      }
+
+      function openTextKeyboard(inp) {
+        if (!isTouchDevice() || !isCustomTextField(inp)) return;
+        const numpad = document.getElementById('numpad-box');
+        if (numpad && numpad.style.display === 'block') {
+          numpad.style.display = 'none';
+          document.querySelectorAll('.num-field.kb-active').forEach(el => el.classList.remove('kb-active'));
+        }
+        const isSame = activeInput === inp;
+        activeInput = inp;
+        prepareTouchTextInputs(inp.parentElement);
+        inp.focus();
+        if (!isSame) {
+          lang = 'ru';
+          prevLetterLang = 'ru';
+          shiftOn = (String(inp.value || '').length === 0);
+          renderKeyboard();
+        }
+        document.querySelectorAll('#wo-session, #wo-sets, #tab-settings').forEach(el => el.classList.remove('kb-scroll'));
+        const scrollWrap = inp.closest('#wo-session, #wo-sets, #tab-settings');
+        if (scrollWrap) scrollWrap.classList.add('kb-scroll');
+        box.style.display = 'block';
+        setTimeout(() => {
+          if (!scrollWrap) return;
+          const rect = inp.getBoundingClientRect();
+          const kbTop = box.getBoundingClientRect().top;
+          if (rect.bottom > kbTop - 16) {
+            scrollWrap.scrollBy({ top: rect.bottom - kbTop + 28, behavior: 'smooth' });
+          }
+        }, 40);
+      }
+
+      function closeTextKeyboard() {
+        closeKeyPopup();
+        box.style.display = 'none';
+        document.querySelectorAll('#wo-session.kb-scroll, #wo-sets.kb-scroll, #tab-settings.kb-scroll').forEach(el => el.classList.remove('kb-scroll'));
+        if (activeInput) {
+          activeInput.blur();
+          activeInput = null;
+        }
+      }
+
+      window.closeTextKeyboard = closeTextKeyboard;
+
+      document.addEventListener('click', e => {
+        if (!isTouchDevice()) return;
+        if (e.target.closest && (e.target.closest('#vkbd-box') || e.target.closest('#vkbd-alt-popup'))) return;
+        if (isCustomTextField(e.target)) {
+          openTextKeyboard(e.target);
+        } else if (activeInput) {
+          closeTextKeyboard();
+        }
+      });
+
+      prepareTouchTextInputs(document);
+      new MutationObserver(muts => {
+        muts.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType === 1) prepareTouchTextInputs(n); }));
+      }).observe(document.body, { childList: true, subtree: true });
+    })();
     db.auth.onAuthStateChange((_e, s) => { if (s) checkUser(); });
     checkUser();
   </script>
