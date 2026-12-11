@@ -157,6 +157,18 @@
  .np-key.wide { background: #e0ddd3; font-size: 14px; font-weight: 600; }
  body.dark .np-key.wide { background: #334155; }
  .np-key.done { background: var(--accent) !important; color: var(--accent-text) !important; font-size: 20px; font-weight: 700; }
+    #vkbd-box { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10050; background: #eceae2; border-top: 1px solid #dcd9cf; padding: 10px 4px calc(env(safe-area-inset-bottom, 0px) + 12px); user-select: none; -webkit-user-select: none; box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.14); display: none; }
+body.dark #vkbd-box { background: #0f172a; border-top-color: #334155; box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.55); }
+.vkbd-row { display: flex; justify-content: center; gap: 5px; margin-bottom: 8px; }
+.vkbd-row:last-child { margin-bottom: 0; }
+.vkbd-key { flex: 1; max-width: 44px; height: 48px; border: none; border-radius: 8px; background: #fbfaf7; color: #1f2421; font-size: 20px; font-weight: 500; display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.22); cursor: pointer; padding: 0; -webkit-tap-highlight-color: transparent; }
+body.dark .vkbd-key { background: #1e293b; color: #f8fafc; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.5); }
+.vkbd-key:active { background: var(--accent) !important; color: var(--accent-text) !important; }
+.vkbd-key.wide { max-width: 56px; background: #e0ddd3; font-size: 15px; font-weight: 600; }
+body.dark .vkbd-key.wide { background: #334155; }
+.vkbd-key.space { max-width: 190px; flex: 4; font-size: 14px; }
+.vkbd-key.done { max-width: 72px; flex: 1.6; background: var(--accent) !important; color: var(--accent-text) !important; font-size: 20px; font-weight: 700; }
+#tab-settings.kb-scroll { max-height: calc(100dvh - 150px - env(safe-area-inset-bottom, 0px)); overflow-y: auto; padding-bottom: 245px; }
     .ci-date-bar { display: flex; justify-content: center; align-items: center; gap: 8px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; margin-bottom: 12px; cursor: pointer; font-size: 13px; }
     .ci-date-bar span { color: var(--muted); }
     .ci-date-bar strong { color: var(--text); font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
