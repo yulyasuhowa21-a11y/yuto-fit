@@ -1134,7 +1134,7 @@
         `).join('');
 
         box.innerHTML = `
-          <input type="text" placeholder="Название комплекса (напр. Сет 1 или Пилатес дома)" value="${woBuilderDraft.title || ''}" oninput="woBuilderDraft.title=this.value" style="padding:9px 12px;font-size:14px;font-weight:600;margin-bottom:10px;" />
+          <input type="text" placeholder="Название комплекса" value="${woBuilderDraft.title || ''}" oninput="woBuilderDraft.title=this.value" style="padding:9px 12px;font-size:14px;font-weight:600;margin-bottom:10px;" />
           ${rows}
           <button type="button" class="t-opt" style="margin-bottom:10px;" onclick="woBuilderDraft.items.push({type:'strength',name:'',sideMul:1,url:''});renderWoSets();">+ Добавить упражнение</button>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
