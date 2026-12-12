@@ -129,26 +129,21 @@
     .wo-set-row.bw { grid-template-columns: 24px 1fr 28px; }
     .wo-set-row input { padding: 7px 8px; font-size: 15px; border-radius: 8px; margin-bottom: 0; text-align: center; }
     .wo-pill { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 6px; background: var(--card); border: 1px solid var(--border); font-size: 11.5px; font-weight: 600; color: var(--text); }
-    .tpl-sheet { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 10px; }
-    .tpl-title-inp { width: 100%; border: none !important; border-bottom: 1px solid var(--border) !important; border-radius: 0 !important; background: transparent !important; padding: 10px 12px !important; font-size: 14px !important; font-weight: 400; color: var(--text); margin-bottom: 0 !important; }
-    .tpl-row { padding: 10px 12px; border-bottom: 1px solid var(--border); display: flex; flex-direction: column; gap: 7px; }
-    .tpl-row:last-child { border-bottom: none; }
+    .tpl-title-inp { width: 100%; border: none !important; border-bottom: 1px solid var(--border) !important; border-radius: 0 !important; background: transparent !important; padding: 6px 2px 12px !important; font-size: 16px !important; font-weight: 600; color: var(--text); margin-bottom: 4px !important; }
+    .tpl-title-inp::placeholder { font-weight: 400; color: var(--muted); }
+    .tpl-row { padding: 12px 2px; border-bottom: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px; }
     .tpl-row-main { display: flex; align-items: center; gap: 8px; }
-    .tpl-name-inp { flex: 1; min-width: 0; border: none !important; background: transparent !important; padding: 2px 0 !important; font-size: 14.5px !important; font-weight: 500; color: var(--text); margin-bottom: 0 !important; }
-    .tpl-sub-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-    .tpl-type-wrap { position: relative; flex-shrink: 0; }
-    .tpl-badge { padding: 3px 9px; border-radius: 99px; background: var(--card); border: 1px solid var(--border); font-size: 11.5px; font-weight: 600; color: var(--text); cursor: pointer; user-select: none; display: inline-flex; align-items: center; gap: 4px; }
-    .tpl-menu { position: absolute; left: 0; top: calc(100% + 4px); min-width: 132px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 8px 20px rgba(0,0,0,0.14); z-index: 60; overflow: hidden; }
-    .tpl-menu.right { left: auto; right: 0; }
-    .tpl-menu-opt { width: 100%; border: none; background: transparent; color: var(--text); padding: 9px 12px; font-size: 13px; font-weight: 500; text-align: left; cursor: pointer; display: block; }
-    .tpl-menu-opt:hover { background: var(--bg); }
-    .tpl-menu-opt.active { color: var(--accent); font-weight: 700; }
-    .tpl-menu-opt.danger { color: #ef4444; }
-    .tpl-x2-pill { flex-shrink: 0; padding: 3px 8px; border-radius: 99px; border: 1px solid var(--border); background: var(--card); color: var(--muted); font-size: 11.5px; font-weight: 600; cursor: pointer; user-select: none; }
+    .tpl-name-inp { flex: 1; min-width: 0; border: none !important; background: transparent !important; padding: 2px 0 !important; font-size: 15px !important; font-weight: 500; color: var(--text); margin-bottom: 0 !important; }
+    .tpl-sub-row { display: flex; align-items: center; gap: 8px; }
+    .tpl-seg { display: inline-flex; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 2px; }
+    .tpl-seg-btn { border: none; background: transparent; color: var(--muted); font-size: 11.5px; font-weight: 500; padding: 4px 9px; border-radius: 6px; cursor: pointer; }
+    .tpl-seg-btn.active { background: var(--card); color: var(--text); font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
+    .tpl-x2-pill { padding: 5px 9px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--muted); font-size: 11.5px; font-weight: 600; cursor: pointer; }
     .tpl-x2-pill.active { border-color: var(--accent); color: var(--accent); background: rgba(224, 122, 95, 0.1); }
     body.dark .tpl-x2-pill.active { background: rgba(46, 213, 156, 0.12); }
-    .tpl-tip-btn { border: none; background: transparent; color: var(--muted); font-size: 12px; font-weight: 500; padding: 3px 4px; cursor: pointer; }
-    .tpl-note-inp { width: 100%; border: 1px solid var(--border) !important; border-radius: 8px !important; background: var(--card) !important; padding: 6px 10px !important; font-size: 12.5px !important; font-weight: 400; color: var(--text); margin-bottom: 0 !important; }
+    .tpl-tip-btn { margin-left: auto; border: none; background: transparent; color: var(--accent); font-size: 12px; font-weight: 600; padding: 4px 2px; cursor: pointer; }
+    .tpl-note-inp { width: 100%; border: 1px solid var(--border) !important; border-radius: 8px !important; background: var(--bg) !important; padding: 7px 10px !important; font-size: 12.5px !important; font-weight: 400; color: var(--text); margin-bottom: 0 !important; }
+    .tpl-add-row { width: 100%; border: none; background: transparent; color: var(--accent); font-size: 14px; font-weight: 600; padding: 12px 2px 14px; text-align: left; cursor: pointer; display: flex; align-items: center; gap: 6px; }
     .ci-item { display: flex; align-items: center; gap: 12px; height: 112px; padding: 10px 12px; background: var(--bg); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 10px; cursor: pointer; }
     .ci-item:last-child { margin-bottom: 0; }
     .ci-thumb { width: 50px; height: 88px; border-radius: 8px; background: var(--bg); border: 1px solid var(--border); flex-shrink: 0; overflow: hidden; display: flex; align-items: center; justify-content: center; color: var(--muted); }
@@ -1214,32 +1209,24 @@ body.dark .vkbd-key.wide { background: #334155; }
       renderWoSets();
       renderWoSession();
     }
-    function renderWoBuilderModal() {
+       function renderWoBuilderModal() {
       const body = document.getElementById('woBuilderBody');
       if (!body || !woBuilderDraft) return;
-      const typeLabels = { strength: 'Силовое', bodyweight: 'Свой вес' };
       const rows = woBuilderDraft.items.map((it, idx) => {
         const curType = it.type === 'bodyweight' ? 'bodyweight' : 'strength';
         const showTip = !!(it._tipOpen || (it.tip && it.tip.trim()));
-        const menuHtml = openTplTypeIdx === idx ? `
-          <div class="tpl-menu" onclick="event.stopPropagation()">
-            ${Object.entries(typeLabels).map(([val, lbl]) => `
-              <button type="button" class="tpl-menu-opt${curType === val ? ' active' : ''}" onclick="woBuilderDraft.items[${idx}].type='${val}';openTplTypeIdx=null;renderWoBuilderModal();">${lbl}</button>
-            `).join('')}
-          </div>
-        ` : '';
         return `
           <div class="tpl-row">
             <div class="tpl-row-main">
-              <div class="tpl-type-wrap">
-                <button type="button" class="tpl-badge" onclick="event.stopPropagation();openTplTypeIdx=(openTplTypeIdx===${idx}?null:${idx});renderWoBuilderModal();">${typeLabels[curType]} <span style="color:var(--muted);font-size:10px;">▾</span></button>
-                ${menuHtml}
-              </div>
               <input type="text" class="tpl-name-inp" placeholder="Название упражнения" value="${it.name || ''}" oninput="woBuilderDraft.items[${idx}].name=this.value" />
-              <button type="button" onclick="woBuilderDraft.items.splice(${idx},1);openTplTypeIdx=null;renderWoBuilderModal();" style="border:none;background:transparent;color:var(--muted);font-size:19px;line-height:1;padding:0 2px;cursor:pointer;" title="Удалить">×</button>
+              <button type="button" onclick="woBuilderDraft.items.splice(${idx},1);renderWoBuilderModal();" style="border:none;background:transparent;color:var(--muted);font-size:20px;line-height:1;padding:0 2px;cursor:pointer;" title="Удалить">×</button>
             </div>
             <div class="tpl-sub-row">
-              ${curType === 'strength' ? `<button type="button" class="tpl-x2-pill${it.sideMul === 2 ? ' active' : ''}" onclick="woBuilderDraft.items[${idx}].sideMul=woBuilderDraft.items[${idx}].sideMul===2?1:2;renderWoBuilderModal();">×2 на каждую сторону</button>` : ''}
+              <div class="tpl-seg">
+                <button type="button" class="tpl-seg-btn${curType === 'strength' ? ' active' : ''}" onclick="woBuilderDraft.items[${idx}].type='strength';renderWoBuilderModal();">Силовое</button>
+                <button type="button" class="tpl-seg-btn${curType === 'bodyweight' ? ' active' : ''}" onclick="woBuilderDraft.items[${idx}].type='bodyweight';renderWoBuilderModal();">Свой вес</button>
+              </div>
+              ${curType === 'strength' ? `<button type="button" class="tpl-x2-pill${it.sideMul === 2 ? ' active' : ''}" onclick="woBuilderDraft.items[${idx}].sideMul=woBuilderDraft.items[${idx}].sideMul===2?1:2;renderWoBuilderModal();" title="Вес на каждую сторону">×2</button>` : ''}
               ${!showTip ? `<button type="button" class="tpl-tip-btn" onclick="woBuilderDraft.items[${idx}]._tipOpen=true;renderWoBuilderModal();">+ Заметка</button>` : ''}
             </div>
             ${showTip ? `<input type="text" class="tpl-note-inp" placeholder="Заметка по технике или настройкам..." value="${it.tip || ''}" oninput="woBuilderDraft.items[${idx}].tip=this.value" />` : ''}
@@ -1248,12 +1235,10 @@ body.dark .vkbd-key.wide { background: #334155; }
       }).join('');
 
       body.innerHTML = `
-        <div class="tpl-sheet">
-          <input type="text" class="tpl-title-inp" placeholder="Название комплекса" value="${woBuilderDraft.title || ''}" oninput="woBuilderDraft.title=this.value" />
-          ${rows}
-        </div>
-        <button type="button" class="t-opt" style="margin-bottom:8px;" onclick="openTplTypeIdx=null;woBuilderDraft.items.push({type:'strength',name:'',sideMul:1,targetSets:3,tip:''});renderWoBuilderModal();">+ Добавить упражнение</button>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <input type="text" class="tpl-title-inp" placeholder="Название комплекса" value="${woBuilderDraft.title || ''}" oninput="woBuilderDraft.title=this.value" />
+        ${rows}
+        <button type="button" class="tpl-add-row" onclick="woBuilderDraft.items.push({type:'strength',name:'',sideMul:1,targetSets:3,tip:''});renderWoBuilderModal();">+ Добавить упражнение</button>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px;">
           <button type="button" class="t-opt" onclick="closeWoBuilder()">Отмена</button>
           <button type="button" class="primary" style="padding:10px;" onclick="saveWoBuilder()">Сохранить</button>
         </div>
