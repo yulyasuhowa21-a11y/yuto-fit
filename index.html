@@ -129,15 +129,28 @@
     .wo-set-row.bw { grid-template-columns: 24px 1fr 28px; }
     .wo-set-row input { padding: 7px 8px; font-size: 15px; border-radius: 8px; margin-bottom: 0; text-align: center; }
     .wo-pill { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 6px; background: var(--card); border: 1px solid var(--border); font-size: 11.5px; font-weight: 600; color: var(--text); }
-    .tpl-sheet { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; margin-bottom: 10px; }
+        .tpl-sheet { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 10px; }
     .tpl-title-inp { width: 100%; border: none !important; border-bottom: 1px solid var(--border) !important; border-radius: 0 !important; background: transparent !important; padding: 12px 14px !important; font-size: 14px !important; font-weight: 400; color: var(--text); margin-bottom: 0 !important; }
     .tpl-row { padding: 12px 14px; border-bottom: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px; }
     .tpl-row:last-child { border-bottom: none; }
-    .tpl-row-main { display: flex; align-items: center; gap: 8px; min-height: 26px; }
-    .tpl-badge { flex-shrink: 0; padding: 4px 9px; border-radius: 99px; background: var(--card); border: 1px solid var(--border); font-size: 11.5px; font-weight: 600; color: var(--text); cursor: pointer; user-select: none; }
-    .tpl-name-inp { flex: 1; min-width: 0; border: none !important; background: transparent !important; padding: 4px 4px !important; font-size: 14px !important; font-weight: 400; color: var(--text); margin-bottom: 0 !important; }
-    .tpl-x2-pill { flex-shrink: 0; padding: 3px 8px; border-radius: 99px; border: 1px solid var(--border); background: var(--card); color: var(--muted); font-size: 11.5px; font-weight: 600; cursor: pointer; user-select: none; }
+    .tpl-row-main { display: flex; align-items: center; gap: 6px; min-height: 26px; }
+    .tpl-type-wrap { position: relative; flex-shrink: 0; }
+    .tpl-badge { padding: 4px 8px; border-radius: 99px; background: var(--card); border: 1px solid var(--border); font-size: 11.5px; font-weight: 600; color: var(--text); cursor: pointer; user-select: none; display: inline-flex; align-items: center; gap: 4px; }
+    .tpl-menu { position: absolute; left: 0; top: calc(100% + 4px); min-width: 132px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 8px 20px rgba(0,0,0,0.14); z-index: 60; overflow: hidden; }
+    .tpl-menu.right { left: auto; right: 0; }
+    .tpl-menu-opt { width: 100%; border: none; background: transparent; color: var(--text); padding: 9px 12px; font-size: 13px; font-weight: 500; text-align: left; cursor: pointer; display: block; }
+    .tpl-menu-opt:hover { background: var(--bg); }
+    .tpl-menu-opt.active { color: var(--accent); font-weight: 700; }
+    .tpl-menu-opt.danger { color: #ef4444; }
+    .tpl-name-inp { flex: 1; min-width: 0; border: none !important; background: transparent !important; padding: 4px !important; font-size: 14px !important; font-weight: 400; color: var(--text); margin-bottom: 0 !important; }
+    .tpl-x2-pill { flex-shrink: 0; padding: 3px 7px; border-radius: 99px; border: 1px solid var(--border); background: var(--card); color: var(--muted); font-size: 11px; font-weight: 600; cursor: pointer; user-select: none; }
     .tpl-x2-pill.active { border-color: var(--accent); color: var(--accent); background: rgba(224, 122, 95, 0.1); }
+    body.dark .tpl-x2-pill.active { background: rgba(46, 213, 156, 0.12); }
+    .tpl-sub-row { display: flex; align-items: center; gap: 8px; }
+    .tpl-note-inp { flex: 1; min-width: 0; border: 1px solid var(--border) !important; border-radius: 8px !important; background: var(--card) !important; padding: 6px 10px !important; font-size: 12.5px !important; font-weight: 400; color: var(--text); margin-bottom: 0 !important; }
+    .tpl-sets-ctrl { display: inline-flex; align-items: center; gap: 6px; padding: 4px 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); font-size: 12px; color: var(--muted); flex-shrink: 0; }
+    .tpl-sets-btn { border: none; background: transparent; color: var(--text); font-size: 15px; font-weight: 700; line-height: 1; padding: 0 3px; cursor: pointer; }
+    .tpl-icon-btn { border: none; background: transparent; color: var(--muted); font-size: 15px; line-height: 1; padding: 2px 3px; cursor: pointer; }
     body.dark .tpl-x2-pill.active { background: rgba(46, 213, 156, 0.12); }
     .tpl-url-inp { width: 100%; border: 1px solid var(--border) !important; border-radius: 8px !important; background: var(--card) !important; padding: 6px 10px !important; font-size: 12.5px !important; margin-bottom: 0 !important; }
     .ci-item { display: flex; align-items: center; gap: 12px; height: 112px; padding: 10px 12px; background: var(--bg); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 10px; cursor: pointer; }
@@ -503,6 +516,15 @@ body.dark .vkbd-key.wide { background: #334155; }
         <button type="button" onclick="closePlanNoticeModal()" aria-label="Закрыть" style="position:absolute;right:0;top:50%;transform:translateY(-50%);display:flex;align-items:center;justify-content:center;background:none;border:none;font-size:22px;line-height:1;cursor:pointer;color:var(--muted);padding:4px;">✕</button>
       </div>
       <div id="planNoticeBody" class="notice-scroll-box"></div>
+    </div>
+  </div>
+    <div id="woBuilderModal" class="modal-bg hide" style="z-index:108;">
+    <div class="modal-card" style="padding:18px;max-width:440px;max-height:86dvh;overflow-y:auto;">
+      <div style="position:relative;display:flex;align-items:center;justify-content:center;margin-bottom:14px;">
+        <h3 id="woBuilderTitle" style="margin:0;font-size:17px;font-weight:700;color:var(--text);text-align:center;">Новый комплекс</h3>
+        <button type="button" onclick="closeWoBuilder()" aria-label="Закрыть" style="position:absolute;right:0;top:50%;transform:translateY(-50%);border:none;background:transparent;color:var(--muted);font-size:22px;line-height:1;cursor:pointer;padding:0 4px;">×</button>
+      </div>
+      <div id="woBuilderBody"></div>
     </div>
   </div>
    <div id="numpad-box"></div>
@@ -892,7 +914,7 @@ body.dark .vkbd-key.wide { background: #334155; }
         }
       }, { passive: true });
     })();
-        function startNewWorkoutDraft(templateId) {
+           function startNewWorkoutDraft(templateId) {
       const tpl = templateId ? woTemplates.find(t => t.id === templateId) : null;
       if (tpl) {
         activeWorkoutDraft = {
@@ -900,13 +922,16 @@ body.dark .vkbd-key.wide { background: #334155; }
           title: tpl.title,
           items: (tpl.items || []).map(it => {
             const prev = getLastMatchingItem(it.name, tpl.id);
-            const baseSets = prev && prev.sets && prev.sets.length
-              ? prev.sets.map(s => ({ w: s.w || '', r: s.r || '' }))
-              : [{ w: '', r: '' }, { w: '', r: '' }, { w: '', r: '' }];
+            const count = Math.max(1, Number(it.targetSets) || (prev && prev.sets ? prev.sets.length : 3));
+            const baseSets = Array.from({ length: count }, (_, idx) => {
+              const pSet = prev && prev.sets && prev.sets[idx];
+              return { w: pSet ? (pSet.w || '') : '', r: pSet ? (pSet.r || '') : '' };
+            });
             return {
               type: it.type || 'strength',
               name: it.name,
               sideMul: it.sideMul || 1,
+              tip: it.tip || '',
               url: it.url || '',
               duration: it.duration || '',
               sets: baseSets,
@@ -919,7 +944,6 @@ body.dark .vkbd-key.wide { background: #334155; }
       }
       renderWoSession();
     }
-
     function addDraftExercise(type) {
       if (!activeWorkoutDraft) startNewWorkoutDraft('');
       activeWorkoutDraft.items.push({
@@ -1100,17 +1124,195 @@ body.dark .vkbd-key.wide { background: #334155; }
         <button type="button" class="primary" id="saveWoBtn" onclick="saveWorkoutSession()">+ Сохранить тренировку</button>
       `;
     }
-        function openWoBuilder(editId) {
+         let openTplTypeIdx = null;
+    let openTplCardMenuId = null;
+
+    document.addEventListener('click', () => {
+      let needRender = false;
+      if (openTplTypeIdx !== null) { openTplTypeIdx = null; renderWoBuilderModal(); }
+      if (openTplCardMenuId !== null) { openTplCardMenuId = null; needRender = true; }
+      if (needRender) renderWoSets();
+    });
+
+    function openWoBuilder(editId) {
+      openTplTypeIdx = null;
+      openTplCardMenuId = null;
+      const titleEl = document.getElementById('woBuilderTitle');
       if (editId) {
         const found = woTemplates.find(t => t.id === editId);
         woBuilderDraft = found ? JSON.parse(JSON.stringify(found)) : { id: 'tpl_' + Date.now(), title: '', items: [] };
+        if (titleEl) titleEl.textContent = 'Редактирование комплекса';
       } else {
-        woBuilderDraft = { id: 'tpl_' + Date.now(), title: '', items: [{ type: 'strength', name: '', sideMul: 1, url: '' }] };
+        woBuilderDraft = { id: 'tpl_' + Date.now(), title: '', items: [{ type: 'strength', name: '', sideMul: 1, targetSets: 3, tip: '' }] };
+        if (titleEl) titleEl.textContent = 'Новый комплекс';
       }
       woBuilderOpen = true;
-      renderWoSets();
+      renderWoBuilderModal();
+      document.getElementById('woBuilderModal').classList.remove('hide');
     }
 
+    function closeWoBuilder() {
+      if (window.closeTextKeyboard) window.closeTextKeyboard();
+      woBuilderOpen = false;
+      openTplTypeIdx = null;
+      document.getElementById('woBuilderModal').classList.add('hide');
+    }
+
+    function moveBuilderItem(idx, dir) {
+      if (!woBuilderDraft) return;
+      const to = idx + dir;
+      if (to < 0 || to >= woBuilderDraft.items.length) return;
+      const arr = woBuilderDraft.items;
+      [arr[idx], arr[to]] = [arr[to], arr[idx]];
+      openTplTypeIdx = null;
+      renderWoBuilderModal();
+    }
+
+    function changeBuilderSets(idx, delta) {
+      if (!woBuilderDraft || !woBuilderDraft.items[idx]) return;
+      const cur = Number(woBuilderDraft.items[idx].targetSets) || 3;
+      woBuilderDraft.items[idx].targetSets = Math.max(1, Math.min(12, cur + delta));
+      renderWoBuilderModal();
+    }
+
+    function saveWoBuilder() {
+      if (!woBuilderDraft) return;
+      const title = String(woBuilderDraft.title || '').trim();
+      const items = (woBuilderDraft.items || []).filter(it => String(it.name || '').trim()).map(it => ({
+        type: it.type === 'bodyweight' ? 'bodyweight' : 'strength',
+        name: String(it.name || '').trim(),
+        sideMul: it.type === 'strength' && it.sideMul === 2 ? 2 : 1,
+        targetSets: Math.max(1, Number(it.targetSets) || 3),
+        tip: String(it.tip || '').trim()
+      }));
+      if (!title || !items.length) return alert('Укажи название комплекса и хотя бы одно упражнение');
+      woBuilderDraft.title = title;
+      woBuilderDraft.items = items;
+      const idx = woTemplates.findIndex(t => t.id === woBuilderDraft.id);
+      if (idx !== -1) woTemplates[idx] = woBuilderDraft;
+      else woTemplates.push(woBuilderDraft);
+      saveWoTemplates();
+      closeWoBuilder();
+      renderWoSets();
+      renderWoSession();
+    }
+
+    function duplicateWoTemplate(id) {
+      const found = woTemplates.find(t => t.id === id);
+      if (!found) return;
+      const copy = JSON.parse(JSON.stringify(found));
+      copy.id = 'tpl_' + Date.now();
+      copy.title = copy.title + ' (копия)';
+      woTemplates.push(copy);
+      openTplCardMenuId = null;
+      saveWoTemplates();
+      renderWoSets();
+      renderWoSession();
+    }
+
+    function deleteWoTemplate(id) {
+      openTplCardMenuId = null;
+      if (!confirm('Удалить этот комплекс?')) return;
+      woTemplates = woTemplates.filter(t => t.id !== id);
+      saveWoTemplates();
+      renderWoSets();
+      renderWoSession();
+    }
+    function renderWoBuilderModal() {
+      const body = document.getElementById('woBuilderBody');
+      if (!body || !woBuilderDraft) return;
+      const typeLabels = { strength: 'Силовое', bodyweight: 'Свой вес' };
+      const rows = woBuilderDraft.items.map((it, idx) => {
+        const curType = it.type === 'bodyweight' ? 'bodyweight' : 'strength';
+        const setsCnt = Math.max(1, Number(it.targetSets) || 3);
+        const menuHtml = openTplTypeIdx === idx ? `
+          <div class="tpl-menu" onclick="event.stopPropagation()">
+            ${Object.entries(typeLabels).map(([val, lbl]) => `
+              <button type="button" class="tpl-menu-opt${curType === val ? ' active' : ''}" onclick="woBuilderDraft.items[${idx}].type='${val}';openTplTypeIdx=null;renderWoBuilderModal();">${lbl}</button>
+            `).join('')}
+          </div>
+        ` : '';
+        return `
+          <div class="tpl-row">
+            <div class="tpl-row-main">
+              <div class="tpl-type-wrap">
+                <button type="button" class="tpl-badge" onclick="event.stopPropagation();openTplTypeIdx=(openTplTypeIdx===${idx}?null:${idx});renderWoBuilderModal();">${typeLabels[curType]} <span style="color:var(--muted);font-size:10px;">▾</span></button>
+                ${menuHtml}
+              </div>
+              <input type="text" class="tpl-name-inp" placeholder="Название упражнения" value="${it.name || ''}" oninput="woBuilderDraft.items[${idx}].name=this.value" />
+              ${curType === 'strength' ? `<button type="button" class="tpl-x2-pill${it.sideMul === 2 ? ' active' : ''}" onclick="woBuilderDraft.items[${idx}].sideMul=woBuilderDraft.items[${idx}].sideMul===2?1:2;renderWoBuilderModal();" title="На каждую сторону">×2</button>` : ''}
+              <button type="button" class="tpl-icon-btn" onclick="moveBuilderItem(${idx},-1)" ${idx === 0 ? 'disabled style="opacity:0.3;"' : ''} title="Выше">↑</button>
+              <button type="button" class="tpl-icon-btn" onclick="moveBuilderItem(${idx},1)" ${idx === woBuilderDraft.items.length - 1 ? 'disabled style="opacity:0.3;"' : ''} title="Ниже">↓</button>
+              <button type="button" class="tpl-icon-btn" onclick="woBuilderDraft.items.splice(${idx},1);openTplTypeIdx=null;renderWoBuilderModal();" style="font-size:18px;" title="Удалить">×</button>
+            </div>
+            <div class="tpl-sub-row">
+              <input type="text" class="tpl-note-inp" placeholder="Заметка / техника (необязательно)" value="${it.tip || ''}" oninput="woBuilderDraft.items[${idx}].tip=this.value" />
+              <div class="tpl-sets-ctrl" title="Подходов по умолчанию">
+                <button type="button" class="tpl-sets-btn" onclick="changeBuilderSets(${idx},-1)">−</button>
+                <span style="color:var(--text);font-weight:600;">${setsCnt} подх.</span>
+                <button type="button" class="tpl-sets-btn" onclick="changeBuilderSets(${idx},1)">+</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      body.innerHTML = `
+        <div class="tpl-sheet">
+          <input type="text" class="tpl-title-inp" placeholder="Название комплекса" value="${woBuilderDraft.title || ''}" oninput="woBuilderDraft.title=this.value" />
+          ${rows}
+        </div>
+        <button type="button" class="t-opt" style="margin-bottom:10px;" onclick="openTplTypeIdx=null;woBuilderDraft.items.push({type:'strength',name:'',sideMul:1,targetSets:3,tip:''});renderWoBuilderModal();">+ Добавить упражнение</button>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <button type="button" class="t-opt" onclick="closeWoBuilder()">Отмена</button>
+          <button type="button" class="primary" style="padding:10px;" onclick="saveWoBuilder()">Сохранить</button>
+        </div>
+      `;
+    }
+
+    function renderWoSets() {
+      const box = document.getElementById('wo-sets');
+      if (!box) return;
+
+      if (!woTemplates.length) {
+        box.innerHTML = `<div style="text-align:center;padding:0 12px;">
+          <div style="font-size:16px;font-weight:700;margin-bottom:8px;">Пока нет сохранённых комплексов</div>
+          <p style="font-size:13.5px;color:var(--muted);line-height:1.45;margin:0 0 14px;">Создавай свои программы тренировок или сохраняй любимые видеотренировки для быстрого старта.</p>
+          <button type="button" class="primary" style="max-width:260px;margin:0 auto;" onclick="openWoBuilder(null)">+ Создать комплекс</button>
+        </div>`;
+        return;
+      }
+
+      const listHtml = woTemplates.map(t => {
+        const isMenu = openTplCardMenuId === t.id;
+        const summary = (t.items || []).map(i => `${i.name}${i.targetSets ? ` (${i.targetSets} подх.)` : ''}`).join(' · ');
+        return `
+          <div class="ci-item" style="height:auto;min-height:74px;overflow:visible;" onclick="startNewWorkoutDraft('${t.id}');openWoSubTab('session',document.getElementById('woSubBtnSession'));">
+            <div class="ci-info">
+              <b style="font-size:15px;color:var(--accent);">${t.title}</b>
+              <div class="ci-metrics-line">${summary}</div>
+            </div>
+            <div style="position:relative;flex-shrink:0;" onclick="event.stopPropagation()">
+              <button type="button" onclick="openTplCardMenuId=(openTplCardMenuId==='${t.id}'?null:'${t.id}');renderWoSets();" style="border:none;background:transparent;color:var(--muted);font-size:18px;font-weight:700;letter-spacing:1px;padding:6px;cursor:pointer;">•••</button>
+              ${isMenu ? `
+                <div class="tpl-menu right">
+                  <button type="button" class="tpl-menu-opt" onclick="openWoBuilder('${t.id}')">Редактировать</button>
+                  <button type="button" class="tpl-menu-opt" onclick="duplicateWoTemplate('${t.id}')">Дублировать</button>
+                  <button type="button" class="tpl-menu-opt danger" onclick="deleteWoTemplate('${t.id}')">Удалить</button>
+                </div>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      box.innerHTML = `
+        <div class="ci-date-bar" style="border-color:var(--accent);margin-bottom:10px;" onclick="openWoBuilder(null)">
+          <strong style="color:var(--accent);font-size:13.5px;">+ Создать комплекс</strong>
+        </div>
+        ${listHtml}
+      `;
+    }
     function saveWoBuilder() {
       if (!woBuilderDraft) return;
       const title = String(woBuilderDraft.title || '').trim();
@@ -2769,11 +2971,11 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
 
       const longPressAlts = { 'е': ['е', 'ё'], 'ь': ['ь', 'ъ'] };
 
-      function isCustomTextField(el) {
+          function isCustomTextField(el) {
         if (!el || el.tagName !== 'INPUT') return false;
         if (el.classList.contains('num-field')) return false;
         if (el.type === 'email' || el.type === 'password' || el.type === 'file' || el.type === 'checkbox') return false;
-        return !!(el.closest('#wo-session') || el.closest('#wo-sets') || el.id === 'displayNameInput');
+        return !!(el.closest('#wo-session') || el.closest('#wo-sets') || el.closest('#woBuilderModal') || el.id === 'displayNameInput');
       }
 
       function prepareTouchTextInputs(root) {
