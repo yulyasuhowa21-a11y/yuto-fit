@@ -129,30 +129,26 @@
     .wo-set-row.bw { grid-template-columns: 24px 1fr 28px; }
     .wo-set-row input { padding: 7px 8px; font-size: 15px; border-radius: 8px; margin-bottom: 0; text-align: center; }
     .wo-pill { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 6px; background: var(--card); border: 1px solid var(--border); font-size: 11.5px; font-weight: 600; color: var(--text); }
-        .tpl-sheet { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 10px; }
-    .tpl-title-inp { width: 100%; border: none !important; border-bottom: 1px solid var(--border) !important; border-radius: 0 !important; background: transparent !important; padding: 12px 14px !important; font-size: 14px !important; font-weight: 400; color: var(--text); margin-bottom: 0 !important; }
-    .tpl-row { padding: 12px 14px; border-bottom: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px; }
+    .tpl-sheet { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 10px; }
+    .tpl-title-inp { width: 100%; border: none !important; border-bottom: 1px solid var(--border) !important; border-radius: 0 !important; background: transparent !important; padding: 10px 12px !important; font-size: 14px !important; font-weight: 400; color: var(--text); margin-bottom: 0 !important; }
+    .tpl-row { padding: 10px 12px; border-bottom: 1px solid var(--border); display: flex; flex-direction: column; gap: 7px; }
     .tpl-row:last-child { border-bottom: none; }
-    .tpl-row-main { display: flex; align-items: center; gap: 6px; min-height: 26px; }
+    .tpl-row-main { display: flex; align-items: center; gap: 8px; }
+    .tpl-name-inp { flex: 1; min-width: 0; border: none !important; background: transparent !important; padding: 2px 0 !important; font-size: 14.5px !important; font-weight: 500; color: var(--text); margin-bottom: 0 !important; }
+    .tpl-sub-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .tpl-type-wrap { position: relative; flex-shrink: 0; }
-    .tpl-badge { padding: 4px 8px; border-radius: 99px; background: var(--card); border: 1px solid var(--border); font-size: 11.5px; font-weight: 600; color: var(--text); cursor: pointer; user-select: none; display: inline-flex; align-items: center; gap: 4px; }
+    .tpl-badge { padding: 3px 9px; border-radius: 99px; background: var(--card); border: 1px solid var(--border); font-size: 11.5px; font-weight: 600; color: var(--text); cursor: pointer; user-select: none; display: inline-flex; align-items: center; gap: 4px; }
     .tpl-menu { position: absolute; left: 0; top: calc(100% + 4px); min-width: 132px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 8px 20px rgba(0,0,0,0.14); z-index: 60; overflow: hidden; }
     .tpl-menu.right { left: auto; right: 0; }
     .tpl-menu-opt { width: 100%; border: none; background: transparent; color: var(--text); padding: 9px 12px; font-size: 13px; font-weight: 500; text-align: left; cursor: pointer; display: block; }
     .tpl-menu-opt:hover { background: var(--bg); }
     .tpl-menu-opt.active { color: var(--accent); font-weight: 700; }
     .tpl-menu-opt.danger { color: #ef4444; }
-    .tpl-name-inp { flex: 1; min-width: 0; border: none !important; background: transparent !important; padding: 4px !important; font-size: 14px !important; font-weight: 400; color: var(--text); margin-bottom: 0 !important; }
-    .tpl-x2-pill { flex-shrink: 0; padding: 3px 7px; border-radius: 99px; border: 1px solid var(--border); background: var(--card); color: var(--muted); font-size: 11px; font-weight: 600; cursor: pointer; user-select: none; }
+    .tpl-x2-pill { flex-shrink: 0; padding: 3px 8px; border-radius: 99px; border: 1px solid var(--border); background: var(--card); color: var(--muted); font-size: 11.5px; font-weight: 600; cursor: pointer; user-select: none; }
     .tpl-x2-pill.active { border-color: var(--accent); color: var(--accent); background: rgba(224, 122, 95, 0.1); }
     body.dark .tpl-x2-pill.active { background: rgba(46, 213, 156, 0.12); }
-    .tpl-sub-row { display: flex; align-items: center; gap: 8px; }
-    .tpl-note-inp { flex: 1; min-width: 0; border: 1px solid var(--border) !important; border-radius: 8px !important; background: var(--card) !important; padding: 6px 10px !important; font-size: 12.5px !important; font-weight: 400; color: var(--text); margin-bottom: 0 !important; }
-    .tpl-sets-ctrl { display: inline-flex; align-items: center; gap: 6px; padding: 4px 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); font-size: 12px; color: var(--muted); flex-shrink: 0; }
-    .tpl-sets-btn { border: none; background: transparent; color: var(--text); font-size: 15px; font-weight: 700; line-height: 1; padding: 0 3px; cursor: pointer; }
-    .tpl-icon-btn { border: none; background: transparent; color: var(--muted); font-size: 15px; line-height: 1; padding: 2px 3px; cursor: pointer; }
-    body.dark .tpl-x2-pill.active { background: rgba(46, 213, 156, 0.12); }
-    .tpl-url-inp { width: 100%; border: 1px solid var(--border) !important; border-radius: 8px !important; background: var(--card) !important; padding: 6px 10px !important; font-size: 12.5px !important; margin-bottom: 0 !important; }
+    .tpl-tip-btn { border: none; background: transparent; color: var(--muted); font-size: 12px; font-weight: 500; padding: 3px 4px; cursor: pointer; }
+    .tpl-note-inp { width: 100%; border: 1px solid var(--border) !important; border-radius: 8px !important; background: var(--card) !important; padding: 6px 10px !important; font-size: 12.5px !important; font-weight: 400; color: var(--text); margin-bottom: 0 !important; }
     .ci-item { display: flex; align-items: center; gap: 12px; height: 112px; padding: 10px 12px; background: var(--bg); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 10px; cursor: pointer; }
     .ci-item:last-child { margin-bottom: 0; }
     .ci-thumb { width: 50px; height: 88px; border-radius: 8px; background: var(--bg); border: 1px solid var(--border); flex-shrink: 0; overflow: hidden; display: flex; align-items: center; justify-content: center; color: var(--muted); }
@@ -518,9 +514,9 @@ body.dark .vkbd-key.wide { background: #334155; }
       <div id="planNoticeBody" class="notice-scroll-box"></div>
     </div>
   </div>
-    <div id="woBuilderModal" class="modal-bg hide" style="z-index:108;">
-    <div class="modal-card" style="padding:18px;max-width:440px;max-height:86dvh;overflow-y:auto;">
-      <div style="position:relative;display:flex;align-items:center;justify-content:center;margin-bottom:14px;">
+  <div id="woBuilderModal" class="modal-bg hide" style="z-index:108;padding:14px;">
+    <div class="modal-card" style="padding:14px;max-width:440px;max-height:86dvh;overflow-y:auto;">
+      <div style="position:relative;display:flex;align-items:center;justify-content:center;margin-bottom:10px;">
         <h3 id="woBuilderTitle" style="margin:0;font-size:17px;font-weight:700;color:var(--text);text-align:center;">Новый комплекс</h3>
         <button type="button" onclick="closeWoBuilder()" aria-label="Закрыть" style="position:absolute;right:0;top:50%;transform:translateY(-50%);border:none;background:transparent;color:var(--muted);font-size:22px;line-height:1;cursor:pointer;padding:0 4px;">×</button>
       </div>
@@ -1224,7 +1220,7 @@ body.dark .vkbd-key.wide { background: #334155; }
       const typeLabels = { strength: 'Силовое', bodyweight: 'Свой вес' };
       const rows = woBuilderDraft.items.map((it, idx) => {
         const curType = it.type === 'bodyweight' ? 'bodyweight' : 'strength';
-        const setsCnt = Math.max(1, Number(it.targetSets) || 3);
+        const showTip = !!(it._tipOpen || (it.tip && it.tip.trim()));
         const menuHtml = openTplTypeIdx === idx ? `
           <div class="tpl-menu" onclick="event.stopPropagation()">
             ${Object.entries(typeLabels).map(([val, lbl]) => `
@@ -1240,19 +1236,13 @@ body.dark .vkbd-key.wide { background: #334155; }
                 ${menuHtml}
               </div>
               <input type="text" class="tpl-name-inp" placeholder="Название упражнения" value="${it.name || ''}" oninput="woBuilderDraft.items[${idx}].name=this.value" />
-              ${curType === 'strength' ? `<button type="button" class="tpl-x2-pill${it.sideMul === 2 ? ' active' : ''}" onclick="woBuilderDraft.items[${idx}].sideMul=woBuilderDraft.items[${idx}].sideMul===2?1:2;renderWoBuilderModal();" title="На каждую сторону">×2</button>` : ''}
-              <button type="button" class="tpl-icon-btn" onclick="moveBuilderItem(${idx},-1)" ${idx === 0 ? 'disabled style="opacity:0.3;"' : ''} title="Выше">↑</button>
-              <button type="button" class="tpl-icon-btn" onclick="moveBuilderItem(${idx},1)" ${idx === woBuilderDraft.items.length - 1 ? 'disabled style="opacity:0.3;"' : ''} title="Ниже">↓</button>
-              <button type="button" class="tpl-icon-btn" onclick="woBuilderDraft.items.splice(${idx},1);openTplTypeIdx=null;renderWoBuilderModal();" style="font-size:18px;" title="Удалить">×</button>
+              <button type="button" onclick="woBuilderDraft.items.splice(${idx},1);openTplTypeIdx=null;renderWoBuilderModal();" style="border:none;background:transparent;color:var(--muted);font-size:19px;line-height:1;padding:0 2px;cursor:pointer;" title="Удалить">×</button>
             </div>
             <div class="tpl-sub-row">
-              <input type="text" class="tpl-note-inp" placeholder="Заметка / техника (необязательно)" value="${it.tip || ''}" oninput="woBuilderDraft.items[${idx}].tip=this.value" />
-              <div class="tpl-sets-ctrl" title="Подходов по умолчанию">
-                <button type="button" class="tpl-sets-btn" onclick="changeBuilderSets(${idx},-1)">−</button>
-                <span style="color:var(--text);font-weight:600;">${setsCnt} подх.</span>
-                <button type="button" class="tpl-sets-btn" onclick="changeBuilderSets(${idx},1)">+</button>
-              </div>
+              ${curType === 'strength' ? `<button type="button" class="tpl-x2-pill${it.sideMul === 2 ? ' active' : ''}" onclick="woBuilderDraft.items[${idx}].sideMul=woBuilderDraft.items[${idx}].sideMul===2?1:2;renderWoBuilderModal();">×2 на каждую сторону</button>` : ''}
+              ${!showTip ? `<button type="button" class="tpl-tip-btn" onclick="woBuilderDraft.items[${idx}]._tipOpen=true;renderWoBuilderModal();">+ Заметка</button>` : ''}
             </div>
+            ${showTip ? `<input type="text" class="tpl-note-inp" placeholder="Заметка по технике или настройкам..." value="${it.tip || ''}" oninput="woBuilderDraft.items[${idx}].tip=this.value" />` : ''}
           </div>
         `;
       }).join('');
@@ -1262,14 +1252,13 @@ body.dark .vkbd-key.wide { background: #334155; }
           <input type="text" class="tpl-title-inp" placeholder="Название комплекса" value="${woBuilderDraft.title || ''}" oninput="woBuilderDraft.title=this.value" />
           ${rows}
         </div>
-        <button type="button" class="t-opt" style="margin-bottom:10px;" onclick="openTplTypeIdx=null;woBuilderDraft.items.push({type:'strength',name:'',sideMul:1,targetSets:3,tip:''});renderWoBuilderModal();">+ Добавить упражнение</button>
+        <button type="button" class="t-opt" style="margin-bottom:8px;" onclick="openTplTypeIdx=null;woBuilderDraft.items.push({type:'strength',name:'',sideMul:1,targetSets:3,tip:''});renderWoBuilderModal();">+ Добавить упражнение</button>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
           <button type="button" class="t-opt" onclick="closeWoBuilder()">Отмена</button>
           <button type="button" class="primary" style="padding:10px;" onclick="saveWoBuilder()">Сохранить</button>
         </div>
       `;
     }
-
     function renderWoSets() {
       const box = document.getElementById('wo-sets');
       if (!box) return;
