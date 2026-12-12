@@ -134,7 +134,7 @@
     .tpl-row { padding: 12px 14px; border-bottom: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px; }
     .tpl-row:last-child { border-bottom: none; }
     .tpl-row-main { display: flex; align-items: center; gap: 8px; min-height: 26px; }
-    .tpl-badge { flex-shrink: 0; padding: 3px 8px; border-radius: 99px; background: var(--card); border: 1px solid var(--border); font-size: 11px; font-weight: 600; color: var(--muted); }
+    .tpl-badge { flex-shrink: 0; padding: 4px 9px; border-radius: 99px; background: var(--card); border: 1px solid var(--border); font-size: 11.5px; font-weight: 600; color: var(--text); cursor: pointer; user-select: none; }
     .tpl-name-inp { flex: 1; min-width: 0; border: none !important; background: transparent !important; padding: 4px 4px !important; font-size: 14px !important; font-weight: 400; color: var(--text); margin-bottom: 0 !important; }
     .tpl-x2-pill { flex-shrink: 0; padding: 3px 8px; border-radius: 99px; border: 1px solid var(--border); background: var(--card); color: var(--muted); font-size: 11.5px; font-weight: 600; cursor: pointer; user-select: none; }
     .tpl-x2-pill.active { border-color: var(--accent); color: var(--accent); background: rgba(224, 122, 95, 0.1); }
@@ -1137,12 +1137,13 @@ body.dark .vkbd-key.wide { background: #334155; }
     function renderWoSets() {
       const box = document.getElementById('wo-sets');
       if (!box) return;
-            if (woBuilderOpen && woBuilderDraft) {
-        const typeLabels = { strength: 'Силовое', bodyweight: 'Свой вес', video: 'Видео' };
+           if (woBuilderOpen && woBuilderDraft) {
+        const typeLabels = { strength: 'Силовое ▾', bodyweight: 'Свой вес ▾', video: 'Видео ▾' };
+        const nextTypes = { strength: 'bodyweight', bodyweight: 'video', video: 'strength' };
         const rows = woBuilderDraft.items.map((it, idx) => `
           <div class="tpl-row">
             <div class="tpl-row-main">
-              <span class="tpl-badge">${typeLabels[it.type] || 'Силовое'}</span>
+              <button type="button" class="tpl-badge" onclick="woBuilderDraft.items[${idx}].type='${nextTypes[it.type] || 'bodyweight'}';renderWoSets();">${typeLabels[it.type] || 'Силовое ▾'}</button>
               <input type="text" class="tpl-name-inp" placeholder="Название упражнения" value="${it.name || ''}" oninput="woBuilderDraft.items[${idx}].name=this.value" />
               ${it.type === 'strength' ? `<button type="button" class="tpl-x2-pill${it.sideMul === 2 ? ' active' : ''}" onclick="woBuilderDraft.items[${idx}].sideMul=woBuilderDraft.items[${idx}].sideMul===2?1:2;renderWoSets();" title="На каждую сторону">×2</button>` : ''}
               <button type="button" onclick="woBuilderDraft.items.splice(${idx},1);renderWoSets();" style="border:none;background:transparent;color:var(--muted);font-size:18px;line-height:1;padding:0 2px;cursor:pointer;">×</button>
@@ -1156,11 +1157,7 @@ body.dark .vkbd-key.wide { background: #334155; }
             <input type="text" class="tpl-title-inp" placeholder="Название комплекса" value="${woBuilderDraft.title || ''}" oninput="woBuilderDraft.title=this.value" />
             ${rows}
           </div>
-          <div class="wo-type-grid">
-            <button type="button" class="wo-type-btn" onclick="woBuilderDraft.items.push({type:'strength',name:'',sideMul:1,url:''});renderWoSets();">+ Силовое</button>
-            <button type="button" class="wo-type-btn" onclick="woBuilderDraft.items.push({type:'bodyweight',name:'',sideMul:1,url:''});renderWoSets();">+ Свой вес</button>
-            <button type="button" class="wo-type-btn" onclick="woBuilderDraft.items.push({type:'video',name:'',sideMul:1,url:''});renderWoSets();">+ Видео</button>
-          </div>
+          <button type="button" class="t-opt" style="margin-bottom:10px;" onclick="woBuilderDraft.items.push({type:'strength',name:'',sideMul:1,url:''});renderWoSets();">+ Добавить упражнение</button>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
             <button type="button" class="t-opt" onclick="woBuilderOpen=false;renderWoSets();">Отмена</button>
             <button type="button" class="primary" style="padding:10px;" onclick="saveWoBuilder()">Сохранить комплекс</button>
