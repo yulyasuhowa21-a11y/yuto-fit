@@ -52,11 +52,7 @@
     .google { width: 100%; padding: 12px; border-radius: 8px; background: #ffffff; color: #1f2421; border: 1px solid var(--border); margin-top: 10px; font-weight: 600; font-size: 15px; display: flex; align-items: center; justify-content: center; gap: 10px; cursor: pointer; }
     .google:hover { background: #f9f7f2; }
     .sec { width: 100%; border: none; background: transparent; color: var(--muted); margin-top: 12px; padding: 4px 0 0; font-weight: 500; font-size: 14px; cursor: pointer; }
-    .hero-head { position: relative; text-align: center; padding: 0 36px; margin-bottom: 10px; }
-    .info-btn { position: absolute; right: 0; top: 50%; transform: translateY(-50%); width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-weight: 700; font-size: 13px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
-    .info-btn:hover { border-color: var(--accent); color: var(--accent); }
     .info-pill { width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--border); background: var(--card); color: var(--accent); font-weight: 700; font-size: 12px; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0; }
-    .quote-text { text-align: center; font-size: 14px; color: var(--muted); font-style: italic; max-width: 540px; margin: 0 auto 20px; line-height: 1.45; }
     .week-box { background: var(--bg); border: 1px solid var(--border); border-radius: 14px; padding: 16px 12px; max-width: 480px; margin: 0 auto; }
     .week-title { text-align: center; font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 12px; }
     .week-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; justify-items: center; }
@@ -129,22 +125,6 @@
     .wo-set-row.bw { grid-template-columns: 24px 1fr 28px; }
     .wo-set-row input { padding: 7px 8px; font-size: 15px; border-radius: 8px; margin-bottom: 0; text-align: center; }
     .wo-pill { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 6px; background: var(--card); border: 1px solid var(--border); font-size: 11.5px; font-weight: 600; color: var(--text); }
-        .tpl-title-inp { width: 100%; border: 1px solid var(--border) !important; border-radius: 10px !important; background: var(--bg) !important; padding: 10px 12px !important; font-size: 14.5px !important; font-weight: 400; color: var(--text); margin-bottom: 6px !important; }
-    .tpl-title-inp::placeholder { font-weight: 400; color: var(--muted); }
-    .tpl-row { padding: 12px 2px; border-bottom: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px; }
-    .tpl-row-main { display: flex; align-items: center; gap: 8px; }
-    .tpl-name-inp { flex: 1; min-width: 0; border: none !important; background: transparent !important; padding: 2px 0 !important; font-size: 14.5px !important; font-weight: 400; color: var(--text); margin-bottom: 0 !important; }
-    .tpl-sub-row { display: flex; align-items: center; gap: 8px; }
-    .tpl-seg { display: inline-flex; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 2px; gap: 2px; }
-    .tpl-seg-btn { border: 1px solid transparent; background: transparent; color: var(--muted); font-size: 11.5px; font-weight: 500; padding: 4px 9px; border-radius: 6px; cursor: pointer; }
-    .tpl-seg-btn.active { background: var(--card); color: var(--text); font-weight: 600; border-color: var(--accent); }
-    .tpl-x2-pill { padding: 5px 9px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--muted); font-size: 11.5px; font-weight: 600; cursor: pointer; }
-    .tpl-x2-pill.active { border-color: var(--accent); color: var(--accent); background: rgba(224, 122, 95, 0.12); }
-    body.dark .tpl-x2-pill.active { background: rgba(46, 213, 156, 0.14); }
-    .tpl-tip-btn { margin-left: auto; border: none; background: transparent; color: var(--accent); font-size: 12px; font-weight: 600; padding: 4px 2px; cursor: pointer; }
-    .tpl-note-wrap { display: flex; align-items: center; gap: 6px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 0 8px 0 10px; }
-    .tpl-note-inp { flex: 1; min-width: 0; border: none !important; background: transparent !important; padding: 7px 0 !important; font-size: 12.5px !important; font-weight: 400; color: var(--text); margin-bottom: 0 !important; }
-    .tpl-add-row { width: 100%; border: none; background: transparent; color: var(--accent); font-size: 14px; font-weight: 600; padding: 12px 2px 14px; text-align: left; cursor: pointer; display: flex; align-items: center; gap: 6px; }
     .ci-item { display: flex; align-items: center; gap: 12px; height: 112px; padding: 10px 12px; background: var(--bg); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 10px; cursor: pointer; }
     .ci-item:last-child { margin-bottom: 0; }
     .ci-thumb { width: 50px; height: 88px; border-radius: 8px; background: var(--bg); border: 1px solid var(--border); flex-shrink: 0; overflow: hidden; display: flex; align-items: center; justify-content: center; color: var(--muted); }
@@ -228,6 +208,260 @@ body.dark .vkbd-key.wide { background: #334155; }
 .cal-today-btn { width: 100%; padding: 10px 8px; border-radius: 8px; background: var(--card); border: 1.5px solid var(--accent); color: var(--text); font-size: 14px; font-weight: 600; cursor: pointer; }
 .cal-today-btn:disabled { border-color: var(--border); color: var(--muted); font-weight: 500; opacity: 0.45; cursor: default; }
 .hide { display: none; }
+/* === МОДАЛЬНОЕ ОКНО КОМПЛЕКСА === */
+.routine-modal-box {
+  display: flex;
+  flex-direction: column;
+  max-height: 85dvh;
+  width: 100%;
+  max-width: 440px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 18px;
+  box-sizing: border-box;
+  overflow: hidden;
+  box-shadow: 0 12px 32px rgba(0,0,0,0.2);
+}
+
+.routine-modal-header {
+  flex-shrink: 0;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.routine-modal-top {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 12px;
+}
+
+.routine-modal-top h3 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.routine-close-btn {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 4px;
+}
+
+.routine-name-input {
+  width: 100%;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 11px 12px;
+  font-size: 14.5px;
+  color: var(--text);
+  outline: none;
+  margin-bottom: 0;
+}
+
+.routine-name-input:focus {
+  border-color: var(--accent);
+}
+
+.routine-exercises-scroll {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: 12px 2px;
+  margin: 0 -2px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.routine-ex-card {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.routine-ex-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.routine-ex-input {
+  flex: 1;
+  min-width: 0;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 9px 11px;
+  font-size: 14px;
+  color: var(--text);
+  outline: none;
+  margin-bottom: 0;
+}
+
+.routine-ex-input:focus {
+  border-color: var(--accent);
+}
+
+.routine-ex-remove {
+  background: transparent;
+  border: none;
+  color: var(--muted);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 4px;
+}
+
+.routine-ex-remove:hover {
+  color: #ef4444;
+}
+
+.routine-ex-controls {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  padding: 3px;
+  border-radius: 9px;
+}
+
+.routine-ctrl-btn {
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  padding: 6px 4px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+  cursor: pointer;
+  text-align: center;
+}
+
+.routine-ctrl-btn.active {
+  background: var(--bg);
+  border-color: var(--accent);
+  color: var(--text);
+  font-weight: 600;
+}
+
+.routine-sets-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  padding: 5px 10px;
+  border-radius: 9px;
+}
+
+.routine-sets-label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.routine-sets-pills {
+  display: flex;
+  gap: 4px;
+}
+
+.routine-set-pill {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0;
+}
+
+.routine-set-pill.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-text);
+}
+
+.routine-note-btn {
+  width: 100%;
+  background: transparent;
+  border: 1px dashed var(--border);
+  border-radius: 9px;
+  padding: 7px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+  cursor: pointer;
+  text-align: center;
+}
+
+.routine-note-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.routine-note-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 0 8px 0 10px;
+}
+
+.routine-note-input {
+  flex: 1;
+  min-width: 0;
+  border: none !important;
+  background: transparent !important;
+  padding: 7px 0 !important;
+  font-size: 12.5px !important;
+  color: var(--text);
+  margin-bottom: 0 !important;
+}
+
+.routine-add-ex-btn {
+  align-self: flex-start;
+  background: transparent;
+  border: none;
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 4px 2px;
+}
+
+.routine-modal-footer {
+  flex-shrink: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
 </style>
 </head>
 <body>
@@ -511,12 +745,24 @@ body.dark .vkbd-key.wide { background: #334155; }
     </div>
   </div>
   <div id="woBuilderModal" class="modal-bg hide" style="z-index:108;padding:14px;">
-    <div class="modal-card" style="padding:14px;max-width:440px;max-height:86dvh;overflow-y:auto;">
-      <div style="position:relative;display:flex;align-items:center;justify-content:center;margin-bottom:10px;">
-        <h3 id="woBuilderTitle" style="margin:0;font-size:17px;font-weight:700;color:var(--text);text-align:center;">Новый комплекс</h3>
-        <button type="button" onclick="closeWoBuilder()" aria-label="Закрыть" style="position:absolute;right:0;top:50%;transform:translateY(-50%);border:none;background:transparent;color:var(--muted);font-size:22px;line-height:1;cursor:pointer;padding:0 4px;">×</button>
+    <div class="routine-modal-box">
+      <div class="routine-modal-header">
+        <div class="routine-modal-top">
+          <h3 id="woBuilderTitle">Новый комплекс</h3>
+          <button type="button" class="routine-close-btn" onclick="closeWoBuilder()" aria-label="Закрыть">×</button>
+        </div>
+        <input type="text" id="woBuilderNameInput" class="routine-name-input" placeholder="Название комплекса" oninput="if(woBuilderDraft) woBuilderDraft.title=this.value" />
       </div>
-      <div id="woBuilderBody"></div>
+
+      <div id="woBuilderScroll" class="routine-exercises-scroll">
+        <div id="woBuilderBody" style="display:flex;flex-direction:column;gap:10px;"></div>
+        <button type="button" class="routine-add-ex-btn" onclick="addWoBuilderItem()">+ Добавить упражнение</button>
+      </div>
+
+      <div class="routine-modal-footer">
+        <button type="button" class="t-opt" onclick="closeWoBuilder()">Отмена</button>
+        <button type="button" class="primary" style="padding:10px;" onclick="saveWoBuilder()">Сохранить</button>
+      </div>
     </div>
   </div>
    <div id="numpad-box"></div>
@@ -532,37 +778,12 @@ body.dark .vkbd-key.wide { background: #334155; }
     let allWorkouts = [];
     let selectedDayKey = null;
 
-    const QUOTES = [
-      '«Маленький шаг сегодня лучше идеального плана на завтра.»',
-      '«Дисциплина — это забота о себе в будущем.»',
-      '«Не нужно быть идеальным, достаточно быть регулярным.»',
-      '«Сильное тело строится из спокойных, последовательных тренировок.»',
-      '«Даже 20 минут движения меняют настроение всего дня.»',
-      '«Сравнивай себя только с тем, кем ты был вчера.»',
-      '«Твоё тело способно на большее, чем кажется в начале.»',
-      '«Постоянство всегда побеждает редкие рывки.»',
-      '«Каждая тренировка — это инвестиция в энергию и лёгкость.»',
-      '«Слушай своё тело, уважай отдых и двигайся вперёд.»',
-      '«Результат приходит к тем, кто просто не бросает.»',
-      '«Сегодняшнее усилие завтра станет твоей привычкой.»',
-      '«Фокус на технике и ощущениях важнее погони за цифрами.»',
-      '«Лучшая тренировка — та, которую ты действительно сделал.»'
-    ];
-
     function getTimeGreeting() {
       const h = new Date().getHours();
       if (h >= 5 && h < 12) return 'Доброе утро';
       if (h >= 12 && h < 18) return 'Добрый день';
       if (h >= 18 && h < 23) return 'Добрый вечер';
       return 'Доброй ночи';
-    }
-
-    function setDailyQuote() {
-      const now = new Date();
-      const start = new Date(now.getFullYear(), 0, 0);
-      const dayOfYear = Math.floor((now - start) / 86400000);
-      const el = document.getElementById('dailyQuote');
-      if (el) el.innerText = QUOTES[dayOfYear % QUOTES.length];
     }
 
     function toggleGuide(show) {
@@ -785,7 +1006,6 @@ body.dark .vkbd-key.wide { background: #334155; }
         const { data: uData } = await db.auth.getUser();
         if (uData && uData.user) user = uData.user;
         document.getElementById('userEmail').innerText = user.email;
-        setDailyQuote();
         applyUserGreeting();
         loadWoTemplates();
         renderWoSession();
@@ -1116,28 +1336,36 @@ body.dark .vkbd-key.wide { background: #334155; }
         <button type="button" class="primary" id="saveWoBtn" onclick="saveWorkoutSession()">+ Сохранить тренировку</button>
       `;
     }
-         let openTplTypeIdx = null;
-    let openTplCardMenuId = null;
+        let openTplCardMenuId = null;
 
     document.addEventListener('click', () => {
-      let needRender = false;
-      if (openTplTypeIdx !== null) { openTplTypeIdx = null; renderWoBuilderModal(); }
-      if (openTplCardMenuId !== null) { openTplCardMenuId = null; needRender = true; }
-      if (needRender) renderWoSets();
+      if (openTplCardMenuId !== null) {
+        openTplCardMenuId = null;
+        renderWoSets();
+      }
     });
 
     function openWoBuilder(editId) {
-      openTplTypeIdx = null;
       openTplCardMenuId = null;
       const titleEl = document.getElementById('woBuilderTitle');
+      const nameInp = document.getElementById('woBuilderNameInput');
+
       if (editId) {
         const found = woTemplates.find(t => t.id === editId);
-        woBuilderDraft = found ? JSON.parse(JSON.stringify(found)) : { id: 'tpl_' + Date.now(), title: '', items: [] };
+        woBuilderDraft = found
+          ? JSON.parse(JSON.stringify(found))
+          : { id: 'tpl_' + Date.now(), title: '', items: [] };
         if (titleEl) titleEl.textContent = 'Редактирование комплекса';
       } else {
-        woBuilderDraft = { id: 'tpl_' + Date.now(), title: '', items: [{ type: 'strength', name: '', sideMul: 1, targetSets: 3, tip: '' }] };
+        woBuilderDraft = {
+          id: 'tpl_' + Date.now(),
+          title: '',
+          items: [{ type: 'strength', name: '', sideMul: 1, targetSets: 1, tip: '' }]
+        };
         if (titleEl) titleEl.textContent = 'Новый комплекс';
       }
+
+      if (nameInp) nameInp.value = woBuilderDraft.title || '';
       woBuilderOpen = true;
       renderWoBuilderModal();
       document.getElementById('woBuilderModal').classList.remove('hide');
@@ -1146,43 +1374,39 @@ body.dark .vkbd-key.wide { background: #334155; }
     function closeWoBuilder() {
       if (window.closeTextKeyboard) window.closeTextKeyboard();
       woBuilderOpen = false;
-      openTplTypeIdx = null;
       document.getElementById('woBuilderModal').classList.add('hide');
     }
 
-    function moveBuilderItem(idx, dir) {
+    function addWoBuilderItem() {
       if (!woBuilderDraft) return;
-      const to = idx + dir;
-      if (to < 0 || to >= woBuilderDraft.items.length) return;
-      const arr = woBuilderDraft.items;
-      [arr[idx], arr[to]] = [arr[to], arr[idx]];
-      openTplTypeIdx = null;
+      woBuilderDraft.items.push({ type: 'strength', name: '', sideMul: 1, targetSets: 1, tip: '' });
       renderWoBuilderModal();
-    }
-
-    function changeBuilderSets(idx, delta) {
-      if (!woBuilderDraft || !woBuilderDraft.items[idx]) return;
-      const cur = Number(woBuilderDraft.items[idx].targetSets) || 3;
-      woBuilderDraft.items[idx].targetSets = Math.max(1, Math.min(12, cur + delta));
-      renderWoBuilderModal();
+      const scrollBox = document.getElementById('woBuilderScroll');
+      if (scrollBox) scrollBox.scrollTop = scrollBox.scrollHeight;
     }
 
     function saveWoBuilder() {
       if (!woBuilderDraft) return;
       const title = String(woBuilderDraft.title || '').trim();
-      const items = (woBuilderDraft.items || []).filter(it => String(it.name || '').trim()).map(it => ({
-        type: it.type === 'bodyweight' ? 'bodyweight' : 'strength',
-        name: String(it.name || '').trim(),
-        sideMul: it.type === 'strength' && it.sideMul === 2 ? 2 : 1,
-        targetSets: Math.max(1, Number(it.targetSets) || 3),
-        tip: String(it.tip || '').trim()
-      }));
+      const items = (woBuilderDraft.items || [])
+        .filter(it => String(it.name || '').trim())
+        .map(it => ({
+          type: it.type === 'bodyweight' ? 'bodyweight' : 'strength',
+          name: String(it.name || '').trim(),
+          sideMul: it.type === 'strength' && it.sideMul === 2 ? 2 : 1,
+          targetSets: Math.max(1, Math.min(5, Number(it.targetSets) || 1)),
+          tip: String(it.tip || '').trim()
+        }));
+
       if (!title || !items.length) return alert('Укажи название комплекса и хотя бы одно упражнение');
+
       woBuilderDraft.title = title;
       woBuilderDraft.items = items;
+
       const idx = woTemplates.findIndex(t => t.id === woBuilderDraft.id);
       if (idx !== -1) woTemplates[idx] = woBuilderDraft;
       else woTemplates.push(woBuilderDraft);
+
       saveWoTemplates();
       closeWoBuilder();
       renderWoSets();
@@ -1210,46 +1434,61 @@ body.dark .vkbd-key.wide { background: #334155; }
       renderWoSets();
       renderWoSession();
     }
+
     function renderWoBuilderModal() {
       const body = document.getElementById('woBuilderBody');
       if (!body || !woBuilderDraft) return;
-      const rows = woBuilderDraft.items.map((it, idx) => {
+
+      body.innerHTML = woBuilderDraft.items.map((it, idx) => {
         const curType = it.type === 'bodyweight' ? 'bodyweight' : 'strength';
+        const setsVal = Math.max(1, Math.min(5, Number(it.targetSets) || 1));
         const showTip = !!(it._tipOpen || (it.tip && it.tip.trim()));
+
+        const setsHtml = [1, 2, 3, 4, 5].map(num => `
+          <button type="button" class="routine-set-pill ${setsVal === num ? 'active' : ''}"
+            onclick="woBuilderDraft.items[${idx}].targetSets=${num};renderWoBuilderModal();">${num}</button>
+        `).join('');
+
         return `
-          <div class="tpl-row">
-            <div class="tpl-row-main">
-              <input type="text" class="tpl-name-inp" placeholder="Название упражнения" value="${it.name || ''}" oninput="woBuilderDraft.items[${idx}].name=this.value" />
-              <button type="button" onclick="woBuilderDraft.items.splice(${idx},1);renderWoBuilderModal();" style="border:none;background:transparent;color:var(--muted);font-size:20px;line-height:1;padding:0 2px;cursor:pointer;" title="Удалить">×</button>
+          <div class="routine-ex-card">
+            <div class="routine-ex-header">
+              <input type="text" class="routine-ex-input" placeholder="Название упражнения" value="${it.name || ''}"
+                oninput="woBuilderDraft.items[${idx}].name=this.value" />
+              <button type="button" class="routine-ex-remove" title="Удалить"
+                onclick="woBuilderDraft.items.splice(${idx},1);renderWoBuilderModal();">×</button>
             </div>
-            <div class="tpl-sub-row">
-              <div class="tpl-seg">
-                <button type="button" class="tpl-seg-btn${curType === 'strength' ? ' active' : ''}" onclick="woBuilderDraft.items[${idx}].type='strength';renderWoBuilderModal();">Силовое</button>
-                <button type="button" class="tpl-seg-btn${curType === 'bodyweight' ? ' active' : ''}" onclick="woBuilderDraft.items[${idx}].type='bodyweight';renderWoBuilderModal();">Свой вес</button>
-              </div>
-              ${curType === 'strength' ? `<button type="button" class="tpl-x2-pill${it.sideMul === 2 ? ' active' : ''}" onclick="woBuilderDraft.items[${idx}].sideMul=woBuilderDraft.items[${idx}].sideMul===2?1:2;renderWoBuilderModal();" title="Вес на каждую сторону">×2</button>` : ''}
-              ${!showTip ? `<button type="button" class="tpl-tip-btn" onclick="woBuilderDraft.items[${idx}]._tipOpen=true;renderWoBuilderModal();">+ Заметка</button>` : ''}
+
+            <div class="routine-ex-controls">
+              <button type="button" class="routine-ctrl-btn ${curType === 'strength' ? 'active' : ''}"
+                onclick="woBuilderDraft.items[${idx}].type='strength';renderWoBuilderModal();">С весом</button>
+              <button type="button" class="routine-ctrl-btn ${curType === 'bodyweight' ? 'active' : ''}"
+                onclick="woBuilderDraft.items[${idx}].type='bodyweight';renderWoBuilderModal();">Свой вес</button>
+              <button type="button" class="routine-ctrl-btn ${curType === 'strength' && it.sideMul === 2 ? 'active' : ''}"
+                style="${curType !== 'strength' ? 'opacity:0.35;pointer-events:none;' : ''}"
+                onclick="woBuilderDraft.items[${idx}].sideMul=woBuilderDraft.items[${idx}].sideMul===2?1:2;renderWoBuilderModal();">×2</button>
             </div>
+
+            <div class="routine-sets-row">
+              <span class="routine-sets-label">Подходов</span>
+              <div class="routine-sets-pills">${setsHtml}</div>
+            </div>
+
             ${showTip ? `
-              <div class="tpl-note-wrap">
-                <input type="text" class="tpl-note-inp" placeholder="Заметка по технике или настройкам..." value="${it.tip || ''}" oninput="woBuilderDraft.items[${idx}].tip=this.value" />
-                <button type="button" onclick="woBuilderDraft.items[${idx}].tip='';woBuilderDraft.items[${idx}]._tipOpen=false;renderWoBuilderModal();" style="border:none;background:transparent;color:var(--muted);font-size:17px;line-height:1;padding:2px;cursor:pointer;" title="Убрать заметку">×</button>
+              <div class="routine-note-wrap">
+                <input type="text" class="routine-note-input" placeholder="Заметка по технике или настройкам..." value="${it.tip || ''}"
+                  oninput="woBuilderDraft.items[${idx}].tip=this.value" />
+                <button type="button" onclick="woBuilderDraft.items[${idx}].tip='';woBuilderDraft.items[${idx}]._tipOpen=false;renderWoBuilderModal();"
+                  style="border:none;background:transparent;color:var(--muted);font-size:17px;line-height:1;padding:2px;cursor:pointer;" title="Убрать заметку">×</button>
               </div>
-            ` : ''}
+            ` : `
+              <button type="button" class="routine-note-btn"
+                onclick="woBuilderDraft.items[${idx}]._tipOpen=true;renderWoBuilderModal();">+ Добавить заметку</button>
+            `}
           </div>
         `;
       }).join('');
-
-      body.innerHTML = `
-        <input type="text" class="tpl-title-inp" placeholder="Название комплекса" value="${woBuilderDraft.title || ''}" oninput="woBuilderDraft.title=this.value" />
-        ${rows}
-        <button type="button" class="tpl-add-row" onclick="woBuilderDraft.items.push({type:'strength',name:'',sideMul:1,targetSets:3,tip:''});renderWoBuilderModal();">+ Добавить упражнение</button>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px;">
-          <button type="button" class="t-opt" onclick="closeWoBuilder()">Отмена</button>
-          <button type="button" class="primary" style="padding:10px;" onclick="saveWoBuilder()">Сохранить</button>
-        </div>
-      `;
     }
+
     function renderWoSets() {
       const box = document.getElementById('wo-sets');
       if (!box) return;
@@ -1275,97 +1514,16 @@ body.dark .vkbd-key.wide { background: #334155; }
             <div style="position:relative;flex-shrink:0;" onclick="event.stopPropagation()">
               <button type="button" onclick="openTplCardMenuId=(openTplCardMenuId==='${t.id}'?null:'${t.id}');renderWoSets();" style="border:none;background:transparent;color:var(--muted);font-size:18px;font-weight:700;letter-spacing:1px;padding:6px;cursor:pointer;">•••</button>
               ${isMenu ? `
-                <div class="tpl-menu right">
-                  <button type="button" class="tpl-menu-opt" onclick="openWoBuilder('${t.id}')">Редактировать</button>
-                  <button type="button" class="tpl-menu-opt" onclick="duplicateWoTemplate('${t.id}')">Дублировать</button>
-                  <button type="button" class="tpl-menu-opt danger" onclick="deleteWoTemplate('${t.id}')">Удалить</button>
+                <div style="position:absolute;right:0;top:100%;z-index:30;min-width:140px;background:var(--card);border:1px solid var(--border);border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,0.14);padding:4px;display:flex;flex-direction:column;gap:2px;">
+                  <button type="button" class="t-opt" style="border:none;text-align:left;padding:8px 10px;font-size:13px;" onclick="openWoBuilder('${t.id}')">Редактировать</button>
+                  <button type="button" class="t-opt" style="border:none;text-align:left;padding:8px 10px;font-size:13px;" onclick="duplicateWoTemplate('${t.id}')">Дублировать</button>
+                  <button type="button" class="t-opt" style="border:none;text-align:left;padding:8px 10px;font-size:13px;color:#ef4444;" onclick="deleteWoTemplate('${t.id}')">Удалить</button>
                 </div>
               ` : ''}
             </div>
           </div>
         `;
       }).join('');
-
-      box.innerHTML = `
-        <div class="ci-date-bar" style="border-color:var(--accent);margin-bottom:10px;" onclick="openWoBuilder(null)">
-          <strong style="color:var(--accent);font-size:13.5px;">+ Создать комплекс</strong>
-        </div>
-        ${listHtml}
-      `;
-    }
-    function saveWoBuilder() {
-      if (!woBuilderDraft) return;
-      const title = String(woBuilderDraft.title || '').trim();
-      const items = (woBuilderDraft.items || []).filter(it => String(it.name || '').trim());
-      if (!title || !items.length) return alert('Укажи название комплекса и хотя бы одно упражнение');
-      woBuilderDraft.title = title;
-      woBuilderDraft.items = items;
-      const idx = woTemplates.findIndex(t => t.id === woBuilderDraft.id);
-      if (idx !== -1) woTemplates[idx] = woBuilderDraft;
-      else woTemplates.push(woBuilderDraft);
-      saveWoTemplates();
-      woBuilderOpen = false;
-      renderWoSets();
-      renderWoSession();
-    }
-
-    function deleteWoTemplate(id) {
-      woTemplates = woTemplates.filter(t => t.id !== id);
-      saveWoTemplates();
-      renderWoSets();
-      renderWoSession();
-    }
-
-    function renderWoSets() {
-      const box = document.getElementById('wo-sets');
-      if (!box) return;
-           if (woBuilderOpen && woBuilderDraft) {
-        const typeLabels = { strength: 'Силовое ▾', bodyweight: 'Свой вес ▾', video: 'Видео ▾' };
-        const nextTypes = { strength: 'bodyweight', bodyweight: 'video', video: 'strength' };
-        const rows = woBuilderDraft.items.map((it, idx) => `
-          <div class="tpl-row">
-            <div class="tpl-row-main">
-              <button type="button" class="tpl-badge" onclick="woBuilderDraft.items[${idx}].type='${nextTypes[it.type] || 'bodyweight'}';renderWoSets();">${typeLabels[it.type] || 'Силовое ▾'}</button>
-              <input type="text" class="tpl-name-inp" placeholder="Название упражнения" value="${it.name || ''}" oninput="woBuilderDraft.items[${idx}].name=this.value" />
-              ${it.type === 'strength' ? `<button type="button" class="tpl-x2-pill${it.sideMul === 2 ? ' active' : ''}" onclick="woBuilderDraft.items[${idx}].sideMul=woBuilderDraft.items[${idx}].sideMul===2?1:2;renderWoSets();" title="На каждую сторону">×2</button>` : ''}
-              <button type="button" onclick="woBuilderDraft.items.splice(${idx},1);renderWoSets();" style="border:none;background:transparent;color:var(--muted);font-size:18px;line-height:1;padding:0 2px;cursor:pointer;">×</button>
-            </div>
-            ${it.type === 'video' ? `<input type="text" class="tpl-url-inp" placeholder="Ссылка на видео (необязательно)" value="${it.url || ''}" oninput="woBuilderDraft.items[${idx}].url=this.value" />` : ''}
-          </div>
-        `).join('');
-
-        box.innerHTML = `
-          <div class="tpl-sheet">
-            <input type="text" class="tpl-title-inp" placeholder="Название комплекса" value="${woBuilderDraft.title || ''}" oninput="woBuilderDraft.title=this.value" />
-            ${rows}
-          </div>
-          <button type="button" class="t-opt" style="margin-bottom:10px;" onclick="woBuilderDraft.items.push({type:'strength',name:'',sideMul:1,url:''});renderWoSets();">+ Добавить упражнение</button>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-            <button type="button" class="t-opt" onclick="woBuilderOpen=false;renderWoSets();">Отмена</button>
-            <button type="button" class="primary" style="padding:10px;" onclick="saveWoBuilder()">Сохранить комплекс</button>
-          </div>
-        `;
-        return;
-      }
-                if (!woTemplates.length) {
-        box.innerHTML = `<div style="text-align:center;padding:0 12px;">
-          <div style="font-size:16px;font-weight:700;margin-bottom:8px;">Пока нет сохранённых комплексов</div>
-          <p style="font-size:13.5px;color:var(--muted);line-height:1.45;margin:0 0 14px;">Создавай свои программы тренировок или сохраняй любимые видеотренировки для быстрого старта.</p>
-          <button type="button" class="primary" style="max-width:260px;margin:0 auto;" onclick="openWoBuilder(null)">+ Создать комплекс</button>
-        </div>`;
-        return;
-      }
-
-      const listHtml = woTemplates.map(t => `
-        <div class="ci-item" style="height:auto;min-height:74px;" onclick="startNewWorkoutDraft('${t.id}');openWoSubTab('session',document.getElementById('woSubBtnSession'));">
-          <div class="ci-info">
-            <b style="font-size:15px;color:var(--accent);">${t.title}</b>
-            <div class="ci-metrics-line">${(t.items || []).map(i => i.name).join(' · ')}</div>
-          </div>
-          <button type="button" onclick="event.stopPropagation();openWoBuilder('${t.id}')" style="border:none;background:transparent;color:var(--muted);font-size:15px;padding:6px;cursor:pointer;">✎</button>
-          <button type="button" onclick="event.stopPropagation();deleteWoTemplate('${t.id}')" style="border:none;background:transparent;color:var(--muted);font-size:18px;padding:6px;cursor:pointer;">×</button>
-        </div>
-      `).join('');
 
       box.innerHTML = `
         <div class="ci-date-bar" style="border-color:var(--accent);margin-bottom:10px;" onclick="openWoBuilder(null)">
@@ -3170,8 +3328,11 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
           renderKeyboard();
         }
         document.querySelectorAll('#wo-session, #wo-sets, #tab-settings').forEach(el => el.classList.remove('kb-scroll'));
-        const scrollWrap = inp.closest('#wo-session, #wo-sets, #tab-settings');
-        if (scrollWrap) scrollWrap.classList.add('kb-scroll');
+        document.querySelectorAll('.modal-bg.kb-open').forEach(el => el.classList.remove('kb-open'));
+        const modalBg = inp.closest('.modal-bg');
+        if (modalBg) modalBg.classList.add('kb-open');
+        const scrollWrap = inp.closest('#woBuilderScroll, #wo-session, #wo-sets, #tab-settings');
+        if (scrollWrap && scrollWrap.id !== 'woBuilderScroll') scrollWrap.classList.add('kb-scroll');
         box.style.display = 'block';
         setTimeout(() => {
           if (!scrollWrap) return;
@@ -3183,10 +3344,11 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
         }, 40);
       }
 
-      function closeTextKeyboard() {
+            function closeTextKeyboard() {
         closeKeyPopup();
         box.style.display = 'none';
         document.querySelectorAll('#wo-session.kb-scroll, #wo-sets.kb-scroll, #tab-settings.kb-scroll').forEach(el => el.classList.remove('kb-scroll'));
+        document.querySelectorAll('.modal-bg.kb-open').forEach(el => el.classList.remove('kb-open'));
         if (activeInput) {
           activeInput.blur();
           activeInput = null;
