@@ -527,6 +527,21 @@ body.dark .vkbd-key.wide { background: #334155; }
   padding-top: 12px;
   border-top: 1px solid var(--border);
 }
+    .modal-bg.kb-open {
+  align-items: flex-start !important;
+  padding-top: calc(env(safe-area-inset-top, 0px) + 10px) !important;
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 250px) !important;
+}
+
+.modal-bg.kb-open .routine-modal-box {
+  height: 100% !important;
+  max-height: 100% !important;
+}
+
+.modal-bg.kb-open .routine-modal-footer {
+  display: none !important;
+}
+
 </style>
 </head>
 <body>
@@ -3435,18 +3450,18 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
         }
         const isSame = activeInput === inp;
         activeInput = inp;
+        document.querySelectorAll('#wo-session, #wo-sets, #tab-settings').forEach(el => el.classList.remove('kb-scroll'));
+        document.querySelectorAll('.modal-bg.kb-open').forEach(el => el.classList.remove('kb-open'));
+        const modalBg = inp.closest('.modal-bg');
+        if (modalBg) modalBg.classList.add('kb-open');
         prepareTouchTextInputs(inp.parentElement);
-        inp.focus();
+        inp.focus({ preventScroll: true });
         if (!isSame) {
           lang = 'ru';
           prevLetterLang = 'ru';
           shiftOn = (String(inp.value || '').length === 0);
           renderKeyboard();
         }
-        document.querySelectorAll('#wo-session, #wo-sets, #tab-settings').forEach(el => el.classList.remove('kb-scroll'));
-        document.querySelectorAll('.modal-bg.kb-open').forEach(el => el.classList.remove('kb-open'));
-        const modalBg = inp.closest('.modal-bg');
-        if (modalBg) modalBg.classList.add('kb-open');
         const scrollWrap = inp.closest('#woBuilderScroll, #wo-session, #wo-sets, #tab-settings');
         if (scrollWrap && scrollWrap.id !== 'woBuilderScroll') scrollWrap.classList.add('kb-scroll');
         box.style.display = 'block';
