@@ -1294,6 +1294,7 @@ body.dark .vkbd-key.wide { background: #334155; }
       renderWoSession();
     }
      
+    function addDraftExercise() {
       if (!activeWorkoutDraft) startNewWorkoutDraft('');
       activeWorkoutDraft.items.push({
         type: 'bodyweight',
@@ -1351,7 +1352,7 @@ body.dark .vkbd-key.wide { background: #334155; }
       }]);
 
       btn.disabled = false;
-      btn.textContent = '+ Сохранить тренировку';
+      btn.textContent = 'Сохранить тренировку';
 
       if (error) {
         alert(error.message);
@@ -1359,10 +1360,17 @@ body.dark .vkbd-key.wide { background: #334155; }
         selectedWoDate = new Date();
         startNewWorkoutDraft(activeWorkoutDraft.templateId || '');
         await loadList();
-        btn.textContent = 'Тренировка сохранена ✓';
-        setTimeout(() => { if (btn) btn.textContent = '+ Сохранить тренировку'; }, 1500);
+        btn.textContent = 'Сохранена ✓';
+        setTimeout(() => { if (btn) btn.textContent = 'Сохранить тренировку'; }, 1500);
       }
     }
+
+    function startLiveWorkoutSession() {
+      const validItems = (activeWorkoutDraft?.items || []).filter(it => String(it.name || '').trim());
+      if (!validItems.length) return alert('Добавь хотя бы одно упражнение с названием');
+      alert('Живой режим тренировки скоро будет готов!');
+    }
+
         function formatPrevSummary(prev, prevVol) {
       if (!prev) return '';
       if (prev.type === 'video') {
@@ -1471,38 +1479,6 @@ body.dark .vkbd-key.wide { background: #334155; }
         '</div>';
       }).join('');
 
-        const volBadge = (curType === 'strength' && curVol.val > 0) ? `${curVol.val} ${curVol.unit}${cmpSign}` : '';
-
-        const typeControlsHtml = isCustom ? `
-          <div class="routine-ex-controls" style="margin-bottom:8px;">
-            <button type="button" class="routine-ctrl-btn${curType === 'bodyweight' ? ' active' : ''}" onclick="activeWorkoutDraft.items[${idx}].type='bodyweight';renderWoSession();">Без веса</button>
-            <button type="button" class="routine-ctrl-btn${curType === 'strength' ? ' active' : ''}" onclick="activeWorkoutDraft.items[${idx}].type='strength';renderWoSession();">С весом</button>
-          </div>
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
-            <button type="button" class="routine-side-btn${it.sideMul === 2 ? ' active' : ''}" style="height:32px;" onclick="activeWorkoutDraft.items[${idx}].sideMul=activeWorkoutDraft.items[${idx}].sideMul===2?1:2;renderWoSession();">На каждую сторону</button>
-            ${volBadge ? `<span style="font-size:12px;font-weight:700;color:var(--accent);white-space:nowrap;">${volBadge}</span>` : ''}
-          </div>
-        ` : (curType === 'strength' && (it.sideMul === 2 || volBadge) ? `
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-            <span style="font-size:12px;color:var(--muted);">${it.sideMul === 2 ? 'На каждую сторону (×2)' : ''}</span>
-            <span style="font-size:12px;font-weight:700;color:var(--accent);">${volBadge}</span>
-          </div>
-        ` : '');
-
-        return `<div class="wo-box">
-          <div style="display:flex;gap:6px;align-items:center;margin-bottom:8px;">
-<input type="text" placeholder="Название упражнения" value="${it.name || ''}" oninput="activeWorkoutDraft.items[${idx}].name=this.value" style="padding:8px 10px;font-size:14px;margin-bottom:0;background:var(--card);" />
-            <button type="button" onclick="removeDraftExercise(${idx})" style="border:none;background:transparent;color:var(--muted);font-size:18px;cursor:pointer;padding:0 4px;">×</button>
-          </div>
-          ${it.tip ? `<div style="font-size:11.5px;color:var(--muted);margin-bottom:6px;line-height:1.35;">Заметка: ${it.tip}</div>` : ''}
-          ${prevText ? `<div style="font-size:11.5px;color:var(--accent);margin-bottom:6px;line-height:1.35;">${prevText}</div>` : ''}
-          ${typeControlsHtml}
-          ${setsHtml}
-          <button type="button" onclick="addDraftSet(${idx})" style="background:transparent;border:1px dashed var(--border);border-radius:7px;color:var(--muted);font-size:12px;padding:5px 10px;width:100%;margin-bottom:6px;cursor:pointer;">+ Подход</button>
-          <input type="text" placeholder="Заметка на следующий раз..." value="${it.note || ''}" oninput="activeWorkoutDraft.items[${idx}].note=this.value" style="padding:7px 10px;font-size:12.5px;margin-bottom:0;background:var(--card);" />
-        </div>`;
-      }).join('');
-
       const showHint = isCustom && activeWorkoutDraft.items.length === 0;
       const hintHtml = showHint
         ? '<div style="text-align:center;color:var(--muted);font-size:13px;line-height:1.4;margin:-2px 4px 10px;">Выбери комплекс из списка или составь свою тренировку</div>'
@@ -1526,7 +1502,10 @@ body.dark .vkbd-key.wide { background: #334155; }
         ${selectorRowHtml}
         ${itemsHtml}
         <button type="button" class="routine-add-ex-btn" style="margin-bottom:10px;" onclick="addDraftExercise()">+ Добавить упражнение</button>
-        <button type="button" class="primary" id="saveWoBtn" onclick="saveWorkoutSession()">+ Сохранить тренировку</button>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <button type="button" class="t-opt" id="saveWoBtn" style="padding:10px 6px;font-size:13.5px;white-space:nowrap;" onclick="saveWorkoutSession()">Сохранить тренировку</button>
+          <button type="button" class="primary" id="startLiveWoBtn" style="padding:10px 6px;font-size:13.5px;white-space:nowrap;" onclick="startLiveWorkoutSession()">Начать тренировку</button>
+        </div>
       `;
 
       const wheel = document.getElementById('woTplWheel');
