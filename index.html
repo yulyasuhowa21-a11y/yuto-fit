@@ -1377,11 +1377,11 @@ body.dark .vkbd-key.wide { background: #334155; }
       alert('Живой режим тренировки скоро будет готов!');
     }
 
-     function formatPrevSummary(prev, prevVol) {
+    function formatPrevSummary(prev, prevVol) {
       if (!prev) return '';
       if (prev.type === 'video') {
         const mainLine = `Прошлый раз: ${prev.duration || '—'} мин`;
-        const noteLine = prev.note ? `<div style="margin-top:2px;">Заметка с прошлого раза: ${prev.note}</div>` : '';
+        const noteLine = prev.note ? `<div>${prev.note}</div>` : '';
         return mainLine + noteLine;
       }
       const validSets = (prev.sets || []).filter(s => (parseFloat(s.w) || 0) > 0 || (parseFloat(s.r) || 0) > 0);
@@ -1397,13 +1397,12 @@ body.dark .vkbd-key.wide { background: #334155; }
       }
 
       const volStr = (prevVol && prevVol.val > 0) ? ` · всего ${prevVol.val} ${prevVol.unit}` : '';
-      const noteLine = prev.note ? `<div>Заметка с прошлого раза: ${prev.note}</div>` : '';
+      const noteLine = prev.note ? `<div>${prev.note}</div>` : '';
 
       if (!setsStr && !noteLine) return '';
       if (!setsStr) return noteLine;
       return `<div>Прошлый раз: ${setsStr}${volStr}</div>${noteLine}`;
     }
-
     function expandWoTplWheel(el) {
       if (!el) return;
       el.classList.add('expanded');
