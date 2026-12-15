@@ -3209,6 +3209,19 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
       closeCiDetailModal();
       await delCheckin(ciId);
     }
+        async function delCheckin(id) {
+      const target = allCheckins.find(c => c.id === id);
+      if (target) {
+        const pList = getCheckinSlots(target).filter(Boolean);
+        if (pList.length) await db.storage.from('progress-photos').remove(pList);
+      }
+      await db.from('checkins').delete().eq('id', id);
+      cmpIdxLeft = null;
+      cmpIdxRight = null;
+      loadCheckins();
+    }
+    renderPhotoGrid();
+    
          (function initCustomNumpad() {
       const box = document.getElementById('numpad-box');
       if (!box) return;
