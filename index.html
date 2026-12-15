@@ -2119,7 +2119,7 @@ body.dark .vkbd-key.wide { background: #334155; }
 
     let pendingPlanMode = 'checkin';
 
-    function openPlanCiModal(key, mode) {
+        function openPlanCiModal(key, mode) {
       if (!key || key <= getDateKey(new Date())) return;
       pendingPlanKey = key;
       pendingPlanMode = mode || 'checkin';
@@ -2134,6 +2134,7 @@ body.dark .vkbd-key.wide { background: #334155; }
           const tplName = (typeof existing === 'object' && existing.title) ? ` («${existing.title}»)` : '';
           document.getElementById('planCiTitle').textContent = `Тренировка${tplName} запланирована на ${dateTxt}`;
           woOptsBox.classList.add('hide');
+          woOptsBox.style.display = 'none';
           footerBox.style.display = 'grid';
           confirmBtn.textContent = 'Убрать напоминание';
         } else {
@@ -2147,9 +2148,11 @@ body.dark .vkbd-key.wide { background: #334155; }
               : '') +
             `<button type="button" class="t-opt" onclick="closePlanCiModal()">Отмена</button>`;
           woOptsBox.classList.remove('hide');
+          woOptsBox.style.display = 'flex';
         }
       } else {
         woOptsBox.classList.add('hide');
+        woOptsBox.style.display = 'none';
         footerBox.style.display = 'grid';
         const isPlanned = plannedCiDates.includes(key);
         document.getElementById('planCiTitle').textContent = isPlanned
