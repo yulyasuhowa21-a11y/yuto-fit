@@ -853,8 +853,8 @@ body.dark .vkbd-key.wide { background: #334155; }
       </div>
       <div id="woTplViewBody" class="routine-exercises-scroll"></div>
       <div class="routine-modal-footer">
-        <button type="button" class="t-opt" id="woTplViewEditBtn">Редактировать</button>
-        <button type="button" class="primary" style="padding:10px;" id="woTplViewStartBtn">Начать</button>
+        <button type="button" class="t-opt" id="woTplViewEditBtn" style="padding:10px 6px;font-size:13.5px;">Редактировать</button>
+        <button type="button" class="primary" id="woTplViewStartBtn" style="padding:10px 6px;font-size:13.5px;white-space:nowrap;">Начать тренировку</button>
       </div>
     </div>
   </div>
@@ -1672,6 +1672,54 @@ body.dark .vkbd-key.wide { background: #334155; }
       document.getElementById('woTplViewModal').classList.add('hide');
     }
 
+        let viewingTplId = null;
+
+    function openWoTplView(id) {
+      const tpl = woTemplates.find(t => t.id === id);
+      if (!tpl) return;
+      viewingTplId = id;
+
+      document.getElementById('woTplViewTitle').textContent = tpl.title;
+
+      const body = document.getElementById('woTplViewBody');
+      const itemsHtml = (tpl.items || []).map((it, idx) => {
+        const typeLabel = it.type === 'strength' ? 'С весом' : 'Без веса';
+        const sideLabel = it.sideMul === 2 ? ' · На каждую сторону' : '';
+        const setsCount = it.targetSets ? `${it.targetSets} подх.` : '';
+        const meta = [setsCount, typeLabel + sideLabel].filter(Boolean).join(' · ');
+
+        return '<div class="wo-box" style="margin-bottom:0;padding:11px 12px;">' +
+          '<div style="font-weight:700;font-size:14.5px;color:var(--text);margin-bottom:4px;">' + (idx + 1) + '. ' + it.name + '</div>' +
+          '<div style="font-size:12.5px;color:var(--muted);">' + meta + '</div>' +
+          (it.tip ? '<div style="font-size:12px;color:var(--accent);margin-top:6px;line-height:1.35;">Заметка: ' + it.tip + '</div>' : '') +
+        '</div>';
+      }).join('');
+
+      body.innerHTML = itemsHtml +
+        '<button type="button" onclick="const tid=viewingTplId;closeWoTplView();deleteWoTemplate(tid);" ' +
+        'style="align-self:center;margin-top:4px;background:transparent;border:none;color:#ef4444;font-size:13px;font-weight:600;padding:6px 12px;cursor:pointer;">Удалить комплекс</button>';
+
+      document.getElementById('woTplViewEditBtn').onclick = () => {
+        const targetId = viewingTplId;
+        closeWoTplView();
+        openWoBuilder(targetId);
+      };
+
+      document.getElementById('woTplViewStartBtn').onclick = () => {
+        const targetId = viewingTplId;
+        closeWoTplView();
+        startNewWorkoutDraft(targetId);
+        openWoSubTab('session', document.getElementById('woSubBtnSession'));
+      };
+
+      document.getElementById('woTplViewModal').classList.remove('hide');
+    }
+
+    function closeWoTplView() {
+      viewingTplId = null;
+      document.getElementById('woTplViewModal').classList.add('hide');
+    }
+
     function renderWoSets() {
       const box = document.getElementById('wo-sets');
       if (!box) return;
@@ -1688,39 +1736,18 @@ body.dark .vkbd-key.wide { background: #334155; }
         return;
       }
 
-      const listHtml = woTemplates.map((t, index) => {
-        const isMenu = openTplCardMenuId === t.id;
-        const openUp = woTemplates.length > 1 && index >= woTemplates.length - 1;
-        const posStyle = openUp ? 'bottom:100%;margin-bottom:4px;' : 'top:100%;margin-top:4px;';
-
+      const listHtml = woTemplates.map(t => {
         const summary = (t.items || [])
           .map(i => i.name + (i.targetSets ? ' (' + i.targetSets + ' подх.)' : ''))
           .join(' · ');
 
-        const menuHtml = isMenu
-          ? '<div style="position:absolute;right:0;' + posStyle + 'z-index:40;min-width:150px;' +
-            'background:var(--card);border:1px solid var(--border);border-radius:10px;' +
-            'box-shadow:0 6px 18px rgba(0,0,0,0.16);padding:4px;display:flex;flex-direction:column;gap:2px;">' +
-            '<button type="button" class="t-opt" style="border:none;text-align:left;padding:8px 10px;font-size:13px;" ' +
-            'onclick="openWoBuilder(\'' + t.id + '\')">Редактировать</button>' +
-            '<button type="button" class="t-opt" style="border:none;text-align:left;padding:8px 10px;font-size:13px;" ' +
-            'onclick="duplicateWoTemplate(\'' + t.id + '\')">Дублировать</button>' +
-            '<button type="button" class="t-opt" style="border:none;text-align:left;padding:8px 10px;font-size:13px;color:#ef4444;" ' +
-            'onclick="deleteWoTemplate(\'' + t.id + '\')">Удалить</button>' +
-            '</div>'
-          : '';
-
-        return '<div class="ci-item" style="height:auto;min-height:74px;overflow:visible;" ' +
+        return '<div class="ci-item" style="height:auto;min-height:74px;" ' +
           'onclick="openWoTplView(\'' + t.id + '\')">' +
           '<div class="ci-info">' +
           '<b style="font-size:15px;color:var(--accent);">' + t.title + '</b>' +
           '<div class="ci-metrics-line">' + summary + '</div>' +
           '</div>' +
-          '<div style="position:relative;flex-shrink:0;" onclick="event.stopPropagation()">' +
-          '<button type="button" onclick="openTplCardMenuId=(openTplCardMenuId===\'' + t.id + '\'?null:\'' + t.id + '\');renderWoSets();" ' +
-          'style="border:none;background:transparent;color:var(--muted);font-size:18px;font-weight:700;letter-spacing:1px;padding:6px;cursor:pointer;">•••</button>' +
-          menuHtml +
-          '</div>' +
+          '<span style="color:var(--accent);font-size:20px;font-weight:700;padding-left:4px;">›</span>' +
           '</div>';
       }).join('');
 
@@ -1728,7 +1755,7 @@ body.dark .vkbd-key.wide { background: #334155; }
         '<div class="ci-date-bar" style="border-color:var(--accent);margin-bottom:10px;" onclick="openWoBuilder(null)">' +
         '<strong style="color:var(--accent);font-size:13.5px;">+ Создать комплекс</strong>' +
         '</div>' +
-        '<div style="padding-bottom:12px;">' + listHtml + '</div>';
+        listHtml;
     }
     function openWoDetailModal(id) {
       const s = parsedWorkoutSessions.find(x => x.id === id);
