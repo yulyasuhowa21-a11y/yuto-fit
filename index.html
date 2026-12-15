@@ -843,10 +843,13 @@ body.dark .vkbd-key.wide { background: #334155; }
       </div>
     </div>
   </div>
-    <div id="woTplViewModal" class="modal-bg hide" style="z-index:107;padding:14px;" onpointerdown="if(event.target===this){event.preventDefault();event.stopPropagation();closeWoTplView();}">
+  <div id="woTplViewModal" class="modal-bg hide" style="z-index:107;padding:14px;" onpointerdown="if(event.target===this){event.preventDefault();event.stopPropagation();closeWoTplView();}">
     <div class="routine-modal-box">
       <div class="routine-modal-header" style="padding-bottom:10px;">
         <div class="routine-modal-top" style="margin-bottom:0;">
+          <button type="button" id="woTplViewDelBtn" aria-label="Удалить комплекс" style="position:absolute;left:0;top:50%;transform:translateY(-50%);border:none;background:transparent;color:var(--muted);padding:4px;cursor:pointer;display:flex;align-items:center;justify-content:center;">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+          </button>
           <h3 id="woTplViewTitle">Комплекс</h3>
           <button type="button" class="routine-close-btn" onclick="closeWoTplView()" aria-label="Закрыть">×</button>
         </div>
@@ -1634,7 +1637,7 @@ body.dark .vkbd-key.wide { background: #334155; }
 
         let viewingTplId = null;
 
-    function openWoTplView(id) {
+       function openWoTplView(id) {
       const tpl = woTemplates.find(t => t.id === id);
       if (!tpl) return;
       viewingTplId = id;
@@ -1642,7 +1645,7 @@ body.dark .vkbd-key.wide { background: #334155; }
       document.getElementById('woTplViewTitle').textContent = tpl.title;
 
       const body = document.getElementById('woTplViewBody');
-      const itemsHtml = (tpl.items || []).map((it, idx) => {
+      body.innerHTML = (tpl.items || []).map((it, idx) => {
         const typeLabel = it.type === 'strength' ? 'С весом' : 'Без веса';
         const sideLabel = it.sideMul === 2 ? ' · На каждую сторону' : '';
         const setsCount = it.targetSets ? `${it.targetSets} подх.` : '';
@@ -1655,9 +1658,11 @@ body.dark .vkbd-key.wide { background: #334155; }
         '</div>';
       }).join('');
 
-      body.innerHTML = itemsHtml +
-        '<button type="button" onclick="const tid=viewingTplId;closeWoTplView();deleteWoTemplate(tid);" ' +
-        'style="align-self:center;margin-top:4px;background:transparent;border:none;color:#ef4444;font-size:13px;font-weight:600;padding:6px 12px;cursor:pointer;">Удалить комплекс</button>';
+      document.getElementById('woTplViewDelBtn').onclick = () => {
+        const targetId = viewingTplId;
+        closeWoTplView();
+        deleteWoTemplate(targetId);
+      };
 
       document.getElementById('woTplViewEditBtn').onclick = () => {
         const targetId = viewingTplId;
