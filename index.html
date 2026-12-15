@@ -1559,14 +1559,15 @@ body.dark .vkbd-key.wide { background: #334155; }
       renderWoSets();
       renderWoSession();
     }
+      let pendingDeleteTplId = null;
 
     function deleteWoTemplate(id) {
       openTplCardMenuId = null;
-      if (!confirm('Удалить этот комплекс?')) return;
-      woTemplates = woTemplates.filter(t => t.id !== id);
-      saveWoTemplates();
-      renderWoSets();
-      renderWoSession();
+      pendingDeleteTplId = id;
+      pendingDeleteCiId = null;
+      const txtEl = document.getElementById('deleteConfirmText');
+      if (txtEl) txtEl.textContent = 'Вы действительно хотите удалить этот комплекс?';
+      document.getElementById('deleteConfirmModal').classList.remove('hide');
     }
 
     function renderWoBuilderModal() {
@@ -3179,35 +3180,35 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
 
       let pendingDeleteCiId = null;
 
-    function confirmDeleteCheckin(id) {
+      function confirmDeleteCheckin(id) {
       pendingDeleteCiId = id;
+      pendingDeleteTplId = null;
+      const txtEl = document.getElementById('deleteConfirmText');
+      if (txtEl) txtEl.textContent = 'Вы действительно хотите удалить этот замер из хронологии?';
       document.getElementById('deleteConfirmModal').classList.remove('hide');
     }
 
     function closeDeleteConfirmModal() {
       document.getElementById('deleteConfirmModal').classList.add('hide');
       pendingDeleteCiId = null;
+      pendingDeleteTplId = null;
     }
 
     async function execConfirmedDelete() {
-      const id = pendingDeleteCiId;
+      const ciId = pendingDeleteCiId;
+      const tplId = pendingDeleteTplId;
       closeDeleteConfirmModal();
-      if (!id) return;
-      closeCiDetailModal();
-      await delCheckin(id);
-    }
-      async function delCheckin(id) {
-      const target = allCheckins.find(c => c.id === id);
-      if (target) {
-        const pList = getCheckinSlots(target).filter(Boolean);
-        if (pList.length) await db.storage.from('progress-photos').remove(pList);
+      if (tplId) {
+        woTemplates = woTemplates.filter(t => t.id !== tplId);
+        saveWoTemplates();
+        renderWoSets();
+        renderWoSession();
+        return;
       }
-      await db.from('checkins').delete().eq('id', id);
-      cmpIdxLeft = null;
-      cmpIdxRight = null;
-      loadCheckins();
+      if (!ciId) return;
+      closeCiDetailModal();
+      await delCheckin(ciId);
     }
-    renderPhotoGrid();
          (function initCustomNumpad() {
       const box = document.getElementById('numpad-box');
       if (!box) return;
