@@ -1999,10 +1999,15 @@ body.dark .vkbd-key.wide { background: #334155; }
       document.getElementById('woDetailModal').classList.add('hide');
     }
 
-    async function deleteWorkoutSession(id) {
-      closeWoDetailModal();
-      await db.from('workouts').delete().eq('id', id);
-      await loadList();
+     let pendingDeleteWoId = null;
+
+    function deleteWorkoutSession(id) {
+      pendingDeleteWoId = id;
+      pendingDeleteCiId = null;
+      pendingDeleteTplId = null;
+      const txtEl = document.getElementById('deleteConfirmText');
+      if (txtEl) txtEl.textContent = 'Вы действительно хотите удалить эту тренировку из хронологии?';
+      document.getElementById('deleteConfirmModal').classList.remove('hide');
     }
 
     function renderWoHistory() {
@@ -3471,9 +3476,10 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
 
       let pendingDeleteCiId = null;
 
-      function confirmDeleteCheckin(id) {
+    function confirmDeleteCheckin(id) {
       pendingDeleteCiId = id;
       pendingDeleteTplId = null;
+      pendingDeleteWoId = null;
       const txtEl = document.getElementById('deleteConfirmText');
       if (txtEl) txtEl.textContent = 'Вы действительно хотите удалить этот замер из хронологии?';
       document.getElementById('deleteConfirmModal').classList.remove('hide');
@@ -3483,11 +3489,13 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
       document.getElementById('deleteConfirmModal').classList.add('hide');
       pendingDeleteCiId = null;
       pendingDeleteTplId = null;
+      pendingDeleteWoId = null;
     }
 
     async function execConfirmedDelete() {
       const ciId = pendingDeleteCiId;
       const tplId = pendingDeleteTplId;
+      const woId = pendingDeleteWoId;
       closeDeleteConfirmModal();
       if (tplId) {
         closeWoTplView();
@@ -3495,6 +3503,12 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
         saveWoTemplates();
         renderWoSets();
         renderWoSession();
+        return;
+      }
+      if (woId) {
+        closeWoDetailModal();
+        await db.from('workouts').delete().eq('id', woId);
+        await loadList();
         return;
       }
       if (!ciId) return;
