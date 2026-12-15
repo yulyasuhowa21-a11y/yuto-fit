@@ -1426,21 +1426,26 @@ body.dark .vkbd-key.wide { background: #334155; }
         }
         const prevText = formatPrevSummary(prev, prevVol);
 
-        const wPh = it.sideMul === 2 ? 'Вес (1 ст.)' : 'Вес';
+               const wPh = it.sideMul === 2 ? 'Вес (1 ст.)' : 'Вес';
+        const rmSetBtn = isCustom
+          ? `<button type="button" onclick="removeDraftSet(${idx}, ${sIdx})" style="border:none;background:transparent;color:var(--muted);font-size:16px;cursor:pointer;padding:0;">×</button>`
+          : '';
+        const rowStyle = isCustom ? '' : (curType === 'strength' ? 'grid-template-columns:24px 1fr 18px 1fr;' : 'grid-template-columns:24px 1fr;');
+
         const setsHtml = (it.sets || []).map((s, sIdx) => {
           if (curType === 'strength') {
-            return '<div class="wo-set-row">' +
+            return '<div class="wo-set-row" style="' + rowStyle + '">' +
               '<span style="font-size:12px;font-weight:600;color:var(--muted);text-align:center;">' + (sIdx + 1) + '</span>' +
               '<input type="text" readonly class="num-field" data-decimal="1" placeholder="' + wPh + '" value="' + s.w + '" oninput="activeWorkoutDraft.items[' + idx + '].sets[' + sIdx + '].w=this.value" />' +
               '<span style="font-size:12px;color:var(--muted);text-align:center;">×</span>' +
               '<input type="text" readonly class="num-field" placeholder="Повторений" value="' + s.r + '" oninput="activeWorkoutDraft.items[' + idx + '].sets[' + sIdx + '].r=this.value" />' +
-              '<button type="button" onclick="removeDraftSet(' + idx + ', ' + sIdx + ')" style="border:none;background:transparent;color:var(--muted);font-size:16px;cursor:pointer;padding:0;">×</button>' +
+              rmSetBtn +
             '</div>';
           }
-          return '<div class="wo-set-row bw">' +
+          return '<div class="wo-set-row bw" style="' + rowStyle + '">' +
             '<span style="font-size:12px;font-weight:600;color:var(--muted);text-align:center;">' + (sIdx + 1) + '</span>' +
             '<input type="text" readonly class="num-field" placeholder="Повторений" value="' + s.r + '" oninput="activeWorkoutDraft.items[' + idx + '].sets[' + sIdx + '].r=this.value" />' +
-            '<button type="button" onclick="removeDraftSet(' + idx + ', ' + sIdx + ')" style="border:none;background:transparent;color:var(--muted);font-size:16px;cursor:pointer;padding:0;">×</button>' +
+            rmSetBtn +
           '</div>';
         }).join('');
 
@@ -1458,16 +1463,24 @@ body.dark .vkbd-key.wide { background: #334155; }
           typeControlsHtml =
             '<div style="font-size:12px;color:var(--muted);margin-bottom:6px;">На каждую сторону (×2)</div>';
         }
+         const headerHtml = isCustom
+          ? '<div style="display:flex;gap:6px;align-items:center;margin-bottom:8px;">' +
+              '<input type="text" placeholder="Название упражнения" value="' + (it.name || '') + '" oninput="activeWorkoutDraft.items[' + idx + '].name=this.value" style="padding:8px 10px;font-size:14px;margin-bottom:0;background:var(--card);" />' +
+              '<button type="button" onclick="removeDraftExercise(' + idx + ')" style="border:none;background:transparent;color:var(--muted);font-size:18px;cursor:pointer;padding:0 4px;">×</button>' +
+            '</div>'
+          : '<div style="font-weight:700;font-size:15px;color:var(--text);margin-bottom:6px;">' + (idx + 1) + '. ' + (it.name || '') + '</div>';
+
+        const addSetBtnHtml = isCustom
+          ? '<button type="button" onclick="addDraftSet(' + idx + ')" style="background:transparent;border:1px dashed var(--border);border-radius:7px;color:var(--muted);font-size:12px;padding:5px 10px;width:100%;margin-bottom:6px;cursor:pointer;">+ Подход</button>'
+          : '';
+
         return '<div class="wo-box">' +
-          '<div style="display:flex;gap:6px;align-items:center;margin-bottom:8px;">' +
-            '<input type="text" placeholder="Название упражнения" value="' + (it.name || '') + '" oninput="activeWorkoutDraft.items[' + idx + '].name=this.value" style="padding:8px 10px;font-size:14px;margin-bottom:0;background:var(--card);" />' +
-            '<button type="button" onclick="removeDraftExercise(' + idx + ')" style="border:none;background:transparent;color:var(--muted);font-size:18px;cursor:pointer;padding:0 4px;">×</button>' +
-          '</div>' +
+          headerHtml +
           (it.tip ? '<div style="font-size:11.5px;color:var(--muted);margin-bottom:6px;line-height:1.35;">Заметка: ' + it.tip + '</div>' : '') +
           (prevText ? '<div style="font-size:11.5px;color:var(--accent);margin-bottom:6px;line-height:1.35;">' + prevText + '</div>' : '') +
           typeControlsHtml +
           setsHtml +
-          '<button type="button" onclick="addDraftSet(' + idx + ')" style="background:transparent;border:1px dashed var(--border);border-radius:7px;color:var(--muted);font-size:12px;padding:5px 10px;width:100%;margin-bottom:6px;cursor:pointer;">+ Подход</button>' +
+          addSetBtnHtml +
           '<input type="text" placeholder="Заметка на следующий раз..." value="' + (it.note || '') + '" oninput="activeWorkoutDraft.items[' + idx + '].note=this.value" style="padding:7px 10px;font-size:12.5px;margin-bottom:0;background:var(--card);" />' +
         '</div>';
       }).join('');
@@ -1496,7 +1509,7 @@ body.dark .vkbd-key.wide { background: #334155; }
         ${hintHtml}
         ${selectorRowHtml}
         ${itemsHtml}
-        <button type="button" class="routine-add-ex-btn" style="margin-bottom:6px;" onclick="addDraftExercise()">+ Добавить упражнение</button>
+        ${isCustom ? '<button type="button" class="routine-add-ex-btn" style="margin-bottom:6px;" onclick="addDraftExercise()">+ Добавить упражнение</button>' : ''}
       `;
       const wheel = document.getElementById('woTplWheel');
       if (wheel) {
