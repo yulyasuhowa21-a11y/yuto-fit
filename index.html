@@ -1704,7 +1704,7 @@ body.dark .vkbd-key.wide { background: #334155; }
         '</div>';
       }).join('');
 
-      routineProgrammaticScroll = true;
+           routineProgrammaticScroll = true;
       woBuilderDraft.items.forEach((it, idx) => {
         const wheel = document.getElementById('routineWheel_' + idx);
         if (!wheel) return;
@@ -1733,18 +1733,24 @@ body.dark .vkbd-key.wide { background: #334155; }
         Array.from(wheel.children).forEach((child, cIdx) => {
           child.addEventListener('click', (e) => {
             e.stopPropagation();
+            if (!wheel.classList.contains('expanded')) {
+              expandRoutineWheel(wheel);
+              return;
+            }
             const val = cIdx + 1;
             if (woBuilderDraft && woBuilderDraft.items[idx]) {
               woBuilderDraft.items[idx].targetSets = val;
             }
+            Array.from(wheel.children).forEach((ch, i) => ch.classList.toggle('active', i === cIdx));
+            routineProgrammaticScroll = true;
             wheel.scrollTo({ top: cIdx * 28, behavior: 'smooth' });
             expandRoutineWheel(wheel);
+            setTimeout(() => { routineProgrammaticScroll = false; }, 220);
           });
         });
       });
-      setTimeout(() => { routineProgrammaticScroll = false; }, 50);
+      setTimeout(() => { routineProgrammaticScroll = false; }, 60);
     }
-
     function closeWoTplView() {
       viewingTplId = null;
       document.getElementById('woTplViewModal').classList.add('hide');
