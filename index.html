@@ -1419,19 +1419,19 @@ body.dark .vkbd-key.wide { background: #334155; }
         const prevText = formatPrevSummary(prev, prevVol);
 
         const wPh = it.sideMul === 2 ? 'Вес (1 ст.)' : 'Вес';
-        const setsHtml = (it.sets || []).map((s, sIdx) => {
+               const setsHtml = (it.sets || []).map((s, sIdx) => {
           if (curType === 'strength') {
             return `<div class="wo-set-row">
-              <span style="font-size:11px;color:var(--muted);text-align:center;">#${sIdx + 1}</span>
+              <span style="font-size:12px;font-weight:600;color:var(--muted);text-align:center;">${sIdx + 1}</span>
               <input type="text" readonly class="num-field" data-decimal="1" placeholder="${wPh}" value="${s.w}" oninput="activeWorkoutDraft.items[${idx}].sets[${sIdx}].w=this.value" />
               <span style="font-size:12px;color:var(--muted);text-align:center;">×</span>
-              <input type="text" readonly class="num-field" placeholder="Повт." value="${s.r}" oninput="activeWorkoutDraft.items[${idx}].sets[${sIdx}].r=this.value" />
+              <input type="text" readonly class="num-field" placeholder="Повторений" value="${s.r}" oninput="activeWorkoutDraft.items[${idx}].sets[${sIdx}].r=this.value" />
               <button type="button" onclick="removeDraftSet(${idx}, ${sIdx})" style="border:none;background:transparent;color:var(--muted);font-size:16px;cursor:pointer;padding:0;">×</button>
             </div>`;
           }
           return `<div class="wo-set-row bw">
-            <span style="font-size:11px;color:var(--muted);text-align:center;">#${sIdx + 1}</span>
-            <input type="text" readonly class="num-field" placeholder="Повторения / сек" value="${s.r}" oninput="activeWorkoutDraft.items[${idx}].sets[${sIdx}].r=this.value" />
+            <span style="font-size:12px;font-weight:600;color:var(--muted);text-align:center;">${sIdx + 1}</span>
+            <input type="text" readonly class="num-field" placeholder="Повторений" value="${s.r}" oninput="activeWorkoutDraft.items[${idx}].sets[${sIdx}].r=this.value" />
             <button type="button" onclick="removeDraftSet(${idx}, ${sIdx})" style="border:none;background:transparent;color:var(--muted);font-size:16px;cursor:pointer;padding:0;">×</button>
           </div>`;
         }).join('');
