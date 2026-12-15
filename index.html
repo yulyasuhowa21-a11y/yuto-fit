@@ -1626,46 +1626,6 @@ body.dark .vkbd-key.wide { background: #334155; }
       });
       setTimeout(() => { routineProgrammaticScroll = false; }, 50);
     }
-    let viewingTplId = null;
-
-    function openWoTplView(id) {
-      openTplCardMenuId = null;
-      renderWoSets();
-      const tpl = woTemplates.find(t => t.id === id);
-      if (!tpl) return;
-      viewingTplId = id;
-
-      document.getElementById('woTplViewTitle').textContent = tpl.title;
-
-      const body = document.getElementById('woTplViewBody');
-      body.innerHTML = (tpl.items || []).map((it, idx) => {
-        const typeLabel = it.type === 'strength' ? 'С весом' : 'Без веса';
-        const sideLabel = it.sideMul === 2 ? ' · На каждую сторону' : '';
-        const setsCount = it.targetSets ? `${it.targetSets} подх.` : '';
-        const meta = [setsCount, typeLabel + sideLabel].filter(Boolean).join(' · ');
-
-        return '<div class="wo-box" style="margin-bottom:0;padding:11px 12px;">' +
-          '<div style="font-weight:700;font-size:14.5px;color:var(--text);margin-bottom:4px;">' + (idx + 1) + '. ' + it.name + '</div>' +
-          '<div style="font-size:12.5px;color:var(--muted);">' + meta + '</div>' +
-          (it.tip ? '<div style="font-size:12px;color:var(--accent);margin-top:6px;line-height:1.35;">Заметка: ' + it.tip + '</div>' : '') +
-        '</div>';
-      }).join('');
-
-      document.getElementById('woTplViewEditBtn').onclick = () => {
-        const targetId = viewingTplId;
-        closeWoTplView();
-        openWoBuilder(targetId);
-      };
-
-      document.getElementById('woTplViewStartBtn').onclick = () => {
-        const targetId = viewingTplId;
-        closeWoTplView();
-        startNewWorkoutDraft(targetId);
-        openWoSubTab('session', document.getElementById('woSubBtnSession'));
-      };
-
-      document.getElementById('woTplViewModal').classList.remove('hide');
-    }
 
     function closeWoTplView() {
       viewingTplId = null;
