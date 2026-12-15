@@ -1477,32 +1477,31 @@ body.dark .vkbd-key.wide { background: #334155; }
         ? '<div style="text-align:center;color:var(--muted);font-size:13px;line-height:1.4;margin:-2px 4px 10px;">Выбери комплекс из списка или составь свою тренировку</div>'
         : '';
 
-      const selectorRowHtml = isCustom
-        ? `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;align-items:center;">
+           const selectorRowHtml = isCustom
+        ? `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:0;align-items:center;">
             <div class="wo-tpl-slot"><div id="woTplWheel" class="wo-tpl-wheel">${wheelItemsHtml}</div></div>
             <input type="text" placeholder="Название тренировки" value="${activeWorkoutDraft.title || ''}" oninput="activeWorkoutDraft.title=this.value" style="height:36px;padding:8px 10px;font-size:13.5px;margin-bottom:0;border-radius:10px;" />
           </div>`
-        : `<div style="margin-bottom:10px;">
+        : `<div style="margin-bottom:0;">
             <div class="wo-tpl-slot"><div id="woTplWheel" class="wo-tpl-wheel">${wheelItemsHtml}</div></div>
           </div>`;
 
-      box.innerHTML = `
+         box.innerHTML = `
         <div style="position:sticky;top:0;z-index:12;background:var(--card);padding-bottom:10px;border-bottom:1px solid var(--border);margin-bottom:10px;">
           <div class="ci-date-bar" style="margin-bottom:8px;" onclick="openCiCalModal('workout')">
             <span>Дата тренировки</span>
             <strong><span style="color:var(--text);">${fmtWoDateBar()}</span> ▾</strong>
           </div>
-          ${hintHtml}
-          ${selectorRowHtml}
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
             <button type="button" class="t-opt" id="saveWoBtn" style="padding:9px 6px;font-size:13.5px;white-space:nowrap;" onclick="saveWorkoutSession()">Сохранить тренировку</button>
             <button type="button" class="primary" id="startLiveWoBtn" style="padding:9px 6px;font-size:13.5px;white-space:nowrap;" onclick="startLiveWorkoutSession()">Начать тренировку</button>
           </div>
+          ${hintHtml}
+          ${selectorRowHtml}
         </div>
         ${itemsHtml}
         <button type="button" class="routine-add-ex-btn" style="margin-bottom:6px;" onclick="addDraftExercise()">+ Добавить упражнение</button>
       `;
-
       const wheel = document.getElementById('woTplWheel');
       if (wheel) {
         woTplProgrammaticScroll = true;
