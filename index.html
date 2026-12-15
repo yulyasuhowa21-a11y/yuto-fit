@@ -1546,19 +1546,6 @@ body.dark .vkbd-key.wide { background: #334155; }
       renderWoSets();
       renderWoSession();
     }
-
-    function duplicateWoTemplate(id) {
-      const found = woTemplates.find(t => t.id === id);
-      if (!found) return;
-      const copy = JSON.parse(JSON.stringify(found));
-      copy.id = 'tpl_' + Date.now();
-      copy.title = copy.title + ' (копия)';
-      woTemplates.push(copy);
-      openTplCardMenuId = null;
-      saveWoTemplates();
-      renderWoSets();
-      renderWoSession();
-    }
       let pendingDeleteTplId = null;
 
     function deleteWoTemplate(id) {
