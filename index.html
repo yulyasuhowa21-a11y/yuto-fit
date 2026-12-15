@@ -1799,9 +1799,7 @@ body.dark .vkbd-key.wide { background: #334155; }
       }).join('');
 
       box.innerHTML =
-        '<div class="ci-date-bar" style="border-color:var(--accent);margin-bottom:10px;" onclick="openWoBuilder(null)">' +
-        '<strong style="color:var(--accent);font-size:13.5px;">+ Создать комплекс</strong>' +
-        '</div>' +
+        '<button type="button" class="primary" style="margin-bottom:10px;" onclick="openWoBuilder(null)">+ Создать комплекс</button>' +
         '<div id="woTplListWrap">' + listHtml + '</div>';
 
       initWoSetsReorder();
