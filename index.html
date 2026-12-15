@@ -1293,7 +1293,7 @@ body.dark .vkbd-key.wide { background: #334155; }
       }
       renderWoSession();
     }
-      function addDraftExercise() {
+     
       if (!activeWorkoutDraft) startNewWorkoutDraft('');
       activeWorkoutDraft.items.push({
         type: 'bodyweight',
@@ -1407,7 +1407,7 @@ body.dark .vkbd-key.wide { background: #334155; }
         `<div class="wo-tpl-wheel-item${i === activeWheelIdx ? ' active' : ''}" data-tpl-id="${c.id}">${c.title}</div>`
       ).join('');
 
-           const itemsHtml = activeWorkoutDraft.items.map((it, idx) => {
+          const itemsHtml = activeWorkoutDraft.items.map((it, idx) => {
         const curType = it.type === 'strength' ? 'strength' : 'bodyweight';
         const prev = getLastMatchingItem(it.name, activeWorkoutDraft.templateId);
         const curVol = calcItemVolume(it);
@@ -1419,22 +1419,57 @@ body.dark .vkbd-key.wide { background: #334155; }
         const prevText = formatPrevSummary(prev, prevVol);
 
         const wPh = it.sideMul === 2 ? 'Вес (1 ст.)' : 'Вес';
-               const setsHtml = (it.sets || []).map((s, sIdx) => {
+        const setsHtml = (it.sets || []).map((s, sIdx) => {
           if (curType === 'strength') {
-            return `<div class="wo-set-row">
-              <span style="font-size:12px;font-weight:600;color:var(--muted);text-align:center;">${sIdx + 1}</span>
-              <input type="text" readonly class="num-field" data-decimal="1" placeholder="${wPh}" value="${s.w}" oninput="activeWorkoutDraft.items[${idx}].sets[${sIdx}].w=this.value" />
-              <span style="font-size:12px;color:var(--muted);text-align:center;">×</span>
-              <input type="text" readonly class="num-field" placeholder="Повторений" value="${s.r}" oninput="activeWorkoutDraft.items[${idx}].sets[${sIdx}].r=this.value" />
-              <button type="button" onclick="removeDraftSet(${idx}, ${sIdx})" style="border:none;background:transparent;color:var(--muted);font-size:16px;cursor:pointer;padding:0;">×</button>
-            </div>`;
+            return '<div class="wo-set-row">' +
+              '<span style="font-size:12px;font-weight:600;color:var(--muted);text-align:center;">' + (sIdx + 1) + '</span>' +
+              '<input type="text" readonly class="num-field" data-decimal="1" placeholder="' + wPh + '" value="' + s.w + '" oninput="activeWorkoutDraft.items[' + idx + '].sets[' + sIdx + '].w=this.value" />' +
+              '<span style="font-size:12px;color:var(--muted);text-align:center;">×</span>' +
+              '<input type="text" readonly class="num-field" placeholder="Повторений" value="' + s.r + '" oninput="activeWorkoutDraft.items[' + idx + '].sets[' + sIdx + '].r=this.value" />' +
+              '<button type="button" onclick="removeDraftSet(' + idx + ', ' + sIdx + ')" style="border:none;background:transparent;color:var(--muted);font-size:16px;cursor:pointer;padding:0;">×</button>' +
+            '</div>';
           }
-          return `<div class="wo-set-row bw">
-            <span style="font-size:12px;font-weight:600;color:var(--muted);text-align:center;">${sIdx + 1}</span>
-            <input type="text" readonly class="num-field" placeholder="Повторений" value="${s.r}" oninput="activeWorkoutDraft.items[${idx}].sets[${sIdx}].r=this.value" />
-            <button type="button" onclick="removeDraftSet(${idx}, ${sIdx})" style="border:none;background:transparent;color:var(--muted);font-size:16px;cursor:pointer;padding:0;">×</button>
-          </div>`;
+          return '<div class="wo-set-row bw">' +
+            '<span style="font-size:12px;font-weight:600;color:var(--muted);text-align:center;">' + (sIdx + 1) + '</span>' +
+            '<input type="text" readonly class="num-field" placeholder="Повторений" value="' + s.r + '" oninput="activeWorkoutDraft.items[' + idx + '].sets[' + sIdx + '].r=this.value" />' +
+            '<button type="button" onclick="removeDraftSet(' + idx + ', ' + sIdx + ')" style="border:none;background:transparent;color:var(--muted);font-size:16px;cursor:pointer;padding:0;">×</button>' +
+          '</div>';
         }).join('');
+
+        const volBadge = (curType === 'strength' && curVol.val > 0) ? (curVol.val + ' ' + curVol.unit + cmpSign) : '';
+
+        let typeControlsHtml = '';
+        if (isCustom) {
+          typeControlsHtml =
+            '<div class="routine-ex-controls" style="margin-bottom:8px;">' +
+              '<button type="button" class="routine-ctrl-btn' + (curType === 'bodyweight' ? ' active' : '') + '" onclick="activeWorkoutDraft.items[' + idx + '].type=\'bodyweight\';renderWoSession();">Без веса</button>' +
+              '<button type="button" class="routine-ctrl-btn' + (curType === 'strength' ? ' active' : '') + '" onclick="activeWorkoutDraft.items[' + idx + '].type=\'strength\';renderWoSession();">С весом</button>' +
+            '</div>' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">' +
+              '<button type="button" class="routine-side-btn' + (it.sideMul === 2 ? ' active' : '') + '" style="height:32px;" onclick="activeWorkoutDraft.items[' + idx + '].sideMul=activeWorkoutDraft.items[' + idx + '].sideMul===2?1:2;renderWoSession();">На каждую сторону</button>' +
+              (volBadge ? '<span style="font-size:12px;font-weight:700;color:var(--accent);white-space:nowrap;">' + volBadge + '</span>' : '') +
+            '</div>';
+        } else if (curType === 'strength' && (it.sideMul === 2 || volBadge)) {
+          typeControlsHtml =
+            '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">' +
+              '<span style="font-size:12px;color:var(--muted);">' + (it.sideMul === 2 ? 'На каждую сторону (×2)' : '') + '</span>' +
+              '<span style="font-size:12px;font-weight:700;color:var(--accent);">' + volBadge + '</span>' +
+            '</div>';
+        }
+
+        return '<div class="wo-box">' +
+          '<div style="display:flex;gap:6px;align-items:center;margin-bottom:8px;">' +
+            '<input type="text" placeholder="Название упражнения" value="' + (it.name || '') + '" oninput="activeWorkoutDraft.items[' + idx + '].name=this.value" style="padding:8px 10px;font-size:14px;margin-bottom:0;background:var(--card);" />' +
+            '<button type="button" onclick="removeDraftExercise(' + idx + ')" style="border:none;background:transparent;color:var(--muted);font-size:18px;cursor:pointer;padding:0 4px;">×</button>' +
+          '</div>' +
+          (it.tip ? '<div style="font-size:11.5px;color:var(--muted);margin-bottom:6px;line-height:1.35;">Заметка: ' + it.tip + '</div>' : '') +
+          (prevText ? '<div style="font-size:11.5px;color:var(--accent);margin-bottom:6px;line-height:1.35;">' + prevText + '</div>' : '') +
+          typeControlsHtml +
+          setsHtml +
+          '<button type="button" onclick="addDraftSet(' + idx + ')" style="background:transparent;border:1px dashed var(--border);border-radius:7px;color:var(--muted);font-size:12px;padding:5px 10px;width:100%;margin-bottom:6px;cursor:pointer;">+ Подход</button>' +
+          '<input type="text" placeholder="Заметка на следующий раз..." value="' + (it.note || '') + '" oninput="activeWorkoutDraft.items[' + idx + '].note=this.value" style="padding:7px 10px;font-size:12.5px;margin-bottom:0;background:var(--card);" />' +
+        '</div>';
+      }).join('');
 
         const volBadge = (curType === 'strength' && curVol.val > 0) ? `${curVol.val} ${curVol.unit}${cmpSign}` : '';
 
