@@ -1472,7 +1472,7 @@ body.dark .vkbd-key.wide { background: #334155; }
         '</div>';
       }).join('');
 
-      const showHint = isCustom && activeWorkoutDraft.items.length === 0;
+   const hintHtml = '<div style="text-align:center;color:var(--muted);font-size:13px;line-height:1.4;margin:-2px 4px 10px;">Выбери комплекс из списка или составь свою тренировку</div>';
       const hintHtml = showHint
         ? '<div style="text-align:center;color:var(--muted);font-size:13px;line-height:1.4;margin:-2px 4px 10px;">Выбери комплекс из списка или составь свою тренировку</div>'
         : '';
