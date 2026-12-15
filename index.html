@@ -1666,7 +1666,6 @@ body.dark .vkbd-key.wide { background: #334155; }
 
       document.getElementById('woTplViewDelBtn').onclick = () => {
         const targetId = viewingTplId;
-        closeWoTplView();
         deleteWoTemplate(targetId);
       };
 
@@ -3186,6 +3185,7 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
       const tplId = pendingDeleteTplId;
       closeDeleteConfirmModal();
       if (tplId) {
+        closeWoTplView();
         woTemplates = woTemplates.filter(t => t.id !== tplId);
         saveWoTemplates();
         renderWoSets();
