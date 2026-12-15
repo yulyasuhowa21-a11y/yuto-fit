@@ -815,17 +815,18 @@ body.dark .vkbd-key.wide { background: #334155; }
       </div>
     </div>
   </div>
-    <div id="planWoPickTplModal" class="modal-bg hide" style="z-index:112;padding:16px;" onpointerdown="if(event.target===this){event.preventDefault();event.stopPropagation();closePlanWoPickTplModal();}">
-    <div class="routine-modal-box" style="max-width:340px;max-height:72dvh;">
+  <div id="planWoPickTplModal" class="modal-bg hide" style="z-index:112;padding:14px;" onpointerdown="if(event.target===this){event.preventDefault();event.stopPropagation();closePlanWoPickTplModal();}">
+    <div class="routine-modal-box" style="max-width:420px;max-height:80dvh;">
       <div class="routine-modal-header" style="padding-bottom:10px;">
         <div class="routine-modal-top" style="margin-bottom:0;">
           <h3>Выбери комплекс</h3>
           <button type="button" class="routine-close-btn" onclick="closePlanWoPickTplModal()" aria-label="Закрыть">×</button>
         </div>
       </div>
-      <div id="planWoPickTplList" class="routine-exercises-scroll" style="gap:8px;"></div>
-      <div style="padding-top:10px;border-top:1px solid var(--border);flex-shrink:0;">
+      <div id="planWoPickTplList" class="routine-exercises-scroll" style="gap:10px;"></div>
+      <div class="routine-modal-footer">
         <button type="button" class="t-opt" onclick="closePlanWoPickTplModal()">Назад</button>
+        <button type="button" class="primary" id="planWoConfirmTplBtn" style="padding:10px;" disabled onclick="confirmPlanWoSelectedTpl()">Выбрать</button>
       </div>
     </div>
   </div>
@@ -2162,24 +2163,63 @@ body.dark .vkbd-key.wide { background: #334155; }
       }
       document.getElementById('planCiModal').classList.remove('hide');
     }
+    let selectedPlanTplId = null;
+
+    function renderPlanWoPickTplList() {
+      const list = document.getElementById('planWoPickTplList');
+      const confirmBtn = document.getElementById('planWoConfirmTplBtn');
+      if (!list) return;
+
+      if (confirmBtn) {
+        confirmBtn.disabled = !selectedPlanTplId;
+        confirmBtn.style.opacity = selectedPlanTplId ? '1' : '0.45';
+      }
+
+      list.innerHTML = (woTemplates || []).map(t => {
+        const isSel = selectedPlanTplId === t.id;
+        const rowsHtml = (t.items || []).map(it => {
+          const typeTxt = it.type === 'strength' ? 'С весом' : 'Без веса';
+          const sideTxt = it.sideMul === 2 ? ' · ×2' : '';
+          const setsTxt = it.targetSets ? `${it.targetSets} подх. · ` : '';
+
+          return '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;">' +
+            '<span style="font-size:13px;color:var(--text);font-weight:500;">' + it.name + '</span>' +
+            '<span style="font-size:11.5px;color:var(--muted);white-space:nowrap;flex-shrink:0;">' + setsTxt + typeTxt + sideTxt + '</span>' +
+            '</div>';
+        }).join('');
+
+        const selStyle = isSel
+          ? 'border:1.5px solid var(--accent);background:color-mix(in srgb, var(--accent) 10%, var(--bg));'
+          : '';
+
+        return '<div class="ci-item" style="height:auto;align-items:stretch;flex-direction:column;gap:8px;padding:12px;margin-bottom:0;' + selStyle + '" ' +
+          'onclick="selectPlanWoTplCard(\'' + t.id + '\')">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">' +
+          '<b style="font-size:15.5px;color:var(--accent);">' + t.title + '</b>' +
+          '</div>' +
+          '<div style="display:flex;flex-direction:column;gap:5px;">' + rowsHtml + '</div>' +
+          '</div>';
+      }).join('');
+    }
+
+    function selectPlanWoTplCard(tplId) {
+      selectedPlanTplId = (selectedPlanTplId === tplId) ? null : tplId;
+      renderPlanWoPickTplList();
+    }
+
+    function confirmPlanWoSelectedTpl() {
+      if (!selectedPlanTplId) return;
+      execPlanWoChoice(selectedPlanTplId);
+    }
 
     function openPlanWoPickTplModal() {
-      const list = document.getElementById('planWoPickTplList');
-      if (!list) return;
-      list.innerHTML = (woTemplates || []).map(t => {
-        const count = (t.items || []).length;
-        return `<div class="ci-item" style="height:auto;min-height:58px;padding:10px 12px;margin-bottom:0;" onclick="execPlanWoChoice('${t.id}')">
-          <div class="ci-info">
-            <b style="font-size:14.5px;color:var(--accent);">${t.title}</b>
-            <div class="ci-metrics-line">${count} упр.</div>
-          </div>
-          <span style="color:var(--accent);font-size:18px;font-weight:700;">›</span>
-        </div>`;
-      }).join('');
+      selectedPlanTplId = null;
+      renderPlanWoPickTplList();
       document.getElementById('planWoPickTplModal').classList.remove('hide');
     }
 
     function closePlanWoPickTplModal() {
+      selectedPlanTplId = null;
       document.getElementById('planWoPickTplModal').classList.add('hide');
     }
 
