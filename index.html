@@ -1782,19 +1782,26 @@ body.dark .vkbd-key.wide { background: #334155; }
           '</div>';
         return;
       }
-
       const listHtml = woTemplates.map(t => {
-        const summary = (t.items || [])
-          .map(i => i.name + (i.targetSets ? ' (' + i.targetSets + ' подх.)' : ''))
-          .join(' · ');
+        const rowsHtml = (t.items || []).map((it, idx) => {
+          const typeTxt = it.type === 'strength' ? 'С весом' : 'Без веса';
+          const sideTxt = it.sideMul === 2 ? ' · ×2' : '';
+          const setsTxt = it.targetSets ? `${it.targetSets} подх. · ` : '';
+          const borderTop = idx > 0 ? 'border-top:1px solid var(--border);padding-top:5px;margin-top:5px;' : '';
 
-        return '<div class="ci-item tpl-card-drag" data-id="' + t.id + '" style="height:auto;min-height:74px;" ' +
+          return '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;' + borderTop + '">' +
+            '<span style="font-size:13px;color:var(--text);font-weight:500;">' + it.name + '</span>' +
+            '<span style="font-size:11.5px;color:var(--muted);white-space:nowrap;flex-shrink:0;">' + setsTxt + typeTxt + sideTxt + '</span>' +
+            '</div>';
+        }).join('');
+
+        return '<div class="ci-item tpl-card-drag" data-id="' + t.id + '" style="height:auto;align-items:stretch;flex-direction:column;gap:8px;padding:12px;" ' +
           'onclick="if(!tplJustDragged) openWoTplView(\'' + t.id + '\')">' +
-          '<div class="ci-info">' +
-          '<b style="font-size:15px;color:var(--accent);">' + t.title + '</b>' +
-          '<div class="ci-metrics-line">' + summary + '</div>' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">' +
+          '<b style="font-size:15.5px;color:var(--accent);">' + t.title + '</b>' +
+          '<span style="color:var(--accent);font-size:20px;font-weight:700;line-height:1;">›</span>' +
           '</div>' +
-          '<span style="color:var(--accent);font-size:20px;font-weight:700;padding-left:4px;">›</span>' +
+          '<div style="display:flex;flex-direction:column;">' + rowsHtml + '</div>' +
           '</div>';
       }).join('');
 
