@@ -2349,20 +2349,19 @@ body.dark .vkbd-key.wide { background: #334155; }
             '</div>';
         }).join('');
 
-        const selStyle = isSel
+            const selStyle = isSel
           ? 'border:1.5px solid var(--accent);background:color-mix(in srgb, var(--accent) 10%, var(--bg));'
           : '';
 
-          return `<div class="ci-item" style="height:auto;align-items:stretch;flex-direction:column;gap:8px;padding:12px;" onclick="openWoDetailModal('${s.id}')">
-          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
-            <div style="display:flex;flex-direction:column;gap:4px;min-width:0;">
-              <b style="font-size:15px;color:var(--accent);">${fmtCiDate(s.created_at)}</b>
-              <div><span class="wo-pill" style="white-space:normal;text-align:left;line-height:1.3;">${s.title}</span></div>
-            </div>
-            <span style="color:var(--accent);font-size:20px;font-weight:700;line-height:1;flex-shrink:0;">›</span>
-          </div>
-          <div style="display:flex;flex-direction:column;gap:5px;">${rowsHtml}</div>
-        </div>`;
+        return '<div class="ci-item" style="height:auto;align-items:stretch;flex-direction:column;gap:8px;padding:12px;margin-bottom:0;' + selStyle + '" ' +
+          'onclick="selectPlanWoTplCard(\'' + t.id + '\')">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">' +
+          '<b style="font-size:15.5px;color:var(--accent);">' + t.title + '</b>' +
+          '</div>' +
+          '<div style="display:flex;flex-direction:column;gap:5px;">' + rowsHtml + '</div>' +
+          '</div>';
+      }).join('');
+    }
 
     function selectPlanWoTplCard(tplId) {
       selectedPlanTplId = (selectedPlanTplId === tplId) ? null : tplId;
