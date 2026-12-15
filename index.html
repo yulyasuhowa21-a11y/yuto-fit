@@ -1805,7 +1805,9 @@ body.dark .vkbd-key.wide { background: #334155; }
       }).join('');
 
       box.innerHTML =
-        '<button type="button" class="primary" style="margin-bottom:10px;" onclick="openWoBuilder(null)">+ Создать комплекс</button>' +
+        '<div style="position:sticky;top:0;z-index:10;background:var(--card);padding-bottom:10px;">' +
+        '<button type="button" class="primary" onclick="openWoBuilder(null)">+ Создать комплекс</button>' +
+        '</div>' +
         '<div id="woTplListWrap">' + listHtml + '</div>';
 
       initWoSetsReorder();
