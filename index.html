@@ -805,10 +805,11 @@ body.dark .vkbd-key.wide { background: #334155; }
       <button type="button" class="viewer-nav" id="viewerNextBtn" onclick="stepPhotoViewer(1)">›</button>
     </div>
   </div>
-        <div id="planCiModal" class="modal-bg hide" style="z-index:110;">
-    <div class="modal-card" style="padding:20px;max-width:320px;text-align:center;">
-      <div id="planCiTitle" style="font-size:17px;font-weight:700;margin-bottom:18px;color:var(--text);">Запланировать замер?</div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+    <div id="planCiModal" class="modal-bg hide" style="z-index:110;" onpointerdown="if(event.target===this){event.preventDefault();event.stopPropagation();closePlanCiModal();}">
+    <div class="modal-card" style="padding:20px;max-width:340px;text-align:center;">
+      <div id="planCiTitle" style="font-size:17px;font-weight:700;margin-bottom:14px;color:var(--text);">Запланировать замер?</div>
+      <div id="planWoOptions" class="hide" style="display:flex;flex-direction:column;gap:8px;margin-bottom:10px;max-height:46dvh;overflow-y:auto;"></div>
+      <div id="planCiFooter" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
         <button type="button" class="t-opt" onclick="closePlanCiModal()">Отмена</button>
         <button type="button" class="primary" id="planCiConfirmBtn" style="padding:10px 6px;font-size:13px;white-space:nowrap;" onclick="execPlanCiAction()">Запланировать</button>
       </div>
@@ -1124,7 +1125,7 @@ body.dark .vkbd-key.wide { background: #334155; }
 
     function fmtWoDateBar() {
       const isToday = getDateKey(selectedWoDate) === getDateKey(new Date());
-      const formatted = selectedWoDate.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short', year: 'numeric' });
+       const formatted = selectedWoDate.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short', year: 'numeric' }).replace(/\s*г\.?$/i, '');
       return isToday ? `Сегодня (${formatted})` : formatted;
     }
 
@@ -1942,11 +1943,10 @@ body.dark .vkbd-key.wide { background: #334155; }
       updatePlanBell();
     }
 
-       function getCalMaxYear() {
-      const curY = new Date().getFullYear();
-      return (calMode === 'checkin') ? 2099 : curY;
-    }
-
+   function getCalMaxYear() {
+  const curY = new Date().getFullYear();
+  return (calMode === 'checkin' || calMode === 'workout') ? 2099 : curY;
+}
             let calExpandTimers = {};
     let calCollapseLockUntil = 0;
     let calTouchingWheel = false;
@@ -1998,7 +1998,7 @@ body.dark .vkbd-key.wide { background: #334155; }
       const now = new Date();
       if (mW) {
         Array.from(mW.children).forEach((el, idx) => {
-          const lockFutureMonth = (calMode !== 'checkin' && calViewYear === now.getFullYear() && idx > now.getMonth());
+          const lockFutureMonth = (calMode !== 'checkin' && calMode !== 'workout' && calViewYear === now.getFullYear() && idx > now.getMonth());
           el.classList.toggle('dis', lockFutureMonth);
           el.classList.toggle('active', idx === calViewMonth);
         });
@@ -2103,16 +2103,61 @@ body.dark .vkbd-key.wide { background: #334155; }
       return d.toLocaleDateString('ru-RU', opts).replace(/\s*г\.?$/i, '');
     }
 
-    function openPlanCiModal(key) {
+    let pendingPlanMode = 'checkin';
+
+    function openPlanCiModal(key, mode) {
       if (!key || key <= getDateKey(new Date())) return;
       pendingPlanKey = key;
-      const isPlanned = plannedCiDates.includes(key);
+      pendingPlanMode = mode || 'checkin';
       const dateTxt = formatPlanDateTitle(key);
-      document.getElementById('planCiTitle').textContent = isPlanned
-        ? `Замер запланирован на ${dateTxt}`
-        : `Запланировать замер на ${dateTxt}?`;
-      document.getElementById('planCiConfirmBtn').textContent = isPlanned ? 'Убрать напоминание' : 'Запланировать';
+      const woOptsBox = document.getElementById('planWoOptions');
+      const footerBox = document.getElementById('planCiFooter');
+      const confirmBtn = document.getElementById('planCiConfirmBtn');
+
+      if (pendingPlanMode === 'workout') {
+        const existing = plannedWorkoutDates.find(p => (typeof p === 'string' ? p === key : p.date === key));
+        if (existing) {
+          const tplName = (typeof existing === 'object' && existing.title) ? ` («${existing.title}»)` : '';
+          document.getElementById('planCiTitle').textContent = `Тренировка${tplName} запланирована на ${dateTxt}`;
+          woOptsBox.classList.add('hide');
+          footerBox.style.display = 'grid';
+          confirmBtn.textContent = 'Убрать напоминание';
+        } else {
+          document.getElementById('planCiTitle').textContent = `Запланировать тренировку на ${dateTxt}?`;
+          footerBox.style.display = 'none';
+          const tplBtns = (woTemplates || []).map(t =>
+            `<button type="button" class="t-opt" style="border-color:var(--accent);font-weight:600;" onclick="execPlanWoChoice('${t.id}')">${t.title}</button>`
+          ).join('');
+          woOptsBox.innerHTML =
+            `<button type="button" class="primary" style="padding:10px;" onclick="execPlanWoChoice('')">Просто запланировать</button>` +
+            tplBtns +
+            `<button type="button" class="t-opt" onclick="closePlanCiModal()">Отмена</button>`;
+          woOptsBox.classList.remove('hide');
+        }
+      } else {
+        woOptsBox.classList.add('hide');
+        footerBox.style.display = 'grid';
+        const isPlanned = plannedCiDates.includes(key);
+        document.getElementById('planCiTitle').textContent = isPlanned
+          ? `Замер запланирован на ${dateTxt}`
+          : `Запланировать замер на ${dateTxt}?`;
+        confirmBtn.textContent = isPlanned ? 'Убрать напоминание' : 'Запланировать';
+      }
       document.getElementById('planCiModal').classList.remove('hide');
+    }
+
+    function execPlanWoChoice(tplId) {
+      if (!pendingPlanKey) return;
+      const tpl = tplId ? woTemplates.find(t => t.id === tplId) : null;
+      plannedWorkoutDates = plannedWorkoutDates.filter(p => (typeof p === 'string' ? p !== pendingPlanKey : p.date !== pendingPlanKey));
+      plannedWorkoutDates.push({
+        date: pendingPlanKey,
+        tplId: tpl ? tpl.id : '',
+        title: tpl ? tpl.title : ''
+      });
+      savePlannedWorkouts();
+      closePlanCiModal();
+      renderCiCal(false);
     }
 
     function closePlanCiModal() {
@@ -2122,15 +2167,20 @@ body.dark .vkbd-key.wide { background: #334155; }
 
     function execPlanCiAction() {
       if (!pendingPlanKey) return;
-      const idx = plannedCiDates.indexOf(pendingPlanKey);
-      if (idx === -1) plannedCiDates.push(pendingPlanKey);
-      else plannedCiDates.splice(idx, 1);
-      savePlannedCheckins();
+      if (pendingPlanMode === 'workout') {
+        plannedWorkoutDates = plannedWorkoutDates.filter(p => (typeof p === 'string' ? p !== pendingPlanKey : p.date !== pendingPlanKey));
+        savePlannedWorkouts();
+      } else {
+        const idx = plannedCiDates.indexOf(pendingPlanKey);
+        if (idx === -1) plannedCiDates.push(pendingPlanKey);
+        else plannedCiDates.splice(idx, 1);
+        savePlannedCheckins();
+      }
       closePlanCiModal();
       renderCiCal(false);
     }
 
-     let plannedWorkoutDates = [];
+    let plannedWorkoutDates = [];
     let noticeHistory = [];
     try {
       const savedWoPlan = JSON.parse(localStorage.getItem('yuto_planned_wo_dates') || '[]');
@@ -2138,6 +2188,73 @@ body.dark .vkbd-key.wide { background: #334155; }
       const savedHist = JSON.parse(localStorage.getItem('yuto_notice_history_v1') || '[]');
       if (Array.isArray(savedHist)) noticeHistory = savedHist;
     } catch (e) {}
+
+    function saveNoticeHistory() {
+      try { localStorage.setItem('yuto_notice_history_v1', JSON.stringify(noticeHistory)); } catch (e) {}
+      updatePlanBell();
+    }
+
+    function savePlannedWorkouts() {
+      try { localStorage.setItem('yuto_planned_wo_dates', JSON.stringify(plannedWorkoutDates)); } catch (e) {}
+      updatePlanBell();
+    }
+
+    function formatNoticeDateLabel(dateKey) {
+      const now = new Date();
+      const todayKey = getDateKey(now);
+      const yest = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
+      const yestKey = getDateKey(yest);
+      const parts = String(dateKey || '').split('-');
+      if (parts.length !== 3) return dateKey;
+      const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+      const monthNames = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+      const dateStr = d.getDate() + ' ' + monthNames[d.getMonth()];
+      if (dateKey === todayKey) return 'Сегодня, ' + dateStr;
+      if (dateKey === yestKey) return 'Вчера, ' + dateStr;
+      return dateStr + ' ' + d.getFullYear();
+    }
+
+    function syncNotificationsHistory() {
+      const now = new Date();
+      const todayKey = getDateKey(now);
+      const yest = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
+      const yestKey = getDateKey(yest);
+      const ciDays = new Set((allCheckins || []).map(c => getDateKey(new Date(c.created_at))));
+      const woDays = new Set((allWorkouts || []).map(w => getDateKey(new Date(w.created_at))));
+      let changed = false;
+
+      const ensureItem = (id, type, key, title, text, btnLabel, tplId) => {
+        if (!noticeHistory.some(n => n.id === id)) {
+          noticeHistory.unshift({ id, type, key, title, text, btnLabel, tplId: tplId || '', unread: true, dismissed: false });
+          changed = true;
+        }
+      };
+
+      if (plannedCiDates.includes(todayKey) && !ciDays.has(todayKey)) {
+        ensureItem('ci_' + todayKey, 'checkin', todayKey, 'Напоминание о замере', 'На сегодня запланирован замер параметров и фото.', 'Перейти к замерам');
+      } else if (plannedCiDates.includes(yestKey) && !ciDays.has(yestKey) && !ciDays.has(todayKey)) {
+        ensureItem('ci_' + yestKey, 'checkin', todayKey, 'Напоминание о замере', 'Вчера был запланирован замер параметров и фото.', 'Перейти к замерам');
+      }
+
+      const woPlanToday = plannedWorkoutDates.find(p => (typeof p === 'string' ? p === todayKey : p.date === todayKey));
+      if (woPlanToday && !woDays.has(todayKey)) {
+        const pTitle = (typeof woPlanToday === 'object' && woPlanToday.title) ? ` «${woPlanToday.title}»` : '';
+        const pTplId = (typeof woPlanToday === 'object' && woPlanToday.tplId) ? woPlanToday.tplId : '';
+        ensureItem('wo_' + todayKey, 'workout', todayKey, 'Напоминание о тренировке', `На сегодня запланирована тренировка${pTitle}.`, 'Перейти к тренировке', pTplId);
+      }
+
+      noticeHistory.forEach(n => {
+        if (n.unread) {
+          if (n.type === 'checkin' && (ciDays.has(n.key) || ciDays.has(todayKey))) { n.unread = false; changed = true; }
+          if (n.type === 'workout' && woDays.has(n.key)) { n.unread = false; changed = true; }
+        }
+      });
+
+      if (changed) {
+        try { localStorage.setItem('yuto_notice_history_v1', JSON.stringify(noticeHistory)); } catch (e) {}
+      }
+      return noticeHistory.filter(n => !n.dismissed);
+    }
 
     function saveNoticeHistory() {
       try { localStorage.setItem('yuto_notice_history_v1', JSON.stringify(noticeHistory)); } catch (e) {}
@@ -2300,11 +2417,15 @@ body.dark .vkbd-key.wide { background: #334155; }
         openTab('body', bodyBtn);
         openSubTab('checkin', document.getElementById('subBtnCheckin'));
       } else if (type === 'workout') {
-        selectedWoDate = new Date();
-        const woBtn = document.querySelectorAll('.tab-btn')[1];
-        openTab('workouts', woBtn);
-        openWoSubTab('session', document.getElementById('woSubBtnSession'));
-      }
+   const noticeItem = noticeHistory.find(n => n.id === id);
+   selectedWoDate = new Date();
+   if (noticeItem && noticeItem.tplId) {
+     startNewWorkoutDraft(noticeItem.tplId);
+   }
+   const woBtn = document.querySelectorAll('.tab-btn')[1];
+   openTab('workouts', woBtn);
+   openWoSubTab('session', document.getElementById('woSubBtnSession'));
+ }
     }
       function pickCiDay(day) {
    const picked = new Date(calViewYear, calViewMonth, day, 0, 0, 0, 0);
@@ -2318,9 +2439,14 @@ body.dark .vkbd-key.wide { background: #334155; }
         }
         selectedCiDate = picked;
         updateCiDateLabel();
-      } else if (calMode === 'workout') {
-        selectedWoDate = picked;
-        renderWoSession();
+     } else if (calMode === 'workout') {
+   if (isFuture) {
+     openPlanCiModal(getDateKey(picked), 'workout');
+     return;
+   }
+   selectedWoDate = picked;
+   renderWoSession();
+ }
       } else {
         const k = getDateKey(picked);
         const foundIdx = allCheckins.findIndex(c => getDateKey(new Date(c.created_at)) === k);
@@ -2358,8 +2484,8 @@ body.dark .vkbd-key.wide { background: #334155; }
 
     function renderCiCal(smoothWheel) {
       const nowInit = new Date();
-      if (calMode !== 'checkin' && calViewYear === nowInit.getFullYear() && calViewMonth > nowInit.getMonth()) {
-        calViewMonth = nowInit.getMonth();
+     if (calMode !== 'checkin' && calMode !== 'workout' && calViewYear === nowInit.getFullYear() && calViewMonth > nowInit.getMonth()) {
+  calViewMonth = nowInit.getMonth();
       }
       syncCalWheels(!!smoothWheel);
       const grid = document.getElementById('ciCalGrid');
@@ -2393,9 +2519,9 @@ body.dark .vkbd-key.wide { background: #334155; }
       const maxY = getCalMaxYear();
       const nextBtn = document.getElementById('calNextBtn');
       if (nextBtn) {
-        nextBtn.disabled = (calMode === 'checkin')
-          ? (calViewYear >= maxY && calViewMonth === 11)
-          : ((calViewYear > now.getFullYear()) || (calViewYear === now.getFullYear() && calViewMonth >= now.getMonth()));
+      nextBtn.disabled = (calMode === 'checkin' || calMode === 'workout')
+  ? (calViewYear >= maxY && calViewMonth === 11)
+  : ((calViewYear > now.getFullYear()) || (calViewYear === now.getFullYear() && calViewMonth >= now.getMonth()));
       }
 
       const todayBtn = document.getElementById('ciTodayBtn');
@@ -2420,16 +2546,12 @@ body.dark .vkbd-key.wide { background: #334155; }
       const activeDoneSet = (calMode === 'workout') ? woDays : ciDays;
 
       for (let d = 1; d <= daysInMonth; d++) {
-        const dObj = new Date(calViewYear, calViewMonth, d);
-        const k = getDateKey(dObj);
-        const isFuture = dObj.getTime() > todayStart;
-        const isToday = k === todayKey;
-        const isDone = activeDoneSet.has(k);
-        const isPlanned = (calMode === 'checkin' && isFuture && plannedSet.has(k));
-        const isSel = k === selKey;
-        const isTakenOther = (calMode !== 'checkin' && calMode !== 'workout' && k === otherColKey);
-        const isDisabled = (calMode === 'checkin') ? false : ((calMode === 'workout') ? isFuture : (!isDone || isTakenOther));
-        const cls = ['cal-day', isToday ? 'today' : '', isDone ? 'done' : '', isPlanned ? 'planned' : '', (isFuture && calMode === 'checkin') ? 'future' : '', isSel ? 'selected' : ''].filter(Boolean).join(' ');
+        const woPlannedSet = new Set((plannedWorkoutDates || []).map(p => typeof p === 'string' ? p : p.date));
+const isPlanned = isFuture && ((calMode === 'checkin' && plannedSet.has(k)) || (calMode === 'workout' && woPlannedSet.has(k)));
+const isSel = k === selKey;
+const isTakenOther = (calMode !== 'checkin' && calMode !== 'workout' && k === otherColKey);
+const isDisabled = (calMode === 'checkin' || calMode === 'workout') ? false : (!isDone || isTakenOther);
+const cls = ['cal-day', isToday ? 'today' : '', isDone ? 'done' : '', isPlanned ? 'planned' : '', (isFuture && (calMode === 'checkin' || calMode === 'workout')) ? 'future' : '', isSel ? 'selected' : ''].filter(Boolean).join(' ');
         html += `<button type="button" class="${cls}" ${isDisabled ? 'disabled' : `onclick="pickCiDay(${d})"`}>${d}</button>`;
       }
       grid.innerHTML = html;
