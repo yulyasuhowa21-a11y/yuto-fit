@@ -1426,13 +1426,14 @@ body.dark .vkbd-key.wide { background: #334155; }
         }
         const prevText = formatPrevSummary(prev, prevVol);
 
-               const wPh = it.sideMul === 2 ? 'Вес (1 ст.)' : 'Вес';
-        const rmSetBtn = isCustom
-          ? `<button type="button" onclick="removeDraftSet(${idx}, ${sIdx})" style="border:none;background:transparent;color:var(--muted);font-size:16px;cursor:pointer;padding:0;">×</button>`
-          : '';
+        const wPh = it.sideMul === 2 ? 'Вес (1 ст.)' : 'Вес';
         const rowStyle = isCustom ? '' : (curType === 'strength' ? 'grid-template-columns:24px 1fr 18px 1fr;' : 'grid-template-columns:24px 1fr;');
 
         const setsHtml = (it.sets || []).map((s, sIdx) => {
+          const rmSetBtn = isCustom
+            ? `<button type="button" onclick="removeDraftSet(${idx}, ${sIdx})" style="border:none;background:transparent;color:var(--muted);font-size:16px;cursor:pointer;padding:0;">×</button>`
+            : '';
+
           if (curType === 'strength') {
             return '<div class="wo-set-row" style="' + rowStyle + '">' +
               '<span style="font-size:12px;font-weight:600;color:var(--muted);text-align:center;">' + (sIdx + 1) + '</span>' +
