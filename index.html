@@ -1487,18 +1487,20 @@ body.dark .vkbd-key.wide { background: #334155; }
           </div>`;
 
       box.innerHTML = `
-        <div class="ci-date-bar" onclick="openCiCalModal('workout')">
-          <span>Дата тренировки</span>
-          <strong><span style="color:var(--text);">${fmtWoDateBar()}</span> ▾</strong>
+        <div style="position:sticky;top:0;z-index:12;background:var(--card);padding-bottom:10px;border-bottom:1px solid var(--border);margin-bottom:10px;">
+          <div class="ci-date-bar" style="margin-bottom:8px;" onclick="openCiCalModal('workout')">
+            <span>Дата тренировки</span>
+            <strong><span style="color:var(--text);">${fmtWoDateBar()}</span> ▾</strong>
+          </div>
+          ${hintHtml}
+          ${selectorRowHtml}
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <button type="button" class="t-opt" id="saveWoBtn" style="padding:9px 6px;font-size:13.5px;white-space:nowrap;" onclick="saveWorkoutSession()">Сохранить тренировку</button>
+            <button type="button" class="primary" id="startLiveWoBtn" style="padding:9px 6px;font-size:13.5px;white-space:nowrap;" onclick="startLiveWorkoutSession()">Начать тренировку</button>
+          </div>
         </div>
-        ${hintHtml}
-        ${selectorRowHtml}
         ${itemsHtml}
-        <button type="button" class="routine-add-ex-btn" style="margin-bottom:10px;" onclick="addDraftExercise()">+ Добавить упражнение</button>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-          <button type="button" class="t-opt" id="saveWoBtn" style="padding:10px 6px;font-size:13.5px;white-space:nowrap;" onclick="saveWorkoutSession()">Сохранить тренировку</button>
-          <button type="button" class="primary" id="startLiveWoBtn" style="padding:10px 6px;font-size:13.5px;white-space:nowrap;" onclick="startLiveWorkoutSession()">Начать тренировку</button>
-        </div>
+        <button type="button" class="routine-add-ex-btn" style="margin-bottom:6px;" onclick="addDraftExercise()">+ Добавить упражнение</button>
       `;
 
       const wheel = document.getElementById('woTplWheel');
