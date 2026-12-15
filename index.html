@@ -1444,27 +1444,20 @@ body.dark .vkbd-key.wide { background: #334155; }
           '</div>';
         }).join('');
 
-        const volBadge = (curType === 'strength' && curVol.val > 0) ? (curVol.val + ' ' + curVol.unit + cmpSign) : '';
-
-        let typeControlsHtml = '';
+         let typeControlsHtml = '';
         if (isCustom) {
           typeControlsHtml =
             '<div class="routine-ex-controls" style="margin-bottom:8px;">' +
               '<button type="button" class="routine-ctrl-btn' + (curType === 'bodyweight' ? ' active' : '') + '" onclick="activeWorkoutDraft.items[' + idx + '].type=\'bodyweight\';renderWoSession();">Без веса</button>' +
               '<button type="button" class="routine-ctrl-btn' + (curType === 'strength' ? ' active' : '') + '" onclick="activeWorkoutDraft.items[' + idx + '].type=\'strength\';renderWoSession();">С весом</button>' +
             '</div>' +
-            '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">' +
-              '<button type="button" class="routine-side-btn' + (it.sideMul === 2 ? ' active' : '') + '" style="height:32px;" onclick="activeWorkoutDraft.items[' + idx + '].sideMul=activeWorkoutDraft.items[' + idx + '].sideMul===2?1:2;renderWoSession();">На каждую сторону</button>' +
-              (volBadge ? '<span style="font-size:12px;font-weight:700;color:var(--accent);white-space:nowrap;">' + volBadge + '</span>' : '') +
+            '<div style="margin-bottom:8px;">' +
+              '<button type="button" class="routine-side-btn' + (it.sideMul === 2 ? ' active' : '') + '" style="width:100%;height:32px;" onclick="activeWorkoutDraft.items[' + idx + '].sideMul=activeWorkoutDraft.items[' + idx + '].sideMul===2?1:2;renderWoSession();">На каждую сторону</button>' +
             '</div>';
-        } else if (curType === 'strength' && (it.sideMul === 2 || volBadge)) {
+        } else if (it.sideMul === 2) {
           typeControlsHtml =
-            '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">' +
-              '<span style="font-size:12px;color:var(--muted);">' + (it.sideMul === 2 ? 'На каждую сторону (×2)' : '') + '</span>' +
-              '<span style="font-size:12px;font-weight:700;color:var(--accent);">' + volBadge + '</span>' +
-            '</div>';
+            '<div style="font-size:12px;color:var(--muted);margin-bottom:6px;">На каждую сторону (×2)</div>';
         }
-
         return '<div class="wo-box">' +
           '<div style="display:flex;gap:6px;align-items:center;margin-bottom:8px;">' +
             '<input type="text" placeholder="Название упражнения" value="' + (it.name || '') + '" oninput="activeWorkoutDraft.items[' + idx + '].name=this.value" style="padding:8px 10px;font-size:14px;margin-bottom:0;background:var(--card);" />' +
