@@ -1416,6 +1416,7 @@ body.dark .vkbd-key.wide { background: #334155; }
     }
     let openTplCardMenuId = null;
     let routineWheelTimers = {};
+    let routineProgrammaticScroll = false;
 
     document.addEventListener('click', (e) => {
       if (openTplCardMenuId !== null) {
@@ -1570,6 +1571,7 @@ body.dark .vkbd-key.wide { background: #334155; }
         '</div>';
       }).join('');
 
+      routineProgrammaticScroll = true;
       woBuilderDraft.items.forEach((it, idx) => {
         const wheel = document.getElementById('routineWheel_' + idx);
         if (!wheel) return;
@@ -1582,7 +1584,9 @@ body.dark .vkbd-key.wide { background: #334155; }
         }, { passive: true });
 
         wheel.addEventListener('scroll', () => {
+          if (routineProgrammaticScroll) return;
           expandRoutineWheel(wheel);
+
           const liveIdx = Math.max(0, Math.min(4, Math.round(wheel.scrollTop / 28)));
           const newVal = liveIdx + 1;
           Array.from(wheel.children).forEach((child, cIdx) => {
@@ -1605,6 +1609,7 @@ body.dark .vkbd-key.wide { background: #334155; }
           });
         });
       });
+      setTimeout(() => { routineProgrammaticScroll = false; }, 50);
     }
     function renderWoSets() {
       const box = document.getElementById('wo-sets');
