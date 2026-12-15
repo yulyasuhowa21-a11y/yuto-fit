@@ -1364,7 +1364,7 @@ body.dark .vkbd-key.wide { background: #334155; }
         alert(error.message);
       } else {
         selectedWoDate = new Date();
-        startNewWorkoutDraft(activeWorkoutDraft.templateId || '');
+        startNewWorkoutDraft('');
         await loadList();
         btn.textContent = 'Сохранена ✓';
         setTimeout(() => { if (btn) btn.textContent = 'Сохранить тренировку'; }, 1500);
