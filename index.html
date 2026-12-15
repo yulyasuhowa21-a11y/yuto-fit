@@ -1473,10 +1473,6 @@ body.dark .vkbd-key.wide { background: #334155; }
       }).join('');
 
    const hintHtml = '<div style="text-align:center;color:var(--muted);font-size:13px;line-height:1.4;margin:-2px 4px 10px;">Выбери комплекс из списка или составь свою тренировку</div>';
-      const hintHtml = showHint
-        ? '<div style="text-align:center;color:var(--muted);font-size:13px;line-height:1.4;margin:-2px 4px 10px;">Выбери комплекс из списка или составь свою тренировку</div>'
-        : '';
-
               const selectorRowHtml = isCustom
         ? `<div style="display:flex;flex-direction:column;gap:8px;margin-bottom:10px;">
             <div class="wo-tpl-slot"><div id="woTplWheel" class="wo-tpl-wheel">${wheelItemsHtml}</div></div>
