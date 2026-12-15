@@ -2018,26 +2018,39 @@ body.dark .vkbd-key.wide { background: #334155; }
       }
 
       box.innerHTML = parsedWorkoutSessions.map(s => {
-        let totalKg = 0, totalMin = 0;
-        (s.items || []).forEach(it => {
-          const v = calcItemVolume(it);
-          if (v.unit === 'кг') totalKg += v.val;
-          if (v.unit === 'мин') totalMin += v.val;
-        });
-        const meta = [`${(s.items || []).length} упр.`];
-        if (totalKg > 0) meta.push(`${Math.round(totalKg)} кг`);
-        if (totalMin > 0) meta.push(`${totalMin} мин`);
-        const names = (s.items || []).map(i => i.name).join(' · ');
+        const rowsHtml = (s.items || []).map(it => {
+          let rightTxt = '';
+          if (it.type === 'video') {
+            rightTxt = it.duration ? `${it.duration} мин` : 'Видео';
+          } else {
+            const vol = calcItemVolume(it);
+            const validSets = (it.sets || []).filter(st => (parseFloat(st.w) || 0) > 0 || (parseFloat(st.r) || 0) > 0);
+            const sideTag = it.sideMul === 2 ? ' (×2)' : '';
+            let setsStr = '';
+            if (validSets.length) {
+              setsStr = it.type === 'strength'
+                ? validSets.map(st => `${st.w || 0} кг × ${st.r || 0}`).join(', ') + sideTag
+                : validSets.map(st => `${st.r || 0}`).join(', ') + sideTag;
+            }
+            const volStr = vol.val > 0 ? `${vol.val} ${vol.unit}` : '';
+            rightTxt = [setsStr, volStr].filter(Boolean).join(' · ') || '—';
+          }
 
-        return `<div class="ci-item" style="height:92px;" onclick="openWoDetailModal('${s.id}')">
-          <div class="ci-info">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-              <b style="font-size:15px;color:var(--accent);">${fmtCiDate(s.created_at)}</b>
-              <span class="wo-pill">${s.title}</span>
+          return '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;">' +
+            '<span style="font-size:13px;color:var(--text);font-weight:500;">' + it.name + '</span>' +
+            '<span style="font-size:11.5px;color:var(--muted);text-align:right;">' + rightTxt + '</span>' +
+            '</div>';
+        }).join('');
+
+        return `<div class="ci-item" style="height:auto;align-items:stretch;flex-direction:column;gap:8px;padding:12px;" onclick="openWoDetailModal('${s.id}')">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+              <b style="font-size:15px;color:var(--accent);white-space:nowrap;">${fmtCiDate(s.created_at)}</b>
+              <span class="wo-pill" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${s.title}</span>
             </div>
-            <div class="ci-metrics-line">${meta.join(' · ')} — ${names}</div>
+            <span style="color:var(--accent);font-size:20px;font-weight:700;line-height:1;flex-shrink:0;">›</span>
           </div>
-          <span style="color:var(--accent);font-size:20px;font-weight:700;padding-left:4px;">›</span>
+          <div style="display:flex;flex-direction:column;gap:5px;">${rowsHtml}</div>
         </div>`;
       }).join('');
     }
