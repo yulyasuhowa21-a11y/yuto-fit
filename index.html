@@ -2363,10 +2363,10 @@ body.dark .vkbd-key.wide { background: #334155; }
    openWoSubTab('session', document.getElementById('woSubBtnSession'));
  }
     }
-      function pickCiDay(day) {
-   const picked = new Date(calViewYear, calViewMonth, day, 0, 0, 0, 0);
-   const todayStart = startOfLocalDay(new Date()).getTime();
-   const isFuture = picked.getTime() > todayStart;
+    function pickCiDay(day) {
+      const picked = new Date(calViewYear, calViewMonth, day, 0, 0, 0, 0);
+      const todayStart = startOfLocalDay(new Date()).getTime();
+      const isFuture = picked.getTime() > todayStart;
 
       if (calMode === 'checkin') {
         if (isFuture) {
@@ -2375,14 +2375,13 @@ body.dark .vkbd-key.wide { background: #334155; }
         }
         selectedCiDate = picked;
         updateCiDateLabel();
-     } else if (calMode === 'workout') {
-   if (isFuture) {
-     openPlanCiModal(getDateKey(picked), 'workout');
-     return;
-   }
-   selectedWoDate = picked;
-   renderWoSession();
- }
+      } else if (calMode === 'workout') {
+        if (isFuture) {
+          openPlanCiModal(getDateKey(picked), 'workout');
+          return;
+        }
+        selectedWoDate = picked;
+        renderWoSession();
       } else {
         const k = getDateKey(picked);
         const foundIdx = allCheckins.findIndex(c => getDateKey(new Date(c.created_at)) === k);
@@ -2420,8 +2419,8 @@ body.dark .vkbd-key.wide { background: #334155; }
 
     function renderCiCal(smoothWheel) {
       const nowInit = new Date();
-     if (calMode !== 'checkin' && calMode !== 'workout' && calViewYear === nowInit.getFullYear() && calViewMonth > nowInit.getMonth()) {
-  calViewMonth = nowInit.getMonth();
+      if (calMode !== 'checkin' && calMode !== 'workout' && calViewYear === nowInit.getFullYear() && calViewMonth > nowInit.getMonth()) {
+        calViewMonth = nowInit.getMonth();
       }
       syncCalWheels(!!smoothWheel);
       const grid = document.getElementById('ciCalGrid');
@@ -2439,7 +2438,7 @@ body.dark .vkbd-key.wide { background: #334155; }
 
       const daysInMonth = new Date(calViewYear, calViewMonth + 1, 0).getDate();
       const now = new Date();
-   const todayStart = startOfLocalDay(now).getTime();
+      const todayStart = startOfLocalDay(now).getTime();
       const todayKey = getDateKey(now);
 
       let selKey = (calMode === 'workout') ? getDateKey(selectedWoDate) : getDateKey(selectedCiDate);
@@ -2455,9 +2454,9 @@ body.dark .vkbd-key.wide { background: #334155; }
       const maxY = getCalMaxYear();
       const nextBtn = document.getElementById('calNextBtn');
       if (nextBtn) {
-      nextBtn.disabled = (calMode === 'checkin' || calMode === 'workout')
-  ? (calViewYear >= maxY && calViewMonth === 11)
-  : ((calViewYear > now.getFullYear()) || (calViewYear === now.getFullYear() && calViewMonth >= now.getMonth()));
+        nextBtn.disabled = (calMode === 'checkin' || calMode === 'workout')
+          ? (calViewYear >= maxY && calViewMonth === 11)
+          : ((calViewYear > now.getFullYear()) || (calViewYear === now.getFullYear() && calViewMonth >= now.getMonth()));
       }
 
       const todayBtn = document.getElementById('ciTodayBtn');
@@ -2480,14 +2479,19 @@ body.dark .vkbd-key.wide { background: #334155; }
       const safeWorkouts = Array.isArray(allWorkouts) ? allWorkouts : new Array();
       const woDays = new Set(safeWorkouts.map(w => getDateKey(new Date(w.created_at))));
       const activeDoneSet = (calMode === 'workout') ? woDays : ciDays;
+      const woPlannedSet = new Set((plannedWorkoutDates || []).map(p => typeof p === 'string' ? p : p.date));
 
       for (let d = 1; d <= daysInMonth; d++) {
-        const woPlannedSet = new Set((plannedWorkoutDates || []).map(p => typeof p === 'string' ? p : p.date));
-const isPlanned = isFuture && ((calMode === 'checkin' && plannedSet.has(k)) || (calMode === 'workout' && woPlannedSet.has(k)));
-const isSel = k === selKey;
-const isTakenOther = (calMode !== 'checkin' && calMode !== 'workout' && k === otherColKey);
-const isDisabled = (calMode === 'checkin' || calMode === 'workout') ? false : (!isDone || isTakenOther);
-const cls = ['cal-day', isToday ? 'today' : '', isDone ? 'done' : '', isPlanned ? 'planned' : '', (isFuture && (calMode === 'checkin' || calMode === 'workout')) ? 'future' : '', isSel ? 'selected' : ''].filter(Boolean).join(' ');
+        const dObj = new Date(calViewYear, calViewMonth, d);
+        const k = getDateKey(dObj);
+        const isFuture = dObj.getTime() > todayStart;
+        const isToday = k === todayKey;
+        const isDone = activeDoneSet.has(k);
+        const isPlanned = isFuture && ((calMode === 'checkin' && plannedSet.has(k)) || (calMode === 'workout' && woPlannedSet.has(k)));
+        const isSel = k === selKey;
+        const isTakenOther = (calMode !== 'checkin' && calMode !== 'workout' && k === otherColKey);
+        const isDisabled = (calMode === 'checkin' || calMode === 'workout') ? false : (!isDone || isTakenOther);
+        const cls = ['cal-day', isToday ? 'today' : '', isDone ? 'done' : '', isPlanned ? 'planned' : '', (isFuture && (calMode === 'checkin' || calMode === 'workout')) ? 'future' : '', isSel ? 'selected' : ''].filter(Boolean).join(' ');
         html += `<button type="button" class="${cls}" ${isDisabled ? 'disabled' : `onclick="pickCiDay(${d})"`}>${d}</button>`;
       }
       grid.innerHTML = html;
