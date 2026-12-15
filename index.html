@@ -827,7 +827,7 @@ body.dark .vkbd-key.wide { background: #334155; }
       <div class="routine-modal-header">
         <div class="routine-modal-top">
           <h3 id="woBuilderTitle">Новый комплекс</h3>
-          <button type="button" class="routine-close-btn" onclick="closeWoBuilder()" aria-label="Закрыть">×</button>
+          <button type="button" class="routine-close-btn" onclick="onWoBuilderCloseClick()" aria-label="Закрыть">×</button>
         </div>
         <input type="text" id="woBuilderNameInput" class="routine-name-input" placeholder="Название комплекса" oninput="if(woBuilderDraft) woBuilderDraft.title=this.value" />
       </div>
@@ -838,7 +838,7 @@ body.dark .vkbd-key.wide { background: #334155; }
       </div>
 
       <div class="routine-modal-footer">
-        <button type="button" class="t-opt" onclick="closeWoBuilder()">Отмена</button>
+        <button type="button" class="t-opt" onclick="closeWoBuilder(true)">Отмена</button>
         <button type="button" class="primary" style="padding:10px;" onclick="saveWoBuilder()">Сохранить</button>
       </div>
     </div>
@@ -1435,6 +1435,7 @@ body.dark .vkbd-key.wide { background: #334155; }
     let openTplCardMenuId = null;
     let routineWheelTimers = {};
     let routineProgrammaticScroll = false;
+    let returnToTplViewId = null;
 
     document.addEventListener('click', (e) => {
       if (openTplCardMenuId !== null) {
@@ -1461,8 +1462,9 @@ body.dark .vkbd-key.wide { background: #334155; }
       }, 950);
     }
 
-    function openWoBuilder(editId) {
+     function openWoBuilder(editId, fromView) {
       openTplCardMenuId = null;
+      returnToTplViewId = (editId && fromView) ? editId : null;
       const titleEl = document.getElementById('woBuilderTitle');
       const nameInp = document.getElementById('woBuilderNameInput');
 
@@ -1487,10 +1489,24 @@ body.dark .vkbd-key.wide { background: #334155; }
       document.getElementById('woBuilderModal').classList.remove('hide');
     }
 
-    function closeWoBuilder() {
+    function closeWoBuilder(reopenView) {
       if (window.closeTextKeyboard) window.closeTextKeyboard();
       woBuilderOpen = false;
       document.getElementById('woBuilderModal').classList.add('hide');
+      const backId = returnToTplViewId;
+      returnToTplViewId = null;
+      if (reopenView && backId) {
+        openWoTplView(backId);
+      }
+    }
+
+    function onWoBuilderCloseClick() {
+      if (returnToTplViewId) {
+        if (window.closeTextKeyboard) window.closeTextKeyboard();
+        document.getElementById('editExitConfirmModal').classList.remove('hide');
+      } else {
+        closeWoBuilder(false);
+      }
     }
 
     function addWoBuilderItem() {
@@ -1524,7 +1540,7 @@ body.dark .vkbd-key.wide { background: #334155; }
       else woTemplates.push(woBuilderDraft);
 
       saveWoTemplates();
-      closeWoBuilder();
+      closeWoBuilder(true);
       renderWoSets();
       renderWoSession();
     }
@@ -1664,10 +1680,10 @@ body.dark .vkbd-key.wide { background: #334155; }
         deleteWoTemplate(targetId);
       };
 
-      document.getElementById('woTplViewEditBtn').onclick = () => {
+        document.getElementById('woTplViewEditBtn').onclick = () => {
         const targetId = viewingTplId;
         closeWoTplView();
-        openWoBuilder(targetId);
+        openWoBuilder(targetId, true);
       };
 
       document.getElementById('woTplViewStartBtn').onclick = () => {
@@ -2849,9 +2865,13 @@ updatePlanBell();
       document.getElementById('editExitConfirmModal').classList.add('hide');
     }
 
-    function execConfirmedEditExit() {
+     function execConfirmedEditExit() {
       closeEditExitConfirmModal();
-      closeCiDetailModal();
+      if (woBuilderOpen) {
+        closeWoBuilder(false);
+      } else {
+        closeCiDetailModal();
+      }
     }
      function enterCiEditMode() {
       const c = allCheckins.find(item => item.id === detailCiId);
