@@ -1394,11 +1394,41 @@ body.dark .vkbd-key.wide { background: #334155; }
       if (!setsStr) return `Прошлый раз${noteStr}`;
       return `Прошлый раз: ${setsStr}${volStr}${noteStr}`;
     }
+        let woTplWheelTimer = null;
+    let woTplProgrammaticScroll = false;
+    let openTplCardMenuId = null;
+    let routineWheelTimers = {};
+    let routineProgrammaticScroll = false;
+    let returnToTplViewId = null;
+       let woTplWheelTimer = null;
+    let woTplProgrammaticScroll = false;
+    let openTplCardMenuId = null;
+    let routineWheelTimers = {};
+    let routineProgrammaticScroll = false;
+    let returnToTplViewId = null;
+    let woWheelTouching = false;
+
+    document.addEventListener('touchstart', (e) => {
+      if (e.target.closest && (e.target.closest('.wo-tpl-wheel') || e.target.closest('.routine-wheel'))) {
+        woWheelTouching = true;
+      }
+    }, { passive: true });
+
+    document.addEventListener('touchend', () => {
+      if (!woWheelTouching) return;
+      woWheelTouching = false;
+      const openWo = document.querySelector('.wo-tpl-wheel.expanded');
+      if (openWo) expandWoTplWheel(openWo);
+      const openRt = document.querySelector('.routine-wheel.expanded');
+      if (openRt) expandRoutineWheel(openRt);
+    }, { passive: true });
+
     function expandWoTplWheel(el) {
       if (!el) return;
       el.classList.add('expanded');
       clearTimeout(woTplWheelTimer);
       woTplWheelTimer = setTimeout(() => {
+        if (woWheelTouching) return;
         el.classList.remove('expanded');
       }, 950);
     }
@@ -1575,7 +1605,7 @@ body.dark .vkbd-key.wide { background: #334155; }
         });
       }
     });
-    function expandRoutineWheel(el) {
+     function expandRoutineWheel(el) {
       if (!el) return;
       document.querySelectorAll('.routine-wheel.expanded').forEach(w => {
         if (w !== el) w.classList.remove('expanded');
@@ -1583,6 +1613,7 @@ body.dark .vkbd-key.wide { background: #334155; }
       el.classList.add('expanded');
       clearTimeout(routineWheelTimers[el.id]);
       routineWheelTimers[el.id] = setTimeout(() => {
+        if (woWheelTouching) return;
         el.classList.remove('expanded');
       }, 950);
     }
