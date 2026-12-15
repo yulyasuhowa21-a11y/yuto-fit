@@ -815,12 +815,12 @@ body.dark .vkbd-key.wide { background: #334155; }
       </div>
     </div>
   </div>
-  <div id="planWoPickTplModal" class="modal-bg hide" style="z-index:112;padding:14px;" onpointerdown="if(event.target===this){event.preventDefault();event.stopPropagation();closePlanWoPickTplModal();}">
+  <div id="planWoPickTplModal" class="modal-bg hide" style="z-index:112;padding:14px;" onpointerdown="if(event.target===this){event.preventDefault();event.stopPropagation();onPlanWoPickTplCloseClick();}">
     <div class="routine-modal-box" style="max-width:420px;max-height:80dvh;">
       <div class="routine-modal-header" style="padding-bottom:10px;">
         <div class="routine-modal-top" style="margin-bottom:0;">
           <h3>Выбери комплекс</h3>
-          <button type="button" class="routine-close-btn" onclick="closePlanWoPickTplModal()" aria-label="Закрыть">×</button>
+          <button type="button" class="routine-close-btn" onclick="onPlanWoPickTplCloseClick()" aria-label="Закрыть">×</button>
         </div>
       </div>
       <div id="planWoPickTplList" class="routine-exercises-scroll" style="gap:10px;"></div>
@@ -2222,6 +2222,9 @@ body.dark .vkbd-key.wide { background: #334155; }
       selectedPlanTplId = null;
       document.getElementById('planWoPickTplModal').classList.add('hide');
     }
+        function onPlanWoPickTplCloseClick() {
+      document.getElementById('editExitConfirmModal').classList.remove('hide');
+    }
 
     function execPlanWoChoice(tplId) {
       closePlanWoPickTplModal();
@@ -3080,9 +3083,12 @@ updatePlanBell();
       document.getElementById('editExitConfirmModal').classList.add('hide');
     }
 
-     function execConfirmedEditExit() {
+        function execConfirmedEditExit() {
       closeEditExitConfirmModal();
-      if (woBuilderOpen) {
+      const pickTplModal = document.getElementById('planWoPickTplModal');
+      if (pickTplModal && !pickTplModal.classList.contains('hide')) {
+        closePlanCiModal();
+      } else if (woBuilderOpen) {
         closeWoBuilder(false);
       } else {
         closeCiDetailModal();
