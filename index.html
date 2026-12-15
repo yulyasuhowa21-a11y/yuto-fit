@@ -1910,12 +1910,12 @@ body.dark .vkbd-key.wide { background: #334155; }
     let calViewMonth = selectedCiDate.getMonth();
     const CAL_MONTHS = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
 
-    function updateCiDateLabel() {
+       function updateCiDateLabel() {
       const el = document.getElementById('ciDateText');
       if (!el) return;
       const now = new Date();
       const isToday = getDateKey(selectedCiDate) === getDateKey(now);
-      const formatted = selectedCiDate.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short', year: 'numeric' });
+      const formatted = selectedCiDate.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short', year: 'numeric' }).replace(/\s*г\.?$/i, '');
       el.textContent = isToday ? `Сегодня (${formatted})` : formatted;
     }
 
