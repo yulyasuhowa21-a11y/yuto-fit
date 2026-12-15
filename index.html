@@ -127,6 +127,8 @@
     .wo-pill { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 6px; background: var(--card); border: 1px solid var(--border); font-size: 11.5px; font-weight: 600; color: var(--text); }
     .ci-item { display: flex; align-items: center; gap: 12px; height: 112px; padding: 10px 12px; background: var(--bg); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 10px; cursor: pointer; }
     .ci-item:last-child { margin-bottom: 0; }
+    .tpl-card-drag { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease; }
+    .tpl-card-drag.is-dragging { opacity: 0.92; transform: scale(1.02); box-shadow: 0 10px 24px rgba(15, 23, 42, 0.18); border-color: var(--accent); position: relative; z-index: 20; }
     .ci-thumb { width: 50px; height: 88px; border-radius: 8px; background: var(--bg); border: 1px solid var(--border); flex-shrink: 0; overflow: hidden; display: flex; align-items: center; justify-content: center; color: var(--muted); }
     .ci-thumb img { width: 100%; height: 100%; object-fit: cover; }
     .ci-info { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 4px; }
@@ -762,10 +764,10 @@ body.dark .vkbd-key.wide { background: #334155; }
       </div>
     </div>
   </div>
-  <div id="deleteConfirmModal" class="modal-bg hide" style="z-index:100;" onpointerdown="if(event.target===this){event.preventDefault();event.stopPropagation();closeDeleteConfirmModal();}">
+   <div id="deleteConfirmModal" class="modal-bg hide" style="z-index:115;" onpointerdown="if(event.target===this){event.preventDefault();event.stopPropagation();closeDeleteConfirmModal();}">
     <div class="modal-card" style="padding:20px;max-width:320px;text-align:center;">
       <div style="font-size:17px;font-weight:700;margin-bottom:8px;color:var(--text);">Подтвердите удаление</div>
-      <p style="font-size:13.5px;color:var(--muted);line-height:1.45;margin:0 0 18px;">Вы действительно хотите удалить этот замер из хронологии?</p>
+      <p id="deleteConfirmText" style="font-size:13.5px;color:var(--muted);line-height:1.45;margin:0 0 18px;">Вы действительно хотите удалить этот замер из хронологии?</p>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
         <button type="button" class="t-opt" onclick="closeDeleteConfirmModal()">Отмена</button>
         <button type="button" class="primary" style="padding:10px;" onclick="execConfirmedDelete()">Удалить</button>
@@ -1701,6 +1703,83 @@ body.dark .vkbd-key.wide { background: #334155; }
       document.getElementById('woTplViewModal').classList.add('hide');
     }
 
+       let tplJustDragged = false;
+
+    function initWoSetsReorder() {
+      const wrap = document.getElementById('woTplListWrap');
+      if (!wrap) return;
+      let holdTimer = null;
+      let dragEl = null;
+      let dragId = null;
+      let startX = 0, startY = 0;
+
+      const clearHold = () => {
+        if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
+      };
+
+      wrap.querySelectorAll('.tpl-card-drag').forEach(card => {
+        card.addEventListener('pointerdown', (e) => {
+          if (e.button && e.button !== 0) return;
+          startX = e.clientX;
+          startY = e.clientY;
+          clearHold();
+          holdTimer = setTimeout(() => {
+            dragEl = card;
+            dragId = card.dataset.id;
+            tplJustDragged = true;
+            card.classList.add('is-dragging');
+            try { card.setPointerCapture(e.pointerId); } catch (err) {}
+            if (navigator.vibrate) navigator.vibrate(25);
+          }, 350);
+        });
+
+        card.addEventListener('pointermove', (e) => {
+          if (!dragEl) {
+            if (Math.hypot(e.clientX - startX, e.clientY - startY) > 8) clearHold();
+            return;
+          }
+          e.preventDefault();
+          const dy = e.clientY - startY;
+          dragEl.style.transform = `translateY(${dy}px) scale(1.02)`;
+
+          const siblings = Array.from(wrap.querySelectorAll('.tpl-card-drag'));
+          for (const other of siblings) {
+            if (other === dragEl) continue;
+            const rect = other.getBoundingClientRect();
+            const mid = rect.top + rect.height / 2;
+            if (e.clientY < mid && dragEl.compareDocumentPosition(other) & Node.DOCUMENT_POSITION_PRECEDING) {
+              wrap.insertBefore(dragEl, other);
+              startY = e.clientY;
+              dragEl.style.transform = 'scale(1.02)';
+              break;
+            } else if (e.clientY > mid && dragEl.compareDocumentPosition(other) & Node.DOCUMENT_POSITION_FOLLOWING) {
+              wrap.insertBefore(dragEl, other.nextSibling);
+              startY = e.clientY;
+              dragEl.style.transform = 'scale(1.02)';
+              break;
+            }
+          }
+        });
+
+        const endDrag = () => {
+          clearHold();
+          if (!dragEl) return;
+          dragEl.classList.remove('is-dragging');
+          dragEl.style.transform = '';
+          const newOrderIds = Array.from(wrap.querySelectorAll('.tpl-card-drag')).map(el => el.dataset.id);
+          woTemplates.sort((a, b) => newOrderIds.indexOf(a.id) - newOrderIds.indexOf(b.id));
+          saveWoTemplates();
+          dragEl = null;
+          dragId = null;
+          setTimeout(() => { tplJustDragged = false; }, 120);
+          renderWoSession();
+        };
+
+        card.addEventListener('pointerup', endDrag);
+        card.addEventListener('pointercancel', endDrag);
+      });
+    }
+
     function renderWoSets() {
       const box = document.getElementById('wo-sets');
       if (!box) return;
@@ -1722,8 +1801,8 @@ body.dark .vkbd-key.wide { background: #334155; }
           .map(i => i.name + (i.targetSets ? ' (' + i.targetSets + ' подх.)' : ''))
           .join(' · ');
 
-        return '<div class="ci-item" style="height:auto;min-height:74px;" ' +
-          'onclick="openWoTplView(\'' + t.id + '\')">' +
+        return '<div class="ci-item tpl-card-drag" data-id="' + t.id + '" style="height:auto;min-height:74px;" ' +
+          'onclick="if(!tplJustDragged) openWoTplView(\'' + t.id + '\')">' +
           '<div class="ci-info">' +
           '<b style="font-size:15px;color:var(--accent);">' + t.title + '</b>' +
           '<div class="ci-metrics-line">' + summary + '</div>' +
@@ -1736,7 +1815,9 @@ body.dark .vkbd-key.wide { background: #334155; }
         '<div class="ci-date-bar" style="border-color:var(--accent);margin-bottom:10px;" onclick="openWoBuilder(null)">' +
         '<strong style="color:var(--accent);font-size:13.5px;">+ Создать комплекс</strong>' +
         '</div>' +
-        listHtml;
+        '<div id="woTplListWrap">' + listHtml + '</div>';
+
+      initWoSetsReorder();
     }
     function openWoDetailModal(id) {
       const s = parsedWorkoutSessions.find(x => x.id === id);
