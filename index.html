@@ -1190,19 +1190,18 @@ body.dark .vkbd-key.wide { background: #334155; }
       };
     }
 
-    function calcItemVolume(item) {
+      function calcItemVolume(item) {
       if (item.type === 'video') return { val: Number(item.duration) || 0, unit: 'мин' };
-      const mul = (item.type === 'strength' && item.sideMul === 2) ? 2 : 1;
+      const mul = (item.sideMul === 2) ? 2 : 1;
       let sum = 0;
       (item.sets || []).forEach(s => {
         const w = parseFloat(s.w) || 0;
         const r = parseFloat(s.r) || 0;
-        sum += (item.type === 'strength' && w > 0) ? (w * mul * r) : r;
+        sum += (item.type === 'strength' && w > 0) ? (w * mul * r) : (r * mul);
       });
       const hasWeights = item.type === 'strength' && sum > 0 && (item.sets || []).some(s => parseFloat(s.w) > 0);
-      return { val: Math.round(sum * 10) / 10, unit: hasWeights ? 'кг' : 'повт.' };
+      return { val: Math.round(sum * 10) / 10, unit: hasWeights ? 'кг' : 'повторений' };
     }
-
     function getLastMatchingItem(name, templateId) {
       const norm = String(name || '').trim().toLowerCase();
       if (!norm) return null;
@@ -1371,25 +1370,30 @@ body.dark .vkbd-key.wide { background: #334155; }
       alert('Живой режим тренировки скоро будет готов!');
     }
 
-        function formatPrevSummary(prev, prevVol) {
+      function formatPrevSummary(prev, prevVol) {
       if (!prev) return '';
       if (prev.type === 'video') {
-        return `Прошлый раз: ${prev.duration || '—'} мин${prev.note ? ' · ' + prev.note : ''}`;
+        return `Прошлый раз: ${prev.duration || '—'} мин${prev.note ? ' — «' + prev.note + '»' : ''}`;
       }
-      const list = (prev.sets || []).map(s => {
+      const validSets = (prev.sets || []).filter(s => (parseFloat(s.w) || 0) > 0 || (parseFloat(s.r) || 0) > 0);
+      const sideTag = prev.sideMul === 2 ? ' (×2)' : '';
+      let setsStr = '';
+
+      if (validSets.length) {
         if (prev.type === 'strength') {
-          const wStr = `${s.w || 0}${prev.sideMul === 2 ? '+' + s.w : ''}`;
-          return `${wStr}×${s.r || 0}`;
+          setsStr = validSets.map(s => `${s.w || 0} кг × ${s.r || 0}`).join(', ') + sideTag;
+        } else {
+          setsStr = validSets.map(s => `${s.r || 0}`).join(', ') + sideTag;
         }
-        return `${s.r || 0}`;
-      }).join(' / ');
+      }
+
+      const volStr = (prevVol && prevVol.val > 0) ? ` · всего ${prevVol.val} ${prevVol.unit}` : '';
       const noteStr = prev.note ? ` — «${prev.note}»` : '';
-      return `Прошлый раз: ${list} | ${prevVol.val}${noteStr}`;
+
+      if (!setsStr && !noteStr) return '';
+      if (!setsStr) return `Прошлый раз${noteStr}`;
+      return `Прошлый раз: ${setsStr}${volStr}${noteStr}`;
     }
-
-     let woTplWheelTimer = null;
-    let woTplProgrammaticScroll = false;
-
     function expandWoTplWheel(el) {
       if (!el) return;
       el.classList.add('expanded');
