@@ -938,6 +938,7 @@ body.dark .vkbd-key.wide { background: #334155; }
     </div>
   </div>
    <div id="numpad-box"></div>
+  <div id="np-caret"></div>
   <div id="vkbd-box"></div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
@@ -3640,10 +3641,42 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
     }
     renderPhotoGrid();
     
-         (function initCustomNumpad() {
+    (function initCustomNumpad() {
       const box = document.getElementById('numpad-box');
       if (!box) return;
       let activeField = null;
+      const caretEl = document.getElementById('np-caret');
+
+      function updateNumpadCaret() {
+        if (!caretEl || !activeField || box.style.display !== 'block') {
+          if (caretEl) caretEl.style.display = 'none';
+          return;
+        }
+        const rect = activeField.getBoundingClientRect();
+        if (rect.width === 0 || rect.height === 0) {
+          caretEl.style.display = 'none';
+          return;
+        }
+        const val = String(activeField.value || '');
+        const cs = window.getComputedStyle(activeField);
+        const meas = document.createElement('span');
+        meas.style.cssText = `position:fixed;visibility:hidden;white-space:pre;font:${cs.font};letter-spacing:${cs.letterSpacing};`;
+        meas.textContent = val;
+        document.body.appendChild(meas);
+        const txtW = meas.getBoundingClientRect().width;
+        meas.remove();
+
+        const isCentered = cs.textAlign === 'center';
+        const padLeft = parseFloat(cs.paddingLeft) || 8;
+        let x = isCentered
+          ? (rect.left + rect.width / 2 + txtW / 2 + 1)
+          : (rect.left + padLeft + txtW + 1);
+        x = Math.max(rect.left + 6, Math.min(rect.right - 6, x));
+
+        caretEl.style.left = x + 'px';
+        caretEl.style.top = (rect.top + (rect.height - 18) / 2) + 'px';
+        caretEl.style.display = 'block';
+      }
 
       const grid = document.createElement('div');
       grid.className = 'np-grid';
@@ -3676,7 +3709,6 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
           btn.textContent = k;
         }
 
-        let holdTimer = null;
         btn.addEventListener('pointerdown', (e) => {
           e.preventDefault();
           e.stopPropagation();
@@ -3684,8 +3716,37 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
           let val = String(activeField.value || '');
 
           if (k === 'BACK') {
-            activeField.value = val.slice(0, -1);
-            holdTimer = setTimeout(() => { if (activeField) activeField.value = ''; }, 450);
+            const delDigit = () => {
+              if (!activeField) return;
+              const cur = String(activeField.value || '');
+              activeField.value = cur.slice(0, -1);
+              activeField.dispatchEvent(new Event('input'));
+              updateNumpadCaret();
+            };
+            delDigit();
+            let holdStart = Date.now();
+            let repTimer = null;
+            const startTimer = setTimeout(() => {
+              repTimer = setInterval(() => {
+                if (!activeField) { clearInterval(repTimer); return; }
+                if (Date.now() - holdStart >= 750) {
+                  clearInterval(repTimer);
+                  activeField.value = '';
+                  activeField.dispatchEvent(new Event('input'));
+                  updateNumpadCaret();
+                  return;
+                }
+                delDigit();
+              }, 55);
+            }, 300);
+            const stopDel = () => {
+              clearTimeout(startTimer);
+              if (repTimer) clearInterval(repTimer);
+            };
+            btn.addEventListener('pointerup', stopDel, { once: true });
+            btn.addEventListener('pointercancel', stopDel, { once: true });
+            btn.addEventListener('pointerleave', stopDel, { once: true });
+            return;
           } else if (k === 'PREV' || k === 'NEXT') {
             const pane = activeField.closest('.modal-card, .tab-pane');
             const fields = pane ? Array.from(pane.querySelectorAll('.num-field')) : [];
@@ -3702,25 +3763,24 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
             if (activeField.dataset.decimal === '1' && !val.includes('.')) {
               activeField.value = (val ? val : '0') + '.';
             }
-                   } else {
+          } else {
             if (val === '0' && k !== '.') val = '';
             if (val.length < 6) activeField.value = val + k;
           }
-          if (activeField) activeField.dispatchEvent(new Event('input'));
+          if (activeField) {
+            activeField.dispatchEvent(new Event('input'));
+            updateNumpadCaret();
+          }
         });
-
-        const clearHold = () => { if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; } };
-        btn.addEventListener('pointerup', clearHold);
-        btn.addEventListener('pointercancel', clearHold);
 
         grid.appendChild(btn);
       });
 
       box.appendChild(grid);
 
-            const isTouchDevice = () => window.matchMedia('(pointer: coarse)').matches;
+      const isTouchDevice = () => window.matchMedia('(pointer: coarse)').matches;
 
-           if (!isTouchDevice()) {
+      if (!isTouchDevice()) {
         const fields = Array.from(document.querySelectorAll('.num-field'));
         fields.forEach((el, idx) => {
           el.removeAttribute('readonly');
@@ -3747,7 +3807,7 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
         });
       }
 
-        function openNumpad(inp) {
+      function openNumpad(inp) {
         if (!isTouchDevice()) return;
         if (window.closeTextKeyboard) window.closeTextKeyboard();
         if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
@@ -3762,15 +3822,19 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
         if (modalBg) modalBg.classList.add('kb-open');
         if (subCheckin) subCheckin.classList.add('kb-scroll');
         box.style.display = 'block';
+        updateNumpadCaret();
         setTimeout(() => {
           const container = modalBg ? modalBg.querySelector('.modal-card') : subCheckin;
-          if (!container) return;
-          const rect = activeField.getBoundingClientRect();
-          const kbTop = box.getBoundingClientRect().top;
-          if (rect.bottom > kbTop - 16) {
-            container.scrollBy({ top: rect.bottom - kbTop + 24, behavior: 'smooth' });
+          if (container) {
+            const rect = activeField.getBoundingClientRect();
+            const kbTop = box.getBoundingClientRect().top;
+            if (rect.bottom > kbTop - 16) {
+              container.scrollBy({ top: rect.bottom - kbTop + 24, behavior: 'smooth' });
+            }
           }
+          updateNumpadCaret();
         }, 40);
+        setTimeout(updateNumpadCaret, 260);
       }
 
       function closeNumpad() {
@@ -3781,7 +3845,10 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
         document.querySelectorAll('#wo-session.kb-scroll, #wo-sets.kb-scroll').forEach(el => el.classList.remove('kb-scroll'));
         activeField = null;
         box.style.display = 'none';
+        if (caretEl) caretEl.style.display = 'none';
       }
+
+      window.addEventListener('scroll', updateNumpadCaret, true);
 
       document.addEventListener('click', (e) => {
         if (!isTouchDevice()) return;
@@ -3794,6 +3861,7 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
         }
       });
     })();
+
         (function initFitTextKeyboard() {
       const box = document.getElementById('vkbd-box');
       if (!box) return;
