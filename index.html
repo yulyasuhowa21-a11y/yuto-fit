@@ -4938,12 +4938,6 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
         if (badge && latest.created_at) {
           badge.innerHTML = `<span style="padding:4px 10px;border-radius:8px;background:color-mix(in srgb, var(--card) 82%, transparent);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid var(--border);font-size:11.5px;font-weight:600;color:var(--muted);">Замер от ${fmtCiDate(latest.created_at)}</span>`;
         }
-          const list = AVATAR_BODY_TYPES[g] || [];
-          const btObj = list.find(x => x.id === avatarPrefs.bodyType) || list[0];
-          const pillStyle = 'padding:4px 9px;border-radius:8px;background:color-mix(in srgb, var(--card) 82%, transparent);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid var(--border);font-size:11px;font-weight:600;color:var(--text);';
-          const srcLabel = latest.created_at ? `Замер · ${fmtCiDate(latest.created_at)}` : 'Базовые пропорции';
-          badge.innerHTML = `<span style="${pillStyle}">${hVal} см · ${btObj ? btObj.label : ''}</span><span style="${pillStyle};color:var(--muted);font-weight:500;">${srcLabel}</span>`;
-        }
       };
 
       if (avStudyPackScene) {
