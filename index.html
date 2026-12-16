@@ -2304,7 +2304,8 @@ body.dark .vkbd-key.wide { background: #334155; }
       document.getElementById('ciCalModal').classList.remove('hide');
       renderCiCal(false);
     }
-    function closeCiCalModal() {
+       function closeCiCalModal() {
+      markModalClosed();
       document.getElementById('ciCalModal').classList.add('hide');
     }
 
@@ -2447,7 +2448,8 @@ body.dark .vkbd-key.wide { background: #334155; }
       renderCiCal(false);
     }
 
-    function closePlanCiModal() {
+      function closePlanCiModal() {
+      markModalClosed();
       closePlanWoPickTplModal();
       document.getElementById('planCiModal').classList.add('hide');
       pendingPlanKey = null;
@@ -2627,7 +2629,8 @@ body.dark .vkbd-key.wide { background: #334155; }
       fitPlanNoticeModalHeight();
     }
 
-    function closePlanNoticeModal() {
+     function closePlanNoticeModal() {
+      markModalClosed();
       document.getElementById('planNoticeModal').classList.add('hide');
     }
 
@@ -3263,8 +3266,8 @@ updatePlanBell();
 
        let ciModalClosedAt = 0;
 
-    function openCiDetailModal(id) {
-      if (Date.now() - ciModalClosedAt < 350) return;
+     function openCiDetailModal(id) {
+      if (Date.now() - Math.max(ciModalClosedAt, lastModalClosedAt) < 380) return;
       detailCiId = id;
       detailEditMode = false;
       renderCiDetailModal();
@@ -3273,6 +3276,7 @@ updatePlanBell();
 
     function closeCiDetailModal() {
       ciModalClosedAt = Date.now();
+      markModalClosed();
       document.getElementById('ciDetailModal').classList.add('hide');
       detailCiId = null;
       detailEditMode = false;
@@ -3285,10 +3289,10 @@ updatePlanBell();
       }
     }
 
-    function closeEditExitConfirmModal() {
+     function closeEditExitConfirmModal() {
+      markModalClosed();
       document.getElementById('editExitConfirmModal').classList.add('hide');
     }
-
         function execConfirmedEditExit() {
       closeEditExitConfirmModal();
       const pickTplModal = document.getElementById('planWoPickTplModal');
@@ -3535,12 +3539,12 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
     }
 
     function closeDeleteConfirmModal() {
+      markModalClosed();
       document.getElementById('deleteConfirmModal').classList.add('hide');
       pendingDeleteCiId = null;
       pendingDeleteTplId = null;
       pendingDeleteWoId = null;
     }
-
     async function execConfirmedDelete() {
       const ciId = pendingDeleteCiId;
       const tplId = pendingDeleteTplId;
