@@ -4534,18 +4534,18 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
       const baseBic   = isFem ? 25 : 34;
       const baseNeck  = isFem ? 31 : 38;
 
-      const bt = avatarPrefs.bodyType;
+        const bt = avatarPrefs.bodyType;
       let shMod = 1, wMod = 1, hMod = 1;
       if (isFem) {
-        if (bt === 'hourglass') { shMod = 1.07; wMod = 0.88; hMod = 1.08; }
-        if (bt === 'pear')      { shMod = 0.90; wMod = 0.93; hMod = 1.16; }
-        if (bt === 'rectangle') { shMod = 0.96; wMod = 1.14; hMod = 0.92; }
-        if (bt === 'inverted')  { shMod = 1.16; wMod = 1.00; hMod = 0.88; }
+        if (bt === 'hourglass') { shMod = 1.04; wMod = 0.92; hMod = 1.05; }
+        if (bt === 'pear')      { shMod = 0.94; wMod = 0.95; hMod = 1.09; }
+        if (bt === 'rectangle') { shMod = 0.98; wMod = 1.08; hMod = 0.95; }
+        if (bt === 'inverted')  { shMod = 1.09; wMod = 1.00; hMod = 0.93; }
       } else {
-        if (bt === 'mesomorph') { shMod = 1.12; wMod = 0.90; hMod = 0.96; }
-        if (bt === 'rectangle') { shMod = 0.96; wMod = 1.12; hMod = 1.00; }
-        if (bt === 'trapezoid') { shMod = 1.18; wMod = 0.94; hMod = 0.94; }
-        if (bt === 'endomorph') { shMod = 1.04; wMod = 1.22; hMod = 1.10; }
+        if (bt === 'mesomorph') { shMod = 1.08; wMod = 0.93; hMod = 0.97; }
+        if (bt === 'rectangle') { shMod = 0.98; wMod = 1.07; hMod = 1.00; }
+        if (bt === 'trapezoid') { shMod = 1.11; wMod = 0.96; hMod = 0.96; }
+        if (bt === 'endomorph') { shMod = 1.03; wMod = 1.12; hMod = 1.06; }
       }
 
       const kChest = ((parseFloat(latest.chest) || baseChest) / baseChest) * shMod;
@@ -4560,6 +4560,10 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
       const smoothStep = (e0, e1, x) => {
         const t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0)));
         return t * t * (3 - 2 * t);
+      };
+      const gauss = (x, mu, sigma) => {
+        const d = (x - mu) / sigma;
+        return Math.exp(-0.5 * d * d);
       };
 
       const isDark = document.body.classList.contains('dark');
@@ -4608,18 +4612,19 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
           const ny = (wy - minY) / spanY;
           const nx = Math.abs(wx - rawCenter.x) / (spanX * 0.5);
 
-          // Мягкая маска руки (0 = корпус, 1 = рука) — полностью исключает полосы на бёдрах
-          const armMask = smoothStep(0.36, 0.50, nx) * smoothStep(0.45, 0.54, ny) * (1 - smoothStep(0.77, 0.85, ny));
+          // Мягкая маска руки с широким плавным переходом в плечо
+          const armMask = smoothStep(0.38, 0.55, nx) * smoothStep(0.44, 0.56, ny) * (1 - smoothStep(0.75, 0.85, ny));
           const kArm = wx >= rawCenter.x ? kBicR : kBicL;
-          const sxArm = 1 + (kArm - 1) * 0.65;
-          const szArm = 1 + (kArm - 1) * 0.85;
+          const sxArm = 1 + (kArm - 1) * 0.60;
+          const szArm = 1 + (kArm - 1) * 0.75;
 
-          const wCalf  = smoothStep(0.06, 0.14, ny) * (1 - smoothStep(0.24, 0.31, ny));
-          const wThigh = smoothStep(0.27, 0.35, ny) * (1 - smoothStep(0.45, 0.51, ny));
-          const wHips  = smoothStep(0.44, 0.51, ny) * (1 - smoothStep(0.56, 0.62, ny));
-          const wWaist = smoothStep(0.56, 0.61, ny) * (1 - smoothStep(0.66, 0.71, ny));
-          const wChest = smoothStep(0.66, 0.72, ny) * (1 - smoothStep(0.79, 0.84, ny));
-          const wNeck  = smoothStep(0.81, 0.84, ny) * (1 - smoothStep(0.87, 0.90, ny));
+          // Широкие перекрывающиеся анатомические зоны (без перетяжек)
+          const wCalf  = gauss(ny, 0.18, 0.065);
+          const wThigh = gauss(ny, 0.37, 0.075);
+          const wHips  = gauss(ny, 0.50, 0.065);
+          const wWaist = gauss(ny, 0.62, 0.055);
+          const wChest = gauss(ny, 0.74, 0.065);
+          const wNeck  = gauss(ny, 0.85, 0.028);
 
           const kZone =
             1 +
@@ -4631,22 +4636,19 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
             (kNeck - 1)  * wNeck;
 
           const sxBody = kZone;
-          const szBody = 1 + (kZone - 1) * 1.08;
+          const szBody = 1 + (kZone - 1) * 1.04;
 
           const sx = sxBody * (1 - armMask) + sxArm * armMask;
           const sz = szBody * (1 - armMask) + szArm * armMask;
 
+          // Бесшовное распределение роста без изломов на поясе и шее
           const dH = hScale - 1;
-          let newNy = ny;
-          if (ny <= 0.53) {
-            newNy = ny * (1 + dH * 1.65);
-          } else if (ny <= 0.86) {
-            const legEnd = 0.53 * (1 + dH * 1.65);
-            newNy = legEnd + (ny - 0.53) * (1 + dH * 1.20);
-          } else {
-            const neckEnd = 0.53 * (1 + dH * 1.65) + 0.33 * (1 + dH * 1.20);
-            newNy = neckEnd + (ny - 0.86);
-          }
+          const legFactor   = 1 - smoothStep(0.46, 0.60, ny);
+          const torsoFactor = smoothStep(0.46, 0.60, ny) * (1 - smoothStep(0.81, 0.89, ny));
+          const scaleAtY    = 1 + dH * (1.55 * legFactor + 1.15 * torsoFactor);
+          const headShift   = dH * (1.55 * 0.53 + 1.15 * 0.32);
+          const headBlend   = smoothStep(0.82, 0.89, ny);
+          const newNy       = (ny * scaleAtY) * (1 - headBlend) + (ny + headShift) * headBlend;
 
           const fx = rawCenter.x + (wx - rawCenter.x) * sx;
           const fy = minY + newNy * spanY;
