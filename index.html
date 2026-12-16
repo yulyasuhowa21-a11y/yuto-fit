@@ -4,14 +4,19 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>YuTo Fit</title>
-    <script>
+   <script>
     (function() {
       var s = document.createElement('script');
       s.src = 'https://cdn.jsdelivr' + '.net/npm/three@0.128.0/build/three.min.js';
       s.onload = function() {
-        if (typeof initOrUpdateAvatar === 'function' && document.getElementById('tab-avatar')?.classList.contains('active')) {
-          initOrUpdateAvatar();
-        }
+        var g = document.createElement('script');
+        g.src = 'https://cdn.jsdelivr' + '.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js';
+        g.onload = function() {
+          if (typeof initOrUpdateAvatar === 'function' && document.getElementById('tab-avatar')?.classList.contains('active')) {
+            initOrUpdateAvatar();
+          }
+        };
+        document.head.appendChild(g);
       };
       document.head.appendChild(s);
     })();
@@ -4486,65 +4491,8 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
       if (!avRoot) return;
       buildAvatarMesh();
     }
-    function buildSmoothLoft(slices, radialSegs, mat) {
-      const rings = slices.length;
-      const positions = [];
-      const uvs = [];
-      const indices = [];
-
-      for (let i = 0; i < rings; i++) {
-        const s = slices[i];
-        const v = i / (rings - 1);
-        for (let j = 0; j <= radialSegs; j++) {
-          const u = j / radialSegs;
-          const theta = u * Math.PI * 2;
-          const cosT = Math.cos(theta);
-          const sinT = Math.sin(theta);
-
-          const sq = s.sq || 2.0;
-          const ax = Math.sign(cosT) * Math.pow(Math.abs(cosT), 2 / sq);
-          const az = Math.sign(sinT) * Math.pow(Math.abs(sinT), 2 / sq);
-
-          let rz = s.rz;
-          if (sinT > 0 && s.front) rz += s.front * Math.pow(sinT, 1.5);
-          if (sinT < 0 && s.back)  rz += s.back * Math.pow(-sinT, 1.4);
-
-          if (sinT > 0.15 && s.bust) {
-            const lobe = Math.pow(Math.sin(Math.abs(cosT) * Math.PI), 1.4) * Math.pow(sinT, 1.6);
-            rz += s.bust * lobe;
-          }
-
-          if (sinT < -0.15 && s.glute) {
-            const lobe = Math.pow(Math.sin(Math.abs(cosT) * Math.PI), 1.3) * Math.pow(-sinT, 1.5);
-            rz += s.glute * lobe;
-          }
-
-          const x = (s.cx || 0) + ax * s.rx;
-          const z = (s.cz || 0) + az * rz;
-          positions.push(x, s.y, z);
-          uvs.push(u, v);
-        }
-      }
-
-      const rowLen = radialSegs + 1;
-      for (let i = 0; i < rings - 1; i++) {
-        for (let j = 0; j < radialSegs; j++) {
-          const a = i * rowLen + j;
-          const b = (i + 1) * rowLen + j;
-          const c = (i + 1) * rowLen + (j + 1);
-          const d = i * rowLen + (j + 1);
-          indices.push(a, b, d);
-          indices.push(b, c, d);
-        }
-      }
-
-      const geo = new THREE.BufferGeometry();
-      geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-      geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
-      geo.setIndex(indices);
-      geo.computeVertexNormals();
-      return new THREE.Mesh(geo, mat);
-    }
+       const avModelCache = {};
+    let avLoadingGender = null;
 
     function fitAvatarToViewport() {
       if (!avCamera || !avRenderer || !avRoot) return;
@@ -4565,35 +4513,26 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
       box.getCenter(center);
 
       const fovRad = (avCamera.fov * Math.PI) / 180;
-      const distV = (size.y * 1.25) / (2 * Math.tan(fovRad / 2));
-      const distH = (size.x * 1.32) / (2 * Math.tan(fovRad / 2) * avCamera.aspect);
-      const dist = Math.max(distV, distH, 1.8);
+      const distV = (size.y * 1.24) / (2 * Math.tan(fovRad / 2));
+      const distH = (size.x * 1.35) / (2 * Math.tan(fovRad / 2) * avCamera.aspect);
+      const dist = Math.max(distV, distH, 1.5);
 
       avCamera.position.set(0, center.y - 0.015, dist);
       avCamera.lookAt(0, center.y - 0.015, 0);
     }
 
-    function buildAvatarMesh() {
-      if (!avScene || typeof THREE === 'undefined') return;
-      if (avRoot) {
-        avScene.remove(avRoot);
-        avRoot = null;
-      }
-
-      const g = getEffectiveGender();
-      const isFem = g === 'female';
+    function applyMorphToModel(model, isFem) {
       const latest = (allCheckins && allCheckins.length) ? allCheckins[0] : {};
       const hVal = Math.max(140, Math.min(210, parseFloat(avatarPrefs.height) || (isFem ? 168 : 178)));
-      const hScale = hVal / 172;
+      const hScale = hVal / (isFem ? 168 : 178);
 
-      const chestCm = parseFloat(latest.chest) || (isFem ? 89 : 102);
-      const waistCm = parseFloat(latest.waist) || (isFem ? 65 : 81);
-      const hipsCm  = parseFloat(latest.hips)  || (isFem ? 95 : 96);
-      const thighCm = parseFloat(latest.thigh) || (isFem ? 53 : 57);
-      const calfCm  = parseFloat(latest.calf)  || (isFem ? 34 : 38);
-      const bicRCm  = parseFloat(latest.bicep_r) || (isFem ? 25 : 34);
-      const bicLCm  = parseFloat(latest.bicep_l) || bicRCm;
-      const neckCm  = parseFloat(latest.neck)  || (isFem ? 31 : 38);
+      const baseChest = isFem ? 89 : 102;
+      const baseWaist = isFem ? 65 : 81;
+      const baseHips  = isFem ? 95 : 96;
+      const baseThigh = isFem ? 53 : 57;
+      const baseCalf  = isFem ? 34 : 38;
+      const baseBic   = isFem ? 25 : 34;
+      const baseNeck  = isFem ? 31 : 38;
 
       const bt = avatarPrefs.bodyType;
       let shMod = 1, wMod = 1, hMod = 1;
@@ -4609,165 +4548,192 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
         if (bt === 'endomorph') { shMod = 1.02; wMod = 1.14; hMod = 1.06; }
       }
 
-      const toR = (cm) => (cm / (2 * Math.PI)) * 0.0112;
-      const rNeck  = toR(neckCm) * 0.88;
-      const rChest = toR(chestCm) * shMod;
-      const rWaist = toR(waistCm) * wMod;
-      const rHips  = toR(hipsCm)  * hMod;
-      const rThigh = toR(thighCm) * 0.94;
-      const rCalf  = toR(calfCm)  * 0.92;
-      const rBicR  = toR(bicRCm)  * 0.86;
-      const rBicL  = toR(bicLCm)  * 0.86;
+      const kChest = ((parseFloat(latest.chest) || baseChest) / baseChest) * shMod;
+      const kWaist = ((parseFloat(latest.waist) || baseWaist) / baseWaist) * wMod;
+      const kHips  = ((parseFloat(latest.hips)  || baseHips)  / baseHips)  * hMod;
+      const kThigh = (parseFloat(latest.thigh) || baseThigh) / baseThigh;
+      const kCalf  = (parseFloat(latest.calf)  || baseCalf)  / baseCalf;
+      const kBicR  = (parseFloat(latest.bicep_r) || baseBic) / baseBic;
+      const kBicL  = (parseFloat(latest.bicep_l) || parseFloat(latest.bicep_r) || baseBic) / baseBic;
+      const kNeck  = (parseFloat(latest.neck)  || baseNeck)  / baseNeck;
+
+      const smoothStep = (e0, e1, x) => {
+        const t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0)));
+        return t * t * (3 - 2 * t);
+      };
 
       const isDark = document.body.classList.contains('dark');
-      const mat = new THREE.MeshStandardMaterial({
+      const studioMat = new THREE.MeshStandardMaterial({
         color: isDark ? 0xd8d3cb : 0xe3dcd2,
-        roughness: 0.62,
-        metalness: 0.02
+        roughness: 0.58,
+        metalness: 0.03
       });
 
-      avRoot = new THREE.Group();
+      const rawBox = new THREE.Box3().setFromObject(model);
+      const rawSize = new THREE.Vector3();
+      const rawCenter = new THREE.Vector3();
+      rawBox.getSize(rawSize);
+      rawBox.getCenter(rawCenter);
+      const normScale = 1.70 / (rawSize.y || 1);
 
-      const headSlices = [
-        { y: 0.648, cz: 0.014, rx: 0.032, rz: 0.036, sq: 2.0 },
-        { y: 0.664, cz: 0.028, rx: 0.048, rz: 0.064, front: 0.012, sq: 2.1 },
-        { y: 0.684, cz: 0.024, rx: 0.060, rz: 0.076, front: 0.014, sq: 2.1 },
-        { y: 0.708, cz: 0.018, rx: 0.069, rz: 0.085, front: 0.018, sq: 2.1 },
-        { y: 0.734, cz: 0.012, rx: 0.074, rz: 0.091, front: 0.011, sq: 2.1 },
-        { y: 0.766, cz: 0.006, rx: 0.077, rz: 0.095, front: 0.005, sq: 2.0 },
-        { y: 0.804, cz: 0.000, rx: 0.072, rz: 0.088, sq: 2.0 },
-        { y: 0.836, cz: -0.005, rx: 0.052, rz: 0.064, sq: 2.0 },
-        { y: 0.854, cz: -0.007, rx: 0.016, rz: 0.020, sq: 2.0 }
-      ];
-      avRoot.add(buildSmoothLoft(headSlices, 40, mat));
+      model.traverse((child) => {
+        if (!child.isMesh || !child.geometry) return;
+        child.material = studioMat;
 
-      [-1, 1].forEach(side => {
-        const ear = new THREE.Mesh(new THREE.SphereGeometry(0.017, 14, 12), mat);
-        ear.scale.set(0.42, 1.35, 0.85);
-        ear.position.set(side * 0.075, 0.725, -0.005);
-        avRoot.add(ear);
+        if (!child.userData.origPos) {
+          child.userData.origPos = child.geometry.attributes.position.array.slice();
+        }
+        const orig = child.userData.origPos;
+        const posAttr = child.geometry.attributes.position;
+        const arr = posAttr.array;
+
+        const minY = rawBox.min.y;
+        const maxY = rawBox.max.y;
+        const spanY = (maxY - minY) || 1;
+        const spanX = rawSize.x || 1;
+
+        for (let i = 0; i < arr.length; i += 3) {
+          const ox = orig[i];
+          const oy = orig[i + 1];
+          const oz = orig[i + 2];
+
+          const ny = (oy - minY) / spanY;
+          const nx = Math.abs(ox - rawCenter.x) / (spanX * 0.5);
+
+          const isArmZone = ny > 0.44 && ny < 0.84 && nx > 0.34;
+          let sx = 1, sz = 1;
+
+          if (isArmZone) {
+            const kArm = ox >= rawCenter.x ? kBicR : kBicL;
+            const wArm = smoothStep(0.32, 0.46, nx) * (1 - smoothStep(0.76, 0.85, ny));
+            sx = 1 + (kArm - 1) * wArm * 0.65;
+            sz = 1 + (kArm - 1) * wArm * 0.85;
+          } else {
+            const wCalf  = smoothStep(0.06, 0.14, ny) * (1 - smoothStep(0.24, 0.31, ny));
+            const wThigh = smoothStep(0.27, 0.35, ny) * (1 - smoothStep(0.45, 0.51, ny));
+            const wHips  = smoothStep(0.44, 0.51, ny) * (1 - smoothStep(0.56, 0.62, ny));
+            const wWaist = smoothStep(0.56, 0.61, ny) * (1 - smoothStep(0.66, 0.71, ny));
+            const wChest = smoothStep(0.66, 0.72, ny) * (1 - smoothStep(0.79, 0.84, ny));
+            const wNeck  = smoothStep(0.81, 0.84, ny) * (1 - smoothStep(0.87, 0.90, ny));
+
+            const kZone =
+              1 +
+              (kCalf - 1)  * wCalf +
+              (kThigh - 1) * wThigh +
+              (kHips - 1)  * wHips +
+              (kWaist - 1) * wWaist +
+              (kChest - 1) * wChest +
+              (kNeck - 1)  * wNeck;
+
+            sx = kZone;
+            sz = 1 + (kZone - 1) * 1.08;
+          }
+
+          arr[i]     = rawCenter.x + (ox - rawCenter.x) * sx;
+          arr[i + 1] = oy;
+          arr[i + 2] = rawCenter.z + (oz - rawCenter.z) * sz;
+        }
+
+        posAttr.needsUpdate = true;
+        child.geometry.computeVertexNormals();
       });
 
-      const shRx    = isFem ? rChest * 1.15 : rChest * 1.32;
-      const chestRx = rChest * (isFem ? 1.05 : 1.16);
-      const chestRz = rChest * (isFem ? 0.76 : 0.78);
-      const waistRx = rWaist * 1.06;
-      const waistRz = rWaist * 0.74;
-      const hipRx   = rHips * (isFem ? 1.16 : 1.06);
-      const hipRz   = rHips * (isFem ? 0.82 : 0.76);
-      const legX    = hipRx * 0.50;
+      model.scale.set(normScale / Math.sqrt(hScale), normScale * hScale, normScale / Math.sqrt(hScale));
+      const scaledBox = new THREE.Box3().setFromObject(model);
+      const scaledCenter = new THREE.Vector3();
+      scaledBox.getCenter(scaledCenter);
+      model.position.set(-scaledCenter.x, -0.85 - scaledBox.min.y, -scaledCenter.z);
 
-      const torsoSlices = [
-        { y: -0.025, cz: -0.004, rx: legX * 0.72, rz: rThigh * 0.62, sq: 2.2 },
-        { y: -0.005, cz: -0.006, rx: hipRx * 0.86, rz: hipRz * 0.84, glute: isFem ? 0.018 : 0.012, sq: 2.2 },
-        { y: 0.035,  cz: -0.010, rx: hipRx * 0.96, rz: hipRz * 0.94, glute: isFem ? 0.032 : 0.020, sq: 2.1 },
-        { y: 0.085,  cz: -0.012, rx: hipRx * 1.00, rz: hipRz * 0.96, glute: isFem ? 0.034 : 0.020, sq: 2.1 },
-        { y: 0.145,  cz: -0.007, rx: hipRx * 0.94, rz: hipRz * 0.90, glute: isFem ? 0.018 : 0.012, sq: 2.0 },
-        { y: 0.215,  cz: 0.002,  rx: waistRx * 1.03, rz: waistRz * 1.02, sq: 2.0 },
-        { y: 0.285,  cz: 0.008,  rx: waistRx, rz: waistRz, sq: 2.0 },
-        { y: 0.355,  cz: 0.006,  rx: chestRx * 0.92, rz: chestRz * 0.94, bust: isFem ? 0.014 : 0.006, sq: 2.1 },
-        { y: 0.425,  cz: 0.004,  rx: chestRx * 0.98, rz: chestRz * 1.00, bust: isFem ? 0.036 : 0.018, sq: 2.1 },
-        { y: 0.485,  cz: 0.000,  rx: chestRx * 1.02, rz: chestRz * 0.98, bust: isFem ? 0.018 : 0.014, sq: 2.1 },
-        { y: 0.542,  cz: -0.004, rx: shRx, rz: chestRz * 0.78, sq: 2.1 },
-        { y: 0.580,  cz: -0.003, rx: rNeck * 1.45, rz: rNeck * 1.15, sq: 2.0 },
-        { y: 0.615,  cz: 0.000,  rx: rNeck * 1.00, rz: rNeck * 0.98, sq: 2.0 },
-        { y: 0.665,  cz: 0.004,  rx: rNeck * 0.95, rz: rNeck * 0.96, sq: 2.0 }
-      ];
-      avRoot.add(buildSmoothLoft(torsoSlices, 48, mat));
-      [-1, 1].forEach(side => {
-        const legSlices = [
-          { y: -0.835, cx: side * legX * 1.02, cz: 0.000,  rx: rCalf * 0.46, rz: rCalf * 0.48, sq: 2.0 },
-          { y: -0.760, cx: side * legX * 1.02, cz: -0.003, rx: rCalf * 0.52, rz: rCalf * 0.54, sq: 2.0 },
-          { y: -0.640, cx: side * legX * 1.01, cz: -0.010, rx: rCalf * 0.88, rz: rCalf * 0.94, back: 0.012, sq: 2.0 },
-          { y: -0.530, cx: side * legX * 1.00, cz: -0.008, rx: rCalf * 0.92, rz: rCalf * 0.96, back: 0.010, sq: 2.0 },
-          { y: -0.435, cx: side * legX * 0.99, cz: 0.004,  rx: rThigh * 0.68, rz: rThigh * 0.72, front: 0.008, sq: 2.0 },
-          { y: -0.310, cx: side * legX * 0.98, cz: 0.003,  rx: rThigh * 0.82, rz: rThigh * 0.86, front: 0.008, sq: 2.0 },
-          { y: -0.160, cx: side * legX * 0.97, cz: 0.000,  rx: rThigh * 0.96, rz: rThigh * 1.00, front: 0.008, sq: 2.0 },
-          { y: -0.035, cx: side * legX * 0.94, cz: -0.004, rx: rThigh * 1.02, rz: rThigh * 1.05, sq: 2.0 },
-          { y: 0.045,  cx: side * legX * 0.82, cz: -0.006, rx: rThigh * 0.92, rz: rThigh * 0.96, sq: 2.0 }
-        ];
-        avRoot.add(buildSmoothLoft(legSlices, 32, mat));
+      return { hVal, latest };
+    }
+    function buildAvatarMesh() {
+      if (!avScene || typeof THREE === 'undefined') return;
+      if (typeof THREE.GLTFLoader === 'undefined') return;
 
-        const footSlices = [
-          { y: -0.848, cx: side * legX * 1.02, cz: -0.025, rx: rCalf * 0.44, rz: 0.014, sq: 2.2 },
-          { y: -0.841, cx: side * legX * 1.02, cz: 0.010,  rx: rCalf * 0.56, rz: 0.048, sq: 2.2 },
-          { y: -0.834, cx: side * legX * 1.02, cz: 0.048,  rx: rCalf * 0.58, rz: 0.046, sq: 2.2 },
-          { y: -0.841, cx: side * legX * 1.02, cz: 0.086,  rx: rCalf * 0.50, rz: 0.025, sq: 2.2 },
-          { y: -0.848, cx: side * legX * 1.02, cz: 0.106,  rx: rCalf * 0.24, rz: 0.008, sq: 2.2 }
-        ];
-        avRoot.add(buildSmoothLoft(footSlices, 24, mat));
-      });
+      const g = getEffectiveGender();
+      const isFem = g === 'female';
+      const fileUrl = isFem ? './female.glb' : './male.glb';
 
-      [-1, 1].forEach(side => {
-        const rBic = side === 1 ? rBicR : rBicL;
-        const shStart = side * (shRx * 0.84);
-        const armSlices = [
-          { y: 0.542, cx: shStart, cz: -0.006, rx: rBic * 1.12, rz: rBic * 1.14, sq: 2.0 },
-          { y: 0.485, cx: shStart + side * 0.036, cz: -0.008, rx: rBic * 1.02, rz: rBic * 1.05, sq: 2.0 },
-          { y: 0.390, cx: shStart + side * 0.068, cz: -0.010, rx: rBic * 0.94, rz: rBic * 0.98, sq: 2.0 },
-          { y: 0.295, cx: shStart + side * 0.096, cz: -0.012, rx: rBic * 0.76, rz: rBic * 0.78, sq: 2.0 },
-          { y: 0.205, cx: shStart + side * 0.122, cz: -0.002, rx: rBic * 0.80, rz: rBic * 0.82, sq: 2.0 },
-          { y: 0.115, cx: shStart + side * 0.146, cz: 0.008,  rx: rBic * 0.62, rz: rBic * 0.64, sq: 2.0 },
-          { y: 0.055, cx: shStart + side * 0.162, cz: 0.014,  rx: rBic * 0.48, rz: rBic * 0.50, sq: 2.0 }
-        ];
-        avRoot.add(buildSmoothLoft(armSlices, 28, mat));
-
-        const handGroup = new THREE.Group();
-        const palm = new THREE.Mesh(new THREE.SphereGeometry(rBic * 0.56, 16, 14), mat);
-        palm.scale.set(0.50, 1.38, 0.98);
-        handGroup.add(palm);
-
-        const thumb = new THREE.Mesh(new THREE.CylinderGeometry(rBic * 0.12, rBic * 0.15, 0.042, 10), mat);
-        thumb.position.set(-side * rBic * 0.16, -0.010, 0.024);
-        thumb.rotation.x = 0.48;
-        thumb.rotation.z = -side * 0.35;
-        handGroup.add(thumb);
-
-        [-0.016, -0.005, 0.006, 0.016].forEach((fz, fIdx) => {
-          const fLen = fIdx === 1 || fIdx === 2 ? 0.048 : 0.040;
-          const finger = new THREE.Mesh(new THREE.CylinderGeometry(rBic * 0.085, rBic * 0.105, fLen, 10), mat);
-          finger.position.set(side * 0.006, -0.036 - fLen * 0.35, fz);
-          finger.rotation.z = side * 0.22;
-          handGroup.add(finger);
+      const renderReadyModel = (baseScene) => {
+        if (avRoot) {
+          avScene.remove(avRoot);
+          avRoot = null;
+        }
+        avRoot = new THREE.Group();
+        const clone = baseScene.clone(true);
+        clone.traverse((c) => {
+          if (c.isMesh && c.geometry) {
+            c.geometry = c.geometry.clone();
+          }
         });
 
-        handGroup.position.set(shStart + side * 0.172, 0.022, 0.018);
-        handGroup.rotation.z = side * 0.22;
-        avRoot.add(handGroup);
-      });
+        const { hVal, latest } = applyMorphToModel(clone, isFem);
+        avRoot.add(clone);
 
-      const discMat = new THREE.MeshBasicMaterial({
-        color: isDark ? 0x334155 : 0xe6e0d4,
-        side: THREE.DoubleSide,
-        transparent: true,
-        opacity: 0.35
-      });
-      const disc = new THREE.Mesh(new THREE.CircleGeometry(0.32, 64), discMat);
-      disc.rotation.x = -Math.PI / 2;
-      disc.position.y = -0.851;
-      avRoot.add(disc);
+        const isDark = document.body.classList.contains('dark');
+        const disc = new THREE.Mesh(
+          new THREE.CircleGeometry(0.32, 64),
+          new THREE.MeshBasicMaterial({
+            color: isDark ? 0x334155 : 0xe6e0d4,
+            side: THREE.DoubleSide,
+            transparent: true,
+            opacity: 0.35
+          })
+        );
+        disc.rotation.x = -Math.PI / 2;
+        disc.position.y = -0.852;
+        avRoot.add(disc);
 
-      const ringMat = new THREE.MeshBasicMaterial({
-        color: isDark ? 0x2ED59C : 0xE07A5F,
-        side: THREE.DoubleSide,
-        transparent: true,
-        opacity: 0.55
-      });
-      const ring = new THREE.Mesh(new THREE.RingGeometry(0.312, 0.324, 64), ringMat);
-      ring.rotation.x = -Math.PI / 2;
-      ring.position.y = -0.850;
-      avRoot.add(ring);
+        const ring = new THREE.Mesh(
+          new THREE.RingGeometry(0.312, 0.324, 64),
+          new THREE.MeshBasicMaterial({
+            color: isDark ? 0x2ED59C : 0xE07A5F,
+            side: THREE.DoubleSide,
+            transparent: true,
+            opacity: 0.55
+          })
+        );
+        ring.rotation.x = -Math.PI / 2;
+        ring.position.y = -0.851;
+        avRoot.add(ring);
 
-      avRoot.scale.set(1 / Math.sqrt(hScale), hScale, 1 / Math.sqrt(hScale));
-      avScene.add(avRoot);
-      fitAvatarToViewport();
+        avScene.add(avRoot);
+        fitAvatarToViewport();
 
-      const badge = document.getElementById('avMetaBadge');
-      if (badge) {
-        const gLabel = isFem ? 'Женский силуэт' : 'Мужской силуэт';
-        const srcLabel = latest.created_at ? `Замер от ${fmtCiDate(latest.created_at)}` : 'Базовые пропорции';
-        badge.innerHTML = `<span>${gLabel} · ${hVal} см</span><span>${srcLabel}</span>`;
+        const badge = document.getElementById('avMetaBadge');
+        if (badge) {
+          const gLabel = isFem ? 'Женский силуэт' : 'Мужской силуэт';
+          const srcLabel = latest.created_at ? `Замер от ${fmtCiDate(latest.created_at)}` : 'Базовые пропорции';
+          badge.innerHTML = `<span>${gLabel} · ${hVal} см</span><span>${srcLabel}</span>`;
+        }
+      };
+
+      if (avModelCache[g]) {
+        renderReadyModel(avModelCache[g]);
+        return;
       }
+
+      if (avLoadingGender === g) return;
+      avLoadingGender = g;
+      const badge = document.getElementById('avMetaBadge');
+      if (badge) badge.innerHTML = '<span>Загрузка 3D-модели...</span><span></span>';
+
+      const loader = new THREE.GLTFLoader();
+      loader.load(
+        fileUrl,
+        (gltf) => {
+          avLoadingGender = null;
+          avModelCache[g] = gltf.scene;
+          if (getEffectiveGender() === g) {
+            renderReadyModel(gltf.scene);
+          }
+        },
+        undefined,
+        () => {
+          avLoadingGender = null;
+          if (badge) badge.innerHTML = '<span>Не удалось загрузить 3D-модель</span><span></span>';
+        }
+      );
     }
 
     function initOrUpdateAvatar() {
@@ -4786,7 +4752,7 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
         avRenderer.setSize(w, h);
         vp.appendChild(avRenderer.domElement);
 
-        const hemi = new THREE.HemisphereLight(0xffffff, 0x64748b, 0.78);
+        const hemi = new THREE.HemisphereLight(0xffffff, 0x64748b, 0.80);
         avScene.add(hemi);
         const keyLight = new THREE.DirectionalLight(0xffffff, 0.68);
         keyLight.position.set(1.5, 3.0, 2.8);
