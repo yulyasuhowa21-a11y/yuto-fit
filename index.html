@@ -4373,6 +4373,297 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
         muts.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType === 1) prepareTouchTextInputs(n); }));
       }).observe(document.body, { childList: true, subtree: true });
     })();
+        // === 3D-АВАТАР И НАСТРОЙКИ ПОЛА ===
+    const AVATAR_BODY_TYPES = {
+      male: [
+        { id: 'mesomorph', label: 'Атлет' },
+        { id: 'rectangle', label: 'Прямоугольник' },
+        { id: 'trapezoid', label: 'Трапеция' },
+        { id: 'endomorph', label: 'Эндоморф' }
+      ],
+      female: [
+        { id: 'hourglass', label: 'Песочные часы' },
+        { id: 'pear', label: 'Груша' },
+        { id: 'rectangle', label: 'Прямоугольник' },
+        { id: 'inverted', label: 'Треугольник ▽' }
+      ]
+    };
+
+    let avatarPrefs = { gender: '', height: '', bodyType: '' };
+    let avScene = null, avCamera = null, avRenderer = null, avRoot = null;
+    let avRotY = 0, avTargetRotY = 0, avAnimId = null;
+
+    function getEffectiveGender() {
+      return avatarPrefs.gender === 'female' ? 'female' : 'male';
+    }
+
+    function applyGenderButtonsUI() {
+      const mBtn = document.getElementById('genderMaleOpt');
+      const fBtn = document.getElementById('genderFemaleOpt');
+      if (mBtn) mBtn.classList.toggle('active', avatarPrefs.gender === 'male');
+      if (fBtn) fBtn.classList.toggle('active', avatarPrefs.gender === 'female');
+    }
+
+    function loadAvatarPrefs() {
+      if (!user) return;
+      try {
+        const raw = localStorage.getItem('yuto_fit_avatar_' + user.id);
+        if (raw) avatarPrefs = Object.assign({ gender: '', height: '', bodyType: '' }, JSON.parse(raw));
+      } catch (e) {}
+      applyGenderButtonsUI();
+      renderAvatarControls();
+    }
+
+    function saveAvatarPrefs() {
+      if (!user) return;
+      localStorage.setItem('yuto_fit_avatar_' + user.id, JSON.stringify(avatarPrefs));
+    }
+
+    function setUserGender(g) {
+      avatarPrefs.gender = g;
+      const list = AVATAR_BODY_TYPES[getEffectiveGender()];
+      if (!list.some(x => x.id === avatarPrefs.bodyType)) {
+        avatarPrefs.bodyType = list[0].id;
+      }
+      saveAvatarPrefs();
+      applyGenderButtonsUI();
+      renderAvatarControls();
+      if (document.getElementById('tab-avatar')?.classList.contains('active')) {
+        buildAvatarMesh();
+      }
+    }
+
+    function renderAvatarControls() {
+      const hInp = document.getElementById('avHeightInput');
+      if (hInp && document.activeElement !== hInp) {
+        hInp.value = avatarPrefs.height || '';
+      }
+      const grid = document.getElementById('avBodyTypeGrid');
+      if (!grid) return;
+      const g = getEffectiveGender();
+      const list = AVATAR_BODY_TYPES[g];
+      if (!list.some(x => x.id === avatarPrefs.bodyType)) {
+        avatarPrefs.bodyType = list[0].id;
+      }
+      grid.innerHTML = list.map(t => {
+        const act = avatarPrefs.bodyType === t.id;
+        return `<button type="button" onclick="selectAvatarBodyType('${t.id}')" style="padding:5px 4px;border-radius:7px;border:1.5px solid ${act ? 'var(--accent)' : 'var(--border)'};background:${act ? 'var(--bg)' : 'var(--card)'};color:var(--text);font-size:11px;font-weight:${act ? '700' : '500'};cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${t.label}</button>`;
+      }).join('');
+    }
+
+    function selectAvatarBodyType(typeId) {
+      avatarPrefs.bodyType = typeId;
+      saveAvatarPrefs();
+      renderAvatarControls();
+      buildAvatarMesh();
+    }
+
+    function onAvatarParamChange() {
+      const hInp = document.getElementById('avHeightInput');
+      if (hInp) avatarPrefs.height = hInp.value;
+      saveAvatarPrefs();
+      buildAvatarMesh();
+    }
+
+    function setAvatarAngle(rad) {
+      avTargetRotY = rad;
+    }
+
+    function updateAvatarTheme() {
+      if (!avRoot) return;
+      buildAvatarMesh();
+    }
+
+    function makeLathePart(points, radialSegs, mat) {
+      const pts = points.map(([r, y]) => new THREE.Vector2(Math.max(0.001, r), y));
+      const geo = new THREE.LatheGeometry(pts, radialSegs);
+      return new THREE.Mesh(geo, mat);
+    }
+    function buildAvatarMesh() {
+      if (!avScene || typeof THREE === 'undefined') return;
+      if (avRoot) {
+        avScene.remove(avRoot);
+        avRoot = null;
+      }
+
+      const g = getEffectiveGender();
+      const isFem = g === 'female';
+      const latest = (allCheckins && allCheckins.length) ? allCheckins[0] : {};
+      const hVal = Math.max(140, Math.min(210, parseFloat(avatarPrefs.height) || (isFem ? 168 : 178)));
+      const hScale = hVal / 172;
+
+      const chestCm = parseFloat(latest.chest) || (isFem ? 90 : 102);
+      const waistCm = parseFloat(latest.waist) || (isFem ? 66 : 82);
+      const hipsCm  = parseFloat(latest.hips)  || (isFem ? 96 : 96);
+      const thighCm = parseFloat(latest.thigh) || (isFem ? 55 : 58);
+      const calfCm  = parseFloat(latest.calf)  || (isFem ? 35 : 38);
+      const bicRCm  = parseFloat(latest.bicep_r) || (isFem ? 27 : 35);
+      const bicLCm  = parseFloat(latest.bicep_l) || bicRCm;
+      const neckCm  = parseFloat(latest.neck)  || (isFem ? 32 : 39);
+
+      const bt = avatarPrefs.bodyType;
+      let shMod = 1, wMod = 1, hMod = 1;
+      if (isFem) {
+        if (bt === 'hourglass') { shMod = 1.04; wMod = 0.94; hMod = 1.05; }
+        if (bt === 'pear')      { shMod = 0.93; wMod = 0.96; hMod = 1.12; }
+        if (bt === 'rectangle') { shMod = 0.98; wMod = 1.08; hMod = 0.96; }
+        if (bt === 'inverted')  { shMod = 1.12; wMod = 1.02; hMod = 0.92; }
+      } else {
+        if (bt === 'mesomorph') { shMod = 1.10; wMod = 0.94; hMod = 0.98; }
+        if (bt === 'rectangle') { shMod = 0.98; wMod = 1.06; hMod = 1.00; }
+        if (bt === 'trapezoid') { shMod = 1.14; wMod = 0.96; hMod = 0.95; }
+        if (bt === 'endomorph') { shMod = 1.02; wMod = 1.18; hMod = 1.08; }
+      }
+
+      const toR = (cm) => (cm / (2 * Math.PI)) * 0.0155;
+      const rNeck  = toR(neckCm);
+      const rChest = toR(chestCm) * shMod;
+      const rWaist = toR(waistCm) * wMod;
+      const rHips  = toR(hipsCm)  * hMod;
+      const rThigh = toR(thighCm);
+      const rCalf  = toR(calfCm);
+      const rBicR  = toR(bicRCm);
+      const rBicL  = toR(bicLCm);
+
+      const isDark = document.body.classList.contains('dark');
+      const bodyColor = isDark ? 0x2ED59C : 0xE07A5F;
+      const mat = new THREE.MeshStandardMaterial({
+        color: bodyColor,
+        roughness: 0.42,
+        metalness: 0.08
+      });
+
+      avRoot = new THREE.Group();
+
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.115, 24, 20), mat);
+      head.scale.set(0.92, 1.12, 0.98);
+      head.position.y = 0.78;
+      avRoot.add(head);
+
+      const neck = makeLathePart([
+        [rNeck * 1.18, 0.56],
+        [rNeck, 0.62],
+        [rNeck * 0.96, 0.68]
+      ], 20, mat);
+      avRoot.add(neck);
+
+      const torso = makeLathePart([
+        [0.01, -0.02],
+        [rHips * 0.86, 0.02],
+        [rHips, 0.11],
+        [rHips * 0.92, 0.20],
+        [rWaist, 0.31],
+        [rChest * 0.94, 0.44],
+        [rChest, 0.52],
+        [rChest * 0.65, 0.58],
+        [rNeck * 1.15, 0.60]
+      ], 28, mat);
+      torso.scale.set(1.22, 1, 0.78);
+      avRoot.add(torso);
+
+      [-1, 1].forEach(side => {
+        const leg = makeLathePart([
+          [0.02, -0.86],
+          [rCalf * 0.55, -0.84],
+          [rCalf * 0.62, -0.74],
+          [rCalf, -0.56],
+          [rCalf * 0.85, -0.42],
+          [rThigh * 0.88, -0.24],
+          [rThigh, -0.06],
+          [rThigh * 0.82, 0.04]
+        ], 20, mat);
+        leg.position.x = side * (rHips * 0.56);
+        avRoot.add(leg);
+      });
+
+      [-1, 1].forEach(side => {
+        const rBic = side === 1 ? rBicR : rBicL;
+        const arm = makeLathePart([
+          [0.015, -0.48],
+          [rBic * 0.52, -0.44],
+          [rBic * 0.72, -0.26],
+          [rBic * 0.68, -0.20],
+          [rBic, -0.08],
+          [rBic * 0.95, 0.02]
+        ], 18, mat);
+        arm.position.set(side * (rChest * 1.16 + rBic * 0.6), 0.53, 0);
+        arm.rotation.z = side * 0.11;
+        avRoot.add(arm);
+      });
+
+      avRoot.scale.set(1 / Math.sqrt(hScale), hScale, 1 / Math.sqrt(hScale));
+      avRoot.position.y = 0.04;
+      avScene.add(avRoot);
+
+      const badge = document.getElementById('avMetaBadge');
+      if (badge) {
+        const gLabel = isFem ? 'Женский силуэт' : 'Мужской силуэт';
+        const srcLabel = latest.created_at ? `Замер от ${fmtCiDate(latest.created_at)}` : 'Базовые пропорции';
+        badge.innerHTML = `<span>${gLabel} · ${hVal} см</span><span>${srcLabel}</span>`;
+      }
+    }
+
+    function initOrUpdateAvatar() {
+      renderAvatarControls();
+      const vp = document.getElementById('avViewport');
+      if (!vp || typeof THREE === 'undefined') return;
+
+      if (!avRenderer) {
+        const w = vp.clientWidth || 320;
+        const h = vp.clientHeight || 300;
+        avScene = new THREE.Scene();
+        avCamera = new THREE.PerspectiveCamera(38, w / h, 0.1, 100);
+        avCamera.position.set(0, 0.05, 2.55);
+
+        avRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        avRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        avRenderer.setSize(w, h);
+        vp.appendChild(avRenderer.domElement);
+
+        const amb = new THREE.AmbientLight(0xffffff, 0.65);
+        avScene.add(amb);
+        const dir1 = new THREE.DirectionalLight(0xffffff, 0.75);
+        dir1.position.set(2, 3, 3);
+        avScene.add(dir1);
+        const dir2 = new THREE.DirectionalLight(0xffffff, 0.35);
+        dir2.position.set(-2, -1, -2);
+        avScene.add(dir2);
+
+        let dragging = false, prevX = 0;
+        vp.addEventListener('pointerdown', (e) => {
+          if (e.target.tagName === 'BUTTON') return;
+          dragging = true;
+          prevX = e.clientX;
+        });
+        window.addEventListener('pointermove', (e) => {
+          if (!dragging) return;
+          const dx = e.clientX - prevX;
+          prevX = e.clientX;
+          avTargetRotY += dx * 0.012;
+        });
+        window.addEventListener('pointerup', () => { dragging = false; });
+
+        const animate = () => {
+          avAnimId = requestAnimationFrame(animate);
+          if (avRoot) {
+            avRotY += (avTargetRotY - avRotY) * 0.14;
+            avRoot.rotation.y = avRotY;
+          }
+          if (avRenderer && avScene && avCamera) {
+            avRenderer.render(avScene, avCamera);
+          }
+        };
+        animate();
+      } else {
+        const w = vp.clientWidth || 320;
+        const h = vp.clientHeight || 300;
+        avCamera.aspect = w / h;
+        avCamera.updateProjectionMatrix();
+        avRenderer.setSize(w, h);
+      }
+
+      buildAvatarMesh();
+    }
     db.auth.onAuthStateChange((_e, s) => { if (s) checkUser(); });
     checkUser();
   </script>
