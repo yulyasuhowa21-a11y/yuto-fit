@@ -4670,20 +4670,6 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
           let fy = minY + newNy * spanY;
           const fz = rawCenter.z + (wz - rawCenter.z) * sz;
 
-          // Аккуратное опускание рук у мужской модели (~13 градусов) без растягивания длины
-          if (!isFem && armMask > 0.001) {
-            const sideSign = wx >= rawCenter.x ? 1 : -1;
-            const shPivotX = rawCenter.x + sideSign * (spanX * 0.135);
-            const shPivotY = minY + (0.785 + dH * 0.785 * 1.00) * spanY;
-            const dropAngle = 0.22 * armMask;
-            const dx = fx - shPivotX;
-            const dy = fy - shPivotY;
-            const cosA = Math.cos(dropAngle);
-            const sinA = Math.sin(dropAngle);
-            fx = shPivotX + (dx * cosA + sideSign * dy * sinA);
-            fy = shPivotY + (-sideSign * dx * sinA + dy * cosA);
-          }
-
           vTmp.set(fx, fy, fz).applyMatrix4(invMat);
           arr[i]     = vTmp.x;
           arr[i + 1] = vTmp.y;
