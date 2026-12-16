@@ -4,10 +4,15 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>YuTo Fit</title>
-   <script>
+    <script>
     (function() {
       var s = document.createElement('script');
       s.src = 'https://cdn.jsdelivr' + '.net/npm/three@0.128.0/build/three.min.js';
+      s.onload = function() {
+        if (typeof initOrUpdateAvatar === 'function' && document.getElementById('tab-avatar')?.classList.contains('active')) {
+          initOrUpdateAvatar();
+        }
+      };
       document.head.appendChild(s);
     })();
   </script>
@@ -1010,7 +1015,8 @@ body.dark .vkbd-key.wide { background: #334155; }
       document.getElementById('appAlertModal').classList.remove('hide');
     }
 
-    function closeAppAlert() {
+     function closeAppAlert() {
+      markModalClosed();
       document.getElementById('appAlertModal').classList.add('hide');
     }
        let lastModalClosedAt = 0;
@@ -4003,7 +4009,7 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
         activeField = inp;
         activeField.classList.add('kb-active');
         const modalBg = activeField.closest('.modal-bg');
-        const subCheckin = activeField.closest('#sub-checkin, #wo-session, #wo-sets');
+        const subCheckin = activeField.closest('#sub-checkin, #wo-session, #wo-sets, #tab-avatar');
         if (modalBg) modalBg.classList.add('kb-open');
         if (subCheckin) subCheckin.classList.add('kb-scroll');
         box.style.display = 'block';
