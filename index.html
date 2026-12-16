@@ -830,7 +830,7 @@ body.dark .vkbd-key.wide { background: #334155; }
         <button type="button" class="primary" style="padding:10px;" onclick="closeAppAlert()">Понятно</button>
       </div>
     </div>
-    <div id="woDetailModal" class="modal-bg hide" style="padding:14px;" onpointerdown="if(event.target===this){event.preventDefault();event.stopPropagation();closeWoDetailModal();}">
+     <div id="woDetailModal" class="modal-bg hide" style="padding:14px;" onpointerdown="if(event.target===this && !woDetailEditMode){event.preventDefault();event.stopPropagation();closeWoDetailModal();}">
       <div class="routine-modal-box">
         <div class="routine-modal-header" style="padding-bottom:10px;">
           <div class="routine-modal-top" style="margin-bottom:0;align-items:flex-start;">
@@ -841,11 +841,11 @@ body.dark .vkbd-key.wide { background: #334155; }
               <h3 id="woDetailTitle" style="margin:0;font-size:17px;color:var(--accent);">Тренировка</h3>
               <div id="woDetailSubTitle" style="font-size:13.5px;font-weight:600;color:var(--text);margin-top:3px;line-height:1.3;"></div>
             </div>
-            <button type="button" class="routine-close-btn" style="top:0;transform:none;" onclick="closeWoDetailModal()" aria-label="Закрыть">×</button>
+            <button type="button" class="routine-close-btn" style="top:0;transform:none;" onclick="onWoDetailCloseClick()" aria-label="Закрыть">×</button>
           </div>
         </div>
         <div id="woDetailBody" class="routine-exercises-scroll"></div>
-        <div class="routine-modal-footer">
+        <div id="woDetailFooter" class="routine-modal-footer">
           <button type="button" class="t-opt" id="woDetailEditBtn" style="padding:10px 6px;font-size:13.5px;border-color:var(--accent);font-weight:600;">Редактировать</button>
           <button type="button" class="primary" id="woDetailRepeatBtn" style="padding:10px 6px;font-size:13.5px;white-space:nowrap;">Повторить</button>
         </div>
@@ -2061,54 +2061,200 @@ body.dark .vkbd-key.wide { background: #334155; }
 
       initWoSetsReorder();
     }
+     let detailWoId = null;
+    let woDetailEditMode = false;
+    let woEditDraft = null;
+
     function openWoDetailModal(id) {
       if (Date.now() - lastModalClosedAt < 380) return;
-      const s = parsedWorkoutSessions.find(x => x.id === id);
-      if (!s) return;
-      document.getElementById('woDetailTitle').textContent = fmtCiDate(s.created_at);
-      document.getElementById('woDetailSubTitle').textContent = s.title || '';
-
-      const body = document.getElementById('woDetailBody');
-      const itemsList = s.items || [];
-      const rowsHtml = itemsList.map((it, idx) => {
-        const vol = calcItemVolume(it);
-        const setsStr = formatSetsLine(it);
-        const volStr = vol.val > 0 ? ` | <b>${vol.val} ${vol.unit}</b>` : '';
-        const detail = setsStr ? `${setsStr}${volStr}` : 'Подходы не заполнены';
-        const borderStyle = idx < itemsList.length - 1 ? 'border-bottom:1px solid var(--border);' : '';
-
-        return `<div style="padding:11px 12px;${borderStyle}">
-          <div style="font-weight:600;font-size:14.5px;color:var(--text);margin-bottom:4px;">${idx + 1}. ${it.name}</div>
-          <div style="font-size:12.5px;color:var(--muted);">${detail}</div>
-          ${it.note ? `<div style="font-size:12.5px;color:var(--accent);margin-top:5px;line-height:1.35;">Заметка: ${it.note}</div>` : ''}
-        </div>`;
-      }).join('');
-
-      body.innerHTML = `<div style="border:1px solid var(--border);border-radius:10px;background:var(--bg);overflow:hidden;">${rowsHtml}</div>`;
-
-      document.getElementById('woDetailDelBtn').onclick = () => deleteWorkoutSession(s.id);
-      document.getElementById('woDetailEditBtn').onclick = () => showAppAlert('Редактирование сохранённой тренировки добавим следующим шагом!');
-         document.getElementById('woDetailRepeatBtn').onclick = () => {
-        closeWoDetailModal();
-        selectedWoDate = new Date();
-        openWoSubTab('session', document.getElementById('woSubBtnSession'));
-        if (s.templateId && woTemplates.some(t => t.id === s.templateId)) {
-          startNewWorkoutDraft(s.templateId);
-        } else {
-          activeWorkoutDraft = {
-            templateId: '',
-            title: s.title || '',
-            items: JSON.parse(JSON.stringify(s.items || [])).map(it => ({ ...it, note: '' }))
-          };
-          renderWoSession();
-        }
-      };
-
+      detailWoId = id;
+      woDetailEditMode = false;
+      woEditDraft = null;
+      renderWoDetailModal();
       document.getElementById('woDetailModal').classList.remove('hide');
     }
+
+    function enterWoEditMode() {
+      const s = parsedWorkoutSessions.find(x => x.id === detailWoId);
+      if (!s) return;
+      woEditDraft = JSON.parse(JSON.stringify(s));
+      woDetailEditMode = true;
+      renderWoDetailModal();
+    }
+
+    function onWoDetailCloseClick() {
+      if (window.closeTextKeyboard) window.closeTextKeyboard();
+      if (woDetailEditMode) {
+        document.getElementById('editExitConfirmModal').classList.remove('hide');
+      } else {
+        closeWoDetailModal();
+      }
+    }
+
+    function renderWoDetailModal() {
+      const s = parsedWorkoutSessions.find(x => x.id === detailWoId);
+      if (!s) return;
+
+      const titleEl = document.getElementById('woDetailTitle');
+      const subTitleEl = document.getElementById('woDetailSubTitle');
+      const delBtn = document.getElementById('woDetailDelBtn');
+      const body = document.getElementById('woDetailBody');
+      const footer = document.getElementById('woDetailFooter');
+
+      titleEl.textContent = fmtCiDate(s.created_at);
+
+      if (!woDetailEditMode) {
+        if (delBtn) delBtn.style.display = 'flex';
+        subTitleEl.textContent = s.title || '';
+
+        const itemsList = s.items || [];
+        const rowsHtml = itemsList.map((it, idx) => {
+          const vol = calcItemVolume(it);
+          const setsStr = formatSetsLine(it);
+          const volStr = vol.val > 0 ? ` | <b>${vol.val} ${vol.unit}</b>` : '';
+          const detail = setsStr ? `${setsStr}${volStr}` : 'Подходы не заполнены';
+          const borderStyle = idx < itemsList.length - 1 ? 'border-bottom:1px solid var(--border);' : '';
+
+          return `<div style="padding:11px 12px;${borderStyle}">
+            <div style="font-weight:600;font-size:14.5px;color:var(--text);margin-bottom:4px;">${idx + 1}. ${it.name}</div>
+            <div style="font-size:12.5px;color:var(--muted);">${detail}</div>
+            ${it.note ? `<div style="font-size:12.5px;color:var(--accent);margin-top:5px;line-height:1.35;">Заметка: ${it.note}</div>` : ''}
+          </div>`;
+        }).join('');
+
+        body.innerHTML = `<div style="border:1px solid var(--border);border-radius:10px;background:var(--bg);overflow:hidden;">${rowsHtml}</div>`;
+
+        footer.innerHTML = `
+          <button type="button" class="t-opt" id="woDetailEditBtn" style="padding:10px 6px;font-size:13.5px;border-color:var(--accent);font-weight:600;">Редактировать</button>
+          <button type="button" class="primary" id="woDetailRepeatBtn" style="padding:10px 6px;font-size:13.5px;white-space:nowrap;">Повторить</button>
+        `;
+
+        document.getElementById('woDetailDelBtn').onclick = () => deleteWorkoutSession(s.id);
+        document.getElementById('woDetailEditBtn').onclick = () => enterWoEditMode();
+        document.getElementById('woDetailRepeatBtn').onclick = () => {
+          closeWoDetailModal();
+          selectedWoDate = new Date();
+          openWoSubTab('session', document.getElementById('woSubBtnSession'));
+          if (s.templateId && woTemplates.some(t => t.id === s.templateId)) {
+            startNewWorkoutDraft(s.templateId);
+          } else {
+            activeWorkoutDraft = {
+              templateId: '',
+              title: s.title || '',
+              items: JSON.parse(JSON.stringify(s.items || [])).map(it => ({ ...it, note: '' }))
+            };
+            renderWoSession();
+          }
+        };
+      } else {
+        if (delBtn) delBtn.style.display = 'none';
+        const isCustom = !woEditDraft.templateId;
+        subTitleEl.textContent = isCustom ? 'Редактирование тренировки' : (woEditDraft.title || 'Редактирование');
+
+        const titleInputHtml = isCustom
+          ? `<input type="text" placeholder="Название тренировки" value="${woEditDraft.title || ''}" oninput="woEditDraft.title=this.value" style="height:38px;padding:8px 10px;font-size:14px;margin-bottom:10px;border-radius:10px;" />`
+          : '';
+
+        const itemsHtml = (woEditDraft.items || []).map((it, idx) => {
+          const curType = it.type === 'strength' ? 'strength' : 'bodyweight';
+          const wPh = it.sideMul === 2 ? 'Вес (1 ст.)' : 'Вес';
+          const rowStyle = isCustom ? '' : (curType === 'strength' ? 'grid-template-columns:24px 1fr 18px 1fr;' : 'grid-template-columns:24px 1fr;');
+
+          const setsHtml = (it.sets || []).map((st, sIdx) => {
+            const rmBtn = (isCustom && it.sets.length > 1)
+              ? `<button type="button" onclick="woEditDraft.items[${idx}].sets.splice(${sIdx},1);renderWoDetailModal();" style="border:none;background:transparent;color:var(--muted);font-size:16px;cursor:pointer;padding:0;">×</button>`
+              : (isCustom ? '<span></span>' : '');
+
+            if (curType === 'strength') {
+              return `<div class="wo-set-row" style="${rowStyle}">
+                <span style="font-size:12px;font-weight:600;color:var(--muted);text-align:center;">${sIdx + 1}</span>
+                <input type="text" readonly class="num-field" data-decimal="1" placeholder="${wPh}" value="${st.w || ''}" oninput="woEditDraft.items[${idx}].sets[${sIdx}].w=this.value" />
+                <span style="font-size:12px;color:var(--muted);text-align:center;">×</span>
+                <input type="text" readonly class="num-field" placeholder="Повторений" value="${st.r || ''}" oninput="woEditDraft.items[${idx}].sets[${sIdx}].r=this.value" />
+                ${rmBtn}
+              </div>`;
+            }
+            return `<div class="wo-set-row bw" style="${rowStyle}">
+              <span style="font-size:12px;font-weight:600;color:var(--muted);text-align:center;">${sIdx + 1}</span>
+              <input type="text" readonly class="num-field" placeholder="Повторений" value="${st.r || ''}" oninput="woEditDraft.items[${idx}].sets[${sIdx}].r=this.value" />
+              ${rmBtn}
+            </div>`;
+          }).join('');
+
+          const addSetBtn = isCustom
+            ? `<button type="button" onclick="const arr=woEditDraft.items[${idx}].sets;const last=arr[arr.length-1]||{w:'',r:''};arr.push({w:last.w,r:last.r});renderWoDetailModal();" style="background:transparent;border:1px dashed var(--border);border-radius:7px;color:var(--muted);font-size:12px;padding:5px 10px;width:100%;margin-bottom:6px;cursor:pointer;">+ Подход</button>`
+            : '';
+
+          return `<div class="wo-box" style="margin-bottom:8px;">
+            <div style="font-weight:700;font-size:14.5px;color:var(--text);margin-bottom:6px;">${idx + 1}. ${it.name || ''}</div>
+            ${it.sideMul === 2 ? '<div style="font-size:11.5px;color:var(--muted);margin-bottom:6px;">На каждую сторону (×2)</div>' : ''}
+            ${setsHtml}
+            ${addSetBtn}
+            <input type="text" placeholder="Заметка..." value="${it.note || ''}" oninput="woEditDraft.items[${idx}].note=this.value" style="padding:7px 10px;font-size:12.5px;margin-bottom:0;background:var(--card);" />
+          </div>`;
+        }).join('');
+
+        body.innerHTML = `${titleInputHtml}${itemsHtml}`;
+
+        footer.innerHTML = `
+          <button type="button" class="t-opt" onclick="if(window.closeTextKeyboard)window.closeTextKeyboard();woDetailEditMode=false;woEditDraft=null;renderWoDetailModal();">Отмена</button>
+          <button type="button" class="primary" id="saveEditedWoBtn" style="padding:10px;" onclick="saveEditedWorkoutSession()">Сохранить</button>
+        `;
+
+        if (!window.matchMedia('(pointer: coarse)').matches) {
+          body.querySelectorAll('.num-field').forEach(el => {
+            el.removeAttribute('readonly');
+            el.setAttribute('inputmode', 'decimal');
+          });
+        }
+      }
+    }
+
+    async function saveEditedWorkoutSession() {
+      if (!user || !woEditDraft) return;
+      if (window.closeTextKeyboard) window.closeTextKeyboard();
+
+      const validItems = (woEditDraft.items || []).filter(it => String(it.name || '').trim());
+      const hasNonZeroSet = validItems.some(it =>
+        (it.sets || []).some(s => (parseFloat(s.w) || 0) > 0 || (parseFloat(s.r) || 0) > 0)
+      );
+      if (!hasNonZeroSet) {
+        return showAppAlert('Укажи вес или количество повторений хотя бы в одном подходе перед сохранением.', 'Подходы не заполнены');
+      }
+
+      const btn = document.getElementById('saveEditedWoBtn');
+      if (btn) { btn.disabled = true; btn.textContent = 'Сохранение...'; }
+
+      const payload = {
+        templateId: woEditDraft.templateId || '',
+        title: (woEditDraft.title || '').trim() || validItems[0].name,
+        items: validItems
+      };
+
+      const { error } = await db.from('workouts').update({
+        exercise: 'YUTO_SESSION:' + JSON.stringify(payload),
+        sets: validItems.length
+      }).eq('id', woEditDraft.id);
+
+      if (btn) { btn.disabled = false; btn.textContent = 'Сохранить'; }
+
+      if (error) {
+        showAppAlert(error.message);
+      } else {
+        woDetailEditMode = false;
+        woEditDraft = null;
+        await loadList();
+        renderWoDetailModal();
+      }
+    }
+
     function closeWoDetailModal() {
+      if (window.closeTextKeyboard) window.closeTextKeyboard();
       markModalClosed();
       document.getElementById('woDetailModal').classList.add('hide');
+      detailWoId = null;
+      woDetailEditMode = false;
+      woEditDraft = null;
     }
 
      let pendingDeleteWoId = null;
@@ -3353,13 +3499,15 @@ updatePlanBell();
       markModalClosed();
       document.getElementById('editExitConfirmModal').classList.add('hide');
     }
-        function execConfirmedEditExit() {
+      function execConfirmedEditExit() {
       closeEditExitConfirmModal();
       const pickTplModal = document.getElementById('planWoPickTplModal');
       if (pickTplModal && !pickTplModal.classList.contains('hide')) {
         closePlanCiModal();
       } else if (woBuilderOpen) {
         closeWoBuilder(false);
+      } else if (woDetailEditMode) {
+        closeWoDetailModal();
       } else {
         closeCiDetailModal();
       }
@@ -3900,13 +4048,12 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
 
       const longPressAlts = { 'е': ['е', 'ё'], 'ь': ['ь', 'ъ'] };
 
-          function isCustomTextField(el) {
+       function isCustomTextField(el) {
         if (!el || el.tagName !== 'INPUT') return false;
         if (el.classList.contains('num-field')) return false;
         if (el.type === 'email' || el.type === 'password' || el.type === 'file' || el.type === 'checkbox') return false;
-        return !!(el.closest('#wo-session') || el.closest('#wo-sets') || el.closest('#woBuilderModal') || el.id === 'displayNameInput');
+        return !!(el.closest('#wo-session') || el.closest('#wo-sets') || el.closest('#woBuilderModal') || el.closest('#woDetailModal') || el.id === 'displayNameInput');
       }
-
       function prepareTouchTextInputs(root) {
         if (!isTouchDevice()) return;
         (root || document).querySelectorAll('input').forEach(inp => {
