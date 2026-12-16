@@ -154,6 +154,7 @@
  .np-key { height: 42px; border: none; border-radius: 8px; background: #fbfaf7; color: #1f2421; font-size: 21px; font-weight: 500; display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.22); cursor: pointer; padding: 0; -webkit-tap-highlight-color: transparent; }
  body.dark .np-key { background: #1e293b; color: #f8fafc; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.5); }
  .np-key:active { background: var(--accent) !important; color: var(--accent-text) !important; }
+.np-key, .vkbd-key { transition: none !important; touch-action: manipulation; }
  .np-key.wide { background: #e0ddd3; font-size: 14px; font-weight: 600; }
  body.dark .np-key.wide { background: #334155; }
  .np-key.done { background: var(--accent) !important; color: var(--accent-text) !important; font-size: 20px; font-weight: 700; }
@@ -3964,20 +3965,52 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
                   lang = (lang === 'ru') ? 'en' : 'ru';
                   prevLetterLang = lang;
                   renderKeyboard();
-                } else if (k === 'BACK') {
-                  const val = String(activeInput.value || '');
-                  const start = typeof activeInput.selectionStart === 'number' ? activeInput.selectionStart : val.length;
-                  const end = typeof activeInput.selectionEnd === 'number' ? activeInput.selectionEnd : start;
-                  if (start !== end) {
-                    activeInput.value = val.slice(0, start) + val.slice(end);
-                    activeInput.focus();
-                    try { activeInput.setSelectionRange(start, start); } catch (err) {}
-                  } else if (start > 0) {
-                    activeInput.value = val.slice(0, start - 1) + val.slice(start);
-                    activeInput.focus();
-                    try { activeInput.setSelectionRange(start - 1, start - 1); } catch (err) {}
-                  }
-                  activeInput.dispatchEvent(new Event('input', { bubbles: true }));
+                          } else if (k === 'BACK') {
+                  const deleteOne = () => {
+                    if (!activeInput) return;
+                    const val = String(activeInput.value || '');
+                    const start = typeof activeInput.selectionStart === 'number' ? activeInput.selectionStart : val.length;
+                    const end = typeof activeInput.selectionEnd === 'number' ? activeInput.selectionEnd : start;
+                    if (start !== end) {
+                      activeInput.value = val.slice(0, start) + val.slice(end);
+                      activeInput.focus();
+                      try { activeInput.setSelectionRange(start, start); } catch (err) {}
+                    } else if (start > 0) {
+                      activeInput.value = val.slice(0, start - 1) + val.slice(start);
+                      activeInput.focus();
+                      try { activeInput.setSelectionRange(start - 1, start - 1); } catch (err) {}
+                    }
+                    activeInput.dispatchEvent(new Event('input', { bubbles: true }));
+                  };
+
+                  deleteOne();
+                  let holdStart = Date.now();
+                  let repTimer = null;
+                  const startTimer = setTimeout(() => {
+                    repTimer = setInterval(() => {
+                      if (!activeInput) { clearInterval(repTimer); return; }
+                      if (Date.now() - holdStart >= 850) {
+                        clearInterval(repTimer);
+                        activeInput.value = '';
+                        activeInput.focus();
+                        activeInput.dispatchEvent(new Event('input', { bubbles: true }));
+                        if (isLetterMode && !shiftOn) {
+                          shiftOn = true;
+                          renderKeyboard();
+                        }
+                        return;
+                      }
+                      deleteOne();
+                    }, 55);
+                  }, 320);
+
+                  const stopBack = () => {
+                    clearTimeout(startTimer);
+                    if (repTimer) clearInterval(repTimer);
+                  };
+                  btn.addEventListener('pointerup', stopBack, { once: true });
+                  btn.addEventListener('pointercancel', stopBack, { once: true });
+                  btn.addEventListener('pointerleave', stopBack, { once: true });
                 } else if (k === 'SPACE') {
                   insertAtCursor(activeInput, ' ');
                 } else if (k === 'DONE') {
