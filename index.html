@@ -2012,7 +2012,16 @@ body.dark .vkbd-key.wide { background: #334155; }
             metaGrid +
             '</div>';
         }).join('');
-
+        return '<div class="ci-item tpl-card-drag" data-id="' + t.id + '" ' +
+          'style="height:auto;align-items:stretch;flex-direction:column;gap:8px;padding:12px;" ' +
+          'onclick="if(!tplJustDragged) openWoTplView(\'' + t.id + '\')">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">' +
+          '<b style="font-size:15.5px;color:var(--accent);">' + t.title + '</b>' +
+          '<span style="color:var(--accent);font-size:20px;font-weight:700;line-height:1;">›</span>' +
+          '</div>' +
+          '<div style="display:flex;flex-direction:column;gap:5px;">' + rowsHtml + '</div>' +
+          '</div>';
+      }).join('');
       box.innerHTML =
         '<div style="position:sticky;top:0;z-index:10;background:var(--card);padding-bottom:10px;">' +
         '<button type="button" class="primary" onclick="openWoBuilder(null)">+ Создать комплекс</button>' +
