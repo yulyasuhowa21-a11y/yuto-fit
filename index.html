@@ -1194,7 +1194,7 @@ body.dark .vkbd-key.wide { background: #334155; }
       localStorage.setItem('yuto_fit_theme', mode);
       document.getElementById('lightOpt').classList.toggle('active', !isDark);
       document.getElementById('darkOpt').classList.toggle('active', isDark);
-      if (typeof avRoot !== 'undefined' && avRoot) buildAvatarMesh();
+   if (window._avReady) buildAvatarMesh();
     }
     setTheme(localStorage.getItem('yuto_fit_theme') === 'dark' ? 'dark' : 'light');
 
@@ -4673,7 +4673,7 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
         avCamera.updateProjectionMatrix();
         avRenderer.setSize(w, h);
       }
-
+   window._avReady = true;
       buildAvatarMesh();
     }
     db.auth.onAuthStateChange((_e, s) => { if (s) checkUser(); });
