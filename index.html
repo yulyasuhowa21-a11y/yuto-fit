@@ -4534,16 +4534,17 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
     }
     function applyMorphToModel(model, isFem) {
       const latest = (allCheckins && allCheckins.length) ? allCheckins[0] : {};
-      const hVal = Math.max(140, Math.min(210, parseFloat(avatarPrefs.height) || (isFem ? 168 : 178)));
+         const hVal = Math.max(140, Math.min(210, parseFloat(avatarPrefs.height) || (isFem ? 168 : 178)));
       const hScale = hVal / (isFem ? 168 : 178);
+      const girthScale = Math.pow(hScale, 0.72);
 
-      const baseChest = isFem ? 89 : 102;
-      const baseWaist = isFem ? 65 : 81;
-      const baseHips  = isFem ? 95 : 96;
-      const baseThigh = isFem ? 53 : 57;
-      const baseCalf  = isFem ? 34 : 38;
-      const baseBic   = isFem ? 25 : 34;
-      const baseNeck  = isFem ? 31 : 38;
+      const baseChest = (isFem ? 89 : 102) * girthScale;
+      const baseWaist = (isFem ? 65 : 81)  * girthScale;
+      const baseHips  = (isFem ? 95 : 96)  * girthScale;
+      const baseThigh = (isFem ? 53 : 57)  * girthScale;
+      const baseCalf  = (isFem ? 34 : 38)  * girthScale;
+      const baseBic   = (isFem ? 25 : 34)  * girthScale;
+      const baseNeck  = (isFem ? 31 : 38)  * girthScale;
 
         const bt = avatarPrefs.bodyType;
       let shMod = 1, wMod = 1, hMod = 1;
