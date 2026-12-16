@@ -1551,14 +1551,12 @@ body.dark .vkbd-key.wide { background: #334155; }
         ${itemsHtml}
         ${isCustom ? '<button type="button" class="routine-add-ex-btn" style="margin-bottom:6px;" onclick="addDraftExercise()">+ Добавить упражнение</button>' : ''}
       `;
-        const wheel = document.getElementById('woTplWheel');
+         const wheel = document.getElementById('woTplWheel');
       if (wheel) {
-        if (!woTplManualWheel) {
-          woTplProgrammaticScroll = true;
-          wheel.scrollTop = activeWheelIdx * 32;
-          woTplCollapseLockUntil = Date.now() + 450;
-          setTimeout(() => { woTplProgrammaticScroll = false; }, 450);
-        }
+        woTplProgrammaticScroll = true;
+        wheel.scrollTop = activeWheelIdx * 32;
+        woTplCollapseLockUntil = Date.now() + 450;
+        setTimeout(() => { woTplProgrammaticScroll = false; }, 450);
 
         wheel.addEventListener('pointerdown', (e) => {
           e.stopPropagation();
