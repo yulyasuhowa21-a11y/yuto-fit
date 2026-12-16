@@ -4727,7 +4727,7 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
         const clone = targetMesh.clone();
         clone.geometry = targetMesh.geometry.clone();
         clone.position.set(0, 0, 0);
-        clone.rotation.set(0, 0, 0);
+        clone.rotation.set(-Math.PI / 2, 0, 0);
         clone.scale.set(1, 1, 1);
 
         const { hVal, latest } = applyMorphToModel(clone, isFem);
