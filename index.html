@@ -1414,6 +1414,23 @@ body.dark .vkbd-key.wide { background: #334155; }
       showAppAlert('Живой режим тренировки скоро будет готов!');
     }
 
+    function formatSetsLine(it) {
+      const validSets = (it.sets || []).filter(s => (parseFloat(s.w) || 0) > 0 || (parseFloat(s.r) || 0) > 0);
+      if (!validSets.length) return '';
+      if (it.type === 'strength') {
+        return validSets.map(s => {
+          const w = parseFloat(s.w) || 0;
+          const r = parseFloat(s.r) || 0;
+          const wStr = it.sideMul === 2 ? `${w}+${w}` : `${w}`;
+          return `${wStr}×${r}`;
+        }).join(' / ');
+      }
+      return validSets.map(s => {
+        const r = parseFloat(s.r) || 0;
+        return it.sideMul === 2 ? `${r}+${r}` : `${r}`;
+      }).join(' / ');
+    }
+
     function formatPrevSummary(prev, prevVol) {
       if (!prev) return '';
       if (prev.type === 'video') {
@@ -1421,19 +1438,8 @@ body.dark .vkbd-key.wide { background: #334155; }
         const noteLine = prev.note ? `<div>${prev.note}</div>` : '';
         return mainLine + noteLine;
       }
-      const validSets = (prev.sets || []).filter(s => (parseFloat(s.w) || 0) > 0 || (parseFloat(s.r) || 0) > 0);
-      const sideTag = prev.sideMul === 2 ? ' (×2)' : '';
-      let setsStr = '';
-
-      if (validSets.length) {
-        if (prev.type === 'strength') {
-          setsStr = validSets.map(s => `${s.w || 0} кг × ${s.r || 0}`).join(', ') + sideTag;
-        } else {
-          setsStr = validSets.map(s => `${s.r || 0}`).join(', ') + sideTag;
-        }
-      }
-
-      const volStr = (prevVol && prevVol.val > 0) ? ` · всего ${prevVol.val} ${prevVol.unit}` : '';
+      const setsStr = formatSetsLine(prev);
+      const volStr = (prevVol && prevVol.val > 0) ? ` | ${prevVol.val} ${prevVol.unit}` : '';
       const noteLine = prev.note ? `<div>${prev.note}</div>` : '';
 
       if (!setsStr && !noteLine) return '';
@@ -2041,21 +2047,9 @@ body.dark .vkbd-key.wide { background: #334155; }
       const itemsList = s.items || [];
       const rowsHtml = itemsList.map((it, idx) => {
         const vol = calcItemVolume(it);
-        let detail = '';
-        if (it.type === 'video') {
-          detail = `${it.duration ? it.duration + ' мин' : 'Видео-сессия'}${it.url ? ` · <a href="${it.url}" target="_blank" style="color:var(--accent);">Смотреть</a>` : ''}`;
-        } else {
-          const validSets = (it.sets || []).filter(st => (parseFloat(st.w) || 0) > 0 || (parseFloat(st.r) || 0) > 0);
-          const sideTag = it.sideMul === 2 ? ' (×2)' : '';
-          let setsStr = '';
-          if (validSets.length) {
-            setsStr = it.type === 'strength'
-              ? validSets.map(st => `${st.w || 0} кг × ${st.r || 0}`).join(', ') + sideTag
-              : validSets.map(st => `${st.r || 0}`).join(', ') + sideTag;
-          }
-          const volStr = vol.val > 0 ? ` · <b>всего ${vol.val} ${vol.unit}</b>` : '';
-          detail = (setsStr || 'Подходы не заполнены') + volStr;
-        }
+        const setsStr = formatSetsLine(it);
+        const volStr = vol.val > 0 ? ` | <b>${vol.val} ${vol.unit}</b>` : '';
+        const detail = setsStr ? `${setsStr}${volStr}` : 'Подходы не заполнены';
         const borderStyle = idx < itemsList.length - 1 ? 'border-bottom:1px solid var(--border);' : '';
 
         return `<div style="padding:11px 12px;${borderStyle}">
@@ -2101,30 +2095,18 @@ body.dark .vkbd-key.wide { background: #334155; }
 
       box.innerHTML = parsedWorkoutSessions.map(s => {
         const rowsHtml = (s.items || []).map(it => {
-          let rightTxt = '';
-          if (it.type === 'video') {
-            rightTxt = it.duration ? `${it.duration} мин` : 'Видео';
-          } else {
-            const vol = calcItemVolume(it);
-            const validSets = (it.sets || []).filter(st => (parseFloat(st.w) || 0) > 0 || (parseFloat(st.r) || 0) > 0);
-            const sideTag = it.sideMul === 2 ? ' (×2)' : '';
-            let setsStr = '';
-            if (validSets.length) {
-              setsStr = it.type === 'strength'
-                ? validSets.map(st => `${st.w || 0} кг × ${st.r || 0}`).join(', ') + sideTag
-                : validSets.map(st => `${st.r || 0}`).join(', ') + sideTag;
-            }
-            const volStr = vol.val > 0 ? `${vol.val} ${vol.unit}` : '';
-            rightTxt = [setsStr, volStr].filter(Boolean).join(' · ') || '—';
-          }
+          const vol = calcItemVolume(it);
+          const setsStr = formatSetsLine(it);
+          const volStr = vol.val > 0 ? ` | ${vol.val} ${vol.unit}` : '';
+          const rightTxt = setsStr ? `${setsStr}${volStr}` : '';
 
           return '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;">' +
             '<span style="font-size:13px;color:var(--text);font-weight:500;">' + it.name + '</span>' +
-            '<span style="font-size:11.5px;color:var(--muted);text-align:right;">' + rightTxt + '</span>' +
+            (rightTxt ? '<span style="font-size:11.5px;color:var(--muted);text-align:right;">' + rightTxt + '</span>' : '') +
             '</div>';
         }).join('');
 
-                 return `<div class="ci-item" style="height:auto;align-items:stretch;flex-direction:column;gap:8px;padding:12px;" onclick="openWoDetailModal('${s.id}')">
+        return `<div class="ci-item" style="height:auto;align-items:stretch;flex-direction:column;gap:8px;padding:12px;" onclick="openWoDetailModal('${s.id}')">
           <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
             <div style="font-size:15px;line-height:1.35;min-width:0;">
               <b style="color:var(--accent);">${fmtCiDate(s.created_at)}</b>
