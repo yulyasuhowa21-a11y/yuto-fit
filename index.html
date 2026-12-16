@@ -4532,8 +4532,8 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
       const distH = (size.x * 1.35) / (2 * Math.tan(fovRad / 2) * avCamera.aspect);
       const dist = Math.max(distV, distH, 1.5);
 
-      avCamera.position.set(0, 0.06, dist);
-      avCamera.lookAt(0, 0.06, 0);
+      avCamera.position.set(0, 0.00, dist);
+      avCamera.lookAt(0, 0.00, 0);
     }
 
     function applyMorphToModel(model, isFem) {
@@ -4626,12 +4626,13 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
           const ny = (wy - minY) / spanY;
           const nx = Math.abs(wx - rawCenter.x) / (spanX * 0.5);
 
-          // Плавная маска руки начиная от самого плечевого сустава (nx ~ 0.11–0.24)
-          const armMask = smoothStep(0.11, 0.24, nx) * smoothStep(0.68, 0.75, ny) * (1 - smoothStep(0.85, 0.91, ny));
+               // Плавная маска руки с мягким затуханием к трапеции, чтобы плечо оставалось округлым
+          const trapFade = 1 - smoothStep(0.79, 0.86, ny);
+          const armMask = smoothStep(0.10, 0.21, nx) * smoothStep(0.66, 0.74, ny) * trapFade;
           const kArm = wx >= rawCenter.x ? kBicR : kBicL;
           const handFade = 1 - smoothStep(0.66, 0.80, nx);
-          const syArm = 1 + (kArm - 1) * 0.55 * handFade;
-          const szArm = 1 + (kArm - 1) * 0.65 * handFade;
+          const syArm = 1 + (kArm - 1) * 0.50 * handFade;
+          const szArm = 1 + (kArm - 1) * 0.60 * handFade;
 
           const wCalf  = gauss(ny, 0.18, 0.065);
           const wThigh = gauss(ny, 0.37, 0.075);
@@ -4666,14 +4667,14 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
 
           let fx = rawCenter.x + (wx - rawCenter.x) * sx;
           const armBaseY = minY + newNy * spanY;
-          const shY = minY + (0.795 + dH * (0.52 * 1.15 + 0.275 * 0.85)) * spanY;
+          const shY = minY + (0.785 + dH * (0.52 * 1.15 + 0.265 * 0.85)) * spanY;
           let fy = armBaseY + (armBaseY - shY) * (syArm - 1) * armMask;
           const fz = rawCenter.z + (wz - rawCenter.z) * sz;
 
-            if (armMask > 0.001) {
+          if (armMask > 0.001) {
             const sideSign = wx >= rawCenter.x ? 1 : -1;
-            const shPivotX = rawCenter.x + sideSign * (spanX * 0.088);
-            const dropAngle = 1.12 * armMask;
+            const shPivotX = rawCenter.x + sideSign * (spanX * 0.095);
+            const dropAngle = 0.74 * armMask;
             const dx = fx - shPivotX;
             const dy = fy - shY;
             const cosA = Math.cos(dropAngle);
@@ -4694,7 +4695,7 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
       const scaledBox = new THREE.Box3().setFromObject(model);
       const scaledCenter = new THREE.Vector3();
       scaledBox.getCenter(scaledCenter);
-      model.position.set(-scaledCenter.x, -0.85 - scaledBox.min.y, -scaledCenter.z);
+      model.position.set(-scaledCenter.x, -0.92 - scaledBox.min.y, -scaledCenter.z);
 
       return { hVal, latest };
     }
