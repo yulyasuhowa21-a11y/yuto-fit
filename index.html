@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>YuTo Fit</title>
+  <script src="https://cloudflare.com"></script>
   <style>
     :root {
       --bg: #f5f2eb;
@@ -708,10 +709,27 @@ body.dark .vkbd-key.wide { background: #334155; }
         </div>
       </div>
     </div>
-    <div id="tab-avatar" class="tab-pane">
-      <div class="card" style="text-align:center;padding:36px 16px;color:var(--muted);">
-        <h2 style="margin:0 0 8px;color:var(--text);font-size:19px;">3D-аватар</h2>
-        <p style="margin:0;font-size:14px;">Интерактивная 3D-модель появится здесь.</p>
+     <div id="tab-avatar" class="tab-pane">
+      <div class="card" style="padding:12px;">
+        <div style="display:grid;grid-template-columns:84px 1fr;gap:8px;align-items:end;margin-bottom:10px;">
+          <div>
+            <label style="font-size:11.5px;margin-bottom:4px;">Рост (см)</label>
+            <input type="text" readonly class="num-field" id="avHeightInput" placeholder="170" oninput="onAvatarParamChange()" style="padding:7px 8px;font-size:14.5px;border-radius:8px;margin-bottom:0;text-align:center;" />
+          </div>
+          <div>
+            <label style="font-size:11.5px;margin-bottom:4px;">Тип фигуры</label>
+            <div id="avBodyTypeGrid" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;"></div>
+          </div>
+        </div>
+
+        <div id="avViewport" style="position:relative;width:100%;height:calc(100dvh - 335px - env(safe-area-inset-bottom, 0px));min-height:250px;background:var(--bg);border:1px solid var(--border);border-radius:12px;overflow:hidden;touch-action:none;">
+          <div id="avMetaBadge" style="position:absolute;top:8px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--muted);pointer-events:none;z-index:2;"></div>
+          <div style="position:absolute;bottom:8px;left:8px;right:8px;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;z-index:2;">
+            <button type="button" class="t-opt" style="padding:6px 4px;font-size:12px;background:color-mix(in srgb, var(--card) 88%, transparent);" onclick="setAvatarAngle(0)">Спереди</button>
+            <button type="button" class="t-opt" style="padding:6px 4px;font-size:12px;background:color-mix(in srgb, var(--card) 88%, transparent);" onclick="setAvatarAngle(Math.PI/2)">Сбоку</button>
+            <button type="button" class="t-opt" style="padding:6px 4px;font-size:12px;background:color-mix(in srgb, var(--card) 88%, transparent);" onclick="setAvatarAngle(Math.PI)">Сзади</button>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -735,6 +753,13 @@ body.dark .vkbd-key.wide { background: #334155; }
             <div class="theme-grid">
               <button class="t-opt active" id="lightOpt" onclick="setTheme('light')">☀️ Светлая</button>
               <button class="t-opt" id="darkOpt" onclick="setTheme('dark')">🌙 Тёмная</button>
+            </div>
+          </div>
+             <div class="set-card">
+            <label>Пол (для 3D-аватара)</label>
+            <div class="theme-grid">
+              <button type="button" class="t-opt" id="genderMaleOpt" onclick="setUserGender('male')">♂ Мужской</button>
+              <button type="button" class="t-opt" id="genderFemaleOpt" onclick="setUserGender('female')">♀ Женский</button>
             </div>
           </div>
         </div>
@@ -1144,11 +1169,12 @@ body.dark .vkbd-key.wide { background: #334155; }
         resetCompareSelection();
         openSubTab('checkin', document.getElementById('subBtnCheckin'));
       }
-      if (name === 'workouts') {
+       if (name === 'workouts') {
         selectedWoDate = new Date();
         startNewWorkoutDraft('');
         openWoSubTab('session', document.getElementById('woSubBtnSession'));
       }
+      if (name === 'avatar') initOrUpdateAvatar();
     }
     function setTheme(mode) {
       const isDark = mode === 'dark';
@@ -1156,6 +1182,7 @@ body.dark .vkbd-key.wide { background: #334155; }
       localStorage.setItem('yuto_fit_theme', mode);
       document.getElementById('lightOpt').classList.toggle('active', !isDark);
       document.getElementById('darkOpt').classList.toggle('active', isDark);
+      if (typeof updateAvatarTheme === 'function') updateAvatarTheme();
     }
     setTheme(localStorage.getItem('yuto_fit_theme') === 'dark' ? 'dark' : 'light');
 
@@ -1204,6 +1231,7 @@ body.dark .vkbd-key.wide { background: #334155; }
         if (uData && uData.user) user = uData.user;
         document.getElementById('userEmail').innerText = user.email;
         applyUserGreeting();
+        loadAvatarPrefs();
         loadWoTemplates();
         renderWoSession();
         renderWoSets();
@@ -3290,10 +3318,11 @@ body.dark .vkbd-key.wide { background: #334155; }
         (urls || []).forEach(u => { if (u.signedUrl) signedPhotoUrls[u.path] = u.signedUrl; });
       }
 
-      prefillCheckinForm();
-     renderDiary();
-renderCompare();
-updatePlanBell();
+         prefillCheckinForm();
+      renderDiary();
+      renderCompare();
+      updatePlanBell();
+      if (document.getElementById('tab-avatar')?.classList.contains('active')) initOrUpdateAvatar();
     }
 
       function fmtCiDate(iso) {
