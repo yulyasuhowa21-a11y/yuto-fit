@@ -4602,7 +4602,7 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
           const ny = (oy - minY) / spanY;
           const nx = Math.abs(ox - rawCenter.x) / (spanX * 0.5);
 
-          const isArmZone = ny > 0.44 && ny < 0.84 && nx > 0.34;
+                    const isArmZone = ny > 0.44 && ny < 0.84 && nx > 0.34;
           let sx = 1, sz = 1;
 
           if (isArmZone) {
@@ -4631,8 +4631,21 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
             sz = 1 + (kZone - 1) * 1.08;
           }
 
+          // Анатомическое распределение роста: голова сохраняет форму, меняются ноги и торс
+          const dH = hScale - 1;
+          let newNy = ny;
+          if (ny <= 0.53) {
+            newNy = ny * (1 + dH * 1.25);
+          } else if (ny <= 0.86) {
+            const legEnd = 0.53 * (1 + dH * 1.25);
+            newNy = legEnd + (ny - 0.53) * (1 + dH * 0.95);
+          } else {
+            const neckEnd = 0.53 * (1 + dH * 1.25) + 0.33 * (1 + dH * 0.95);
+            newNy = neckEnd + (ny - 0.86);
+          }
+
           arr[i]     = rawCenter.x + (ox - rawCenter.x) * sx;
-          arr[i + 1] = oy;
+          arr[i + 1] = minY + newNy * spanY;
           arr[i + 2] = rawCenter.z + (oz - rawCenter.z) * sz;
         }
 
@@ -4640,7 +4653,8 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
         child.geometry.computeVertexNormals();
       });
 
-      model.scale.set(normScale / Math.sqrt(hScale), normScale * hScale, normScale / Math.sqrt(hScale));
+      model.scale.set(normScale, normScale, normScale);
+
       const scaledBox = new THREE.Box3().setFromObject(model);
       const scaledCenter = new THREE.Vector3();
       scaledBox.getCenter(scaledCenter);
