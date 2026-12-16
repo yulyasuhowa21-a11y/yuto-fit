@@ -926,7 +926,16 @@ body.dark .vkbd-key.wide { background: #334155; }
     let user = null;
     let allWorkouts = [];
     let selectedDayKey = null;
-
+    
+    function pluralizeSets(n) {
+      const num = Math.abs(Number(n)) || 0;
+      const mod100 = num % 100;
+      if (mod100 >= 11 && mod100 <= 19) return num + ' подходов';
+      const mod10 = num % 10;
+      if (mod10 === 1) return num + ' подход';
+      if (mod10 >= 2 && mod10 <= 4) return num + ' подхода';
+      return num + ' подходов';
+    }
     function getTimeGreeting() {
       const h = new Date().getHours();
       if (h >= 5 && h < 12) return 'Доброе утро';
@@ -1848,7 +1857,7 @@ body.dark .vkbd-key.wide { background: #334155; }
       body.innerHTML = (tpl.items || []).map((it, idx) => {
         const typeLabel = it.type === 'strength' ? 'С весом' : 'Без веса';
         const sideLabel = it.sideMul === 2 ? ' · На каждую сторону' : '';
-        const setsCount = it.targetSets ? `${it.targetSets} подх.` : '';
+        const setsCount = it.targetSets ? pluralizeSets(it.targetSets) : '';
         const meta = [setsCount, typeLabel + sideLabel].filter(Boolean).join(' · ');
 
         return '<div class="wo-box" style="margin-bottom:0;padding:11px 12px;">' +
@@ -1980,7 +1989,7 @@ body.dark .vkbd-key.wide { background: #334155; }
         const rowsHtml = (t.items || []).map(it => {
           const typeTxt = it.type === 'strength' ? 'С весом' : 'Без веса';
           const sideTxt = it.sideMul === 2 ? ' · ×2' : '';
-          const setsTxt = it.targetSets ? `${it.targetSets} подх. · ` : '';
+          const setsTxt = it.targetSets ? `${pluralizeSets(it.targetSets)} · ` : '';
 
           return '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;">' +
             '<span style="font-size:13px;color:var(--text);font-weight:500;">' + it.name + '</span>' +
@@ -2387,8 +2396,7 @@ body.dark .vkbd-key.wide { background: #334155; }
         const rowsHtml = (t.items || []).map(it => {
           const typeTxt = it.type === 'strength' ? 'С весом' : 'Без веса';
           const sideTxt = it.sideMul === 2 ? ' · ×2' : '';
-          const setsTxt = it.targetSets ? `${it.targetSets} подх. · ` : '';
-
+          const setsTxt = it.targetSets ? `${pluralizeSets(it.targetSets)} · ` : '';
           return '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;">' +
             '<span style="font-size:13px;color:var(--text);font-weight:500;">' + it.name + '</span>' +
             '<span style="font-size:11.5px;color:var(--muted);white-space:nowrap;flex-shrink:0;">' + setsTxt + typeTxt + sideTxt + '</span>' +
