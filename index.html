@@ -4665,9 +4665,28 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
             newNy = shoulderEnd + (ny - 0.83);
           }
 
-          const fx = rawCenter.x + (wx - rawCenter.x) * sx;
-          const fy = minY + newNy * spanY;
+                    let fx = rawCenter.x + (wx - rawCenter.x) * sx;
+          let fy = minY + newNy * spanY;
           const fz = rawCenter.z + (wz - rawCenter.z) * sz;
+
+          // Плавное опускание рук вдоль корпуса у мужской модели
+          if (!isFem) {
+            const sideSign = fx >= rawCenter.x ? 1 : -1;
+            const distFromCenter = Math.abs(fx - rawCenter.x);
+            const shPivotX = spanX * 0.14;
+            const shPivotY = minY + spanY * (0.785 + (hScale - 1) * 0.785 * 1.15);
+
+            if (distFromCenter > shPivotX && newNy > 0.40 && newNy < 0.87) {
+              const armBendWeight = smoothStep(shPivotX, shPivotX + spanX * 0.09, distFromCenter) * smoothStep(0.40, 0.48, newNy);
+              const dropAngle = 0.42 * armBendWeight; // ~24 градуса вниз
+              const dx = fx - sideSign * shPivotX;
+              const dy = fy - shPivotY;
+              const cosA = Math.cos(dropAngle);
+              const sinA = Math.sin(dropAngle);
+              fx = sideSign * shPivotX + (dx * cosA + sideSign * dy * sinA);
+              fy = shPivotY + (-sideSign * dx * sinA + dy * cosA);
+            }
+          }
 
           vTmp.set(fx, fy, fz).applyMatrix4(invMat);
           arr[i]     = vTmp.x;
