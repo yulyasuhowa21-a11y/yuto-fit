@@ -4652,7 +4652,7 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
           const sx = sxBody * (1 - armMask) + sxArm * armMask;
           const sz = szBody * (1 - armMask) + szArm * armMask;
 
-          // Анатомическое распределение роста: удлиняются ноги и торс, шея и голова остаются естественными
+                   // Анатомическое распределение роста: ноги, торс и длина рук масштабируются согласованно, голова и кисти сохраняют пропорции
           const dH = hScale - 1;
           let newNy = ny;
           if (ny <= 0.53) {
@@ -4665,21 +4665,36 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
             newNy = shoulderEnd + (ny - 0.83);
           }
 
-                    let fx = rawCenter.x + (wx - rawCenter.x) * sx;
+          let fx = rawCenter.x + (wx - rawCenter.x) * sx;
           let fy = minY + newNy * spanY;
           const fz = rawCenter.z + (wz - rawCenter.z) * sz;
 
-                   // Аккуратное опускание рук у мужской модели без искажения кистей
-          if (!isFem) {
-            const sideSign = wx >= rawCenter.x ? 1 : -1;
-            const relX = Math.abs(wx - rawCenter.x) / (spanX * 0.5); // 0 = центр, 1 = кончики пальцев
-            // Граница руки идёт чуть косо от подмышки (0.28) к бедру (0.34), захватывая всю кисть целиком
-            const armBorder = 0.27 + (1 - ny) * 0.14;
-            if (relX > armBorder && ny > 0.36 && ny < 0.87) {
-              const armW = smoothStep(armBorder, armBorder + 0.08, relX);
-              const shPivotX = rawCenter.x + sideSign * (spanX * 0.135);
-              const shPivotY = minY + (0.785 + (hScale - 1) * 0.785 * 1.10) * spanY;
-              const dropAngle = 0.23 * armW; // ~13 градусов вниз
+          // Синхронное удлинение рук под рост + аккуратное опускание рук у мужской модели (кисти не искажаются)
+          const sideSign = wx >= rawCenter.x ? 1 : -1;
+          const relX = Math.abs(wx - rawCenter.x) / (spanX * 0.5);
+          const armBorder = isFem ? 0.34 : (0.27 + (1 - ny) * 0.14);
+
+          if (relX > armBorder && ny > 0.36 && ny < 0.87) {
+            const armW = smoothStep(armBorder, armBorder + 0.08, relX);
+            const shPivotX = rawCenter.x + sideSign * (spanX * (isFem ? 0.11 : 0.135));
+            const shPivotY = minY + (0.785 + dH * 0.785 * 1.10) * spanY;
+
+            // Удлиняем плечо и предплечье пропорционально росту (сама кисть внизу сохраняет свою форму)
+            const wristLimitY = minY + 0.49 * spanY;
+            const armLenScale = 1 + dH * 1.10 * armW;
+            if (wy >= wristLimitY) {
+              fy = shPivotY + (fy - shPivotY) * armLenScale;
+              fx = shPivotX + (fx - shPivotX) * (1 + dH * 0.45 * armW);
+            } else {
+              const wristOrigY = minY + (0.49 + dH * 0.49 * 1.10) * spanY;
+              const wristNewY = shPivotY + (wristOrigY - shPivotY) * armLenScale;
+              fy = wristNewY + (fy - wristOrigY);
+              fx = shPivotX + (fx - shPivotX) * (1 + dH * 0.45 * armW);
+            }
+
+            // Мягко опускаем руки вдоль корпуса у мужской модели (~13 градусов)
+            if (!isFem) {
+              const dropAngle = 0.23 * armW;
               const dx = fx - shPivotX;
               const dy = fy - shPivotY;
               const cosA = Math.cos(dropAngle);
