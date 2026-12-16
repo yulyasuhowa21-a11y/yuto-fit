@@ -4623,13 +4623,15 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
           const ny = (wy - minY) / spanY;
           const nx = Math.abs(wx - rawCenter.x) / (spanX * 0.5);
 
-          // Мягкая маска руки с широким плавным переходом в плечо
-          const armMask = smoothStep(0.38, 0.55, nx) * smoothStep(0.44, 0.56, ny) * (1 - smoothStep(0.75, 0.85, ny));
+                   // Мягкая маска руки (отделяет руку от корпуса и не даёт бедру раздувать кисть)
+          const armBorder = isFem ? 0.35 : (0.28 + (1 - ny) * 0.14);
+          const armMask = smoothStep(armBorder, armBorder + 0.08, nx) * smoothStep(0.36, 0.45, ny) * (1 - smoothStep(0.76, 0.85, ny));
           const kArm = wx >= rawCenter.x ? kBicR : kBicL;
-          const sxArm = 1 + (kArm - 1) * 0.60;
-          const szArm = 1 + (kArm - 1) * 0.75;
+          // Кисть (ниже запястья ny < 0.49) не раздуваем — оставляем естественный размер ладони
+          const handFade = smoothStep(0.47, 0.54, ny);
+          const sxArm = 1 + (kArm - 1) * 0.55 * handFade;
+          const szArm = 1 + (kArm - 1) * 0.70 * handFade;
 
-          // Широкие перекрывающиеся анатомические зоны (без перетяжек)
           const wCalf  = gauss(ny, 0.18, 0.065);
           const wThigh = gauss(ny, 0.37, 0.075);
           const wHips  = gauss(ny, 0.50, 0.065);
@@ -4652,63 +4654,41 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
           const sx = sxBody * (1 - armMask) + sxArm * armMask;
           const sz = szBody * (1 - armMask) + szArm * armMask;
 
-                   // Анатомическое распределение роста: ноги, торс и длина рук масштабируются согласованно, голова и кисти сохраняют пропорции
+          // Сбалансированное распределение роста (без двойного вытягивания рук)
           const dH = hScale - 1;
           let newNy = ny;
-          if (ny <= 0.53) {
-            newNy = ny * (1 + dH * 1.35);
-          } else if (ny <= 0.83) {
-            const legEnd = 0.53 * (1 + dH * 1.35);
-            newNy = legEnd + (ny - 0.53) * (1 + dH * 0.85);
+          if (ny <= 0.52) {
+            newNy = ny * (1 + dH * 1.15);
+          } else if (ny <= 0.84) {
+            const legEnd = 0.52 * (1 + dH * 1.15);
+            newNy = legEnd + (ny - 0.52) * (1 + dH * 0.85);
           } else {
-            const shoulderEnd = 0.53 * (1 + dH * 1.35) + 0.30 * (1 + dH * 0.85);
-            newNy = shoulderEnd + (ny - 0.83);
+            const shoulderEnd = 0.52 * (1 + dH * 1.15) + 0.32 * (1 + dH * 0.85);
+            newNy = shoulderEnd + (ny - 0.84);
           }
 
           let fx = rawCenter.x + (wx - rawCenter.x) * sx;
           let fy = minY + newNy * spanY;
           const fz = rawCenter.z + (wz - rawCenter.z) * sz;
 
-          // Синхронное удлинение рук под рост + аккуратное опускание рук у мужской модели (кисти не искажаются)
-          const sideSign = wx >= rawCenter.x ? 1 : -1;
-          const relX = Math.abs(wx - rawCenter.x) / (spanX * 0.5);
-          const armBorder = isFem ? 0.34 : (0.27 + (1 - ny) * 0.14);
-
-          if (relX > armBorder && ny > 0.36 && ny < 0.87) {
-            const armW = smoothStep(armBorder, armBorder + 0.08, relX);
-            const shPivotX = rawCenter.x + sideSign * (spanX * (isFem ? 0.11 : 0.135));
-            const shPivotY = minY + (0.785 + dH * 0.785 * 1.10) * spanY;
-
-            // Удлиняем плечо и предплечье пропорционально росту (сама кисть внизу сохраняет свою форму)
-            const wristLimitY = minY + 0.49 * spanY;
-            const armLenScale = 1 + dH * 1.10 * armW;
-            if (wy >= wristLimitY) {
-              fy = shPivotY + (fy - shPivotY) * armLenScale;
-              fx = shPivotX + (fx - shPivotX) * (1 + dH * 0.45 * armW);
-            } else {
-              const wristOrigY = minY + (0.49 + dH * 0.49 * 1.10) * spanY;
-              const wristNewY = shPivotY + (wristOrigY - shPivotY) * armLenScale;
-              fy = wristNewY + (fy - wristOrigY);
-              fx = shPivotX + (fx - shPivotX) * (1 + dH * 0.45 * armW);
-            }
-
-            // Мягко опускаем руки вдоль корпуса у мужской модели (~13 градусов)
-            if (!isFem) {
-              const dropAngle = 0.23 * armW;
-              const dx = fx - shPivotX;
-              const dy = fy - shPivotY;
-              const cosA = Math.cos(dropAngle);
-              const sinA = Math.sin(dropAngle);
-              fx = shPivotX + (dx * cosA + sideSign * dy * sinA);
-              fy = shPivotY + (-sideSign * dx * sinA + dy * cosA);
-            }
+          // Аккуратное опускание рук у мужской модели (~13 градусов) без растягивания длины
+          if (!isFem && armMask > 0.001) {
+            const sideSign = wx >= rawCenter.x ? 1 : -1;
+            const shPivotX = rawCenter.x + sideSign * (spanX * 0.135);
+            const shPivotY = minY + (0.785 + dH * 0.785 * 1.00) * spanY;
+            const dropAngle = 0.22 * armMask;
+            const dx = fx - shPivotX;
+            const dy = fy - shPivotY;
+            const cosA = Math.cos(dropAngle);
+            const sinA = Math.sin(dropAngle);
+            fx = shPivotX + (dx * cosA + sideSign * dy * sinA);
+            fy = shPivotY + (-sideSign * dx * sinA + dy * cosA);
           }
 
           vTmp.set(fx, fy, fz).applyMatrix4(invMat);
           arr[i]     = vTmp.x;
           arr[i + 1] = vTmp.y;
           arr[i + 2] = vTmp.z;
-        }
 
         posAttr.needsUpdate = true;
       });
