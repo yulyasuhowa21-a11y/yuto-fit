@@ -725,14 +725,16 @@ body.dark .vkbd-key.wide { background: #334155; }
         </div>
       </div>
     </div>
- <div id="tab-avatar" class="tab-pane">
-        <div id="avViewport" style="position:relative;width:100%;height:calc(100dvh - 335px - env(safe-area-inset-bottom, 0px));min-height:250px;background:var(--bg);border:1px solid var(--border);border-radius:12px;overflow:hidden;touch-action:none;">
-          <div id="avMetaBadge" style="position:absolute;top:8px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--muted);pointer-events:none;z-index:2;"></div>
-          <div style="position:absolute;bottom:8px;left:8px;right:8px;display:grid;grid-template-columns:repeat(4,1fr);gap:5px;z-index:2;">
-            <button type="button" class="t-opt" style="padding:6px 2px;font-size:11.5px;background:color-mix(in srgb, var(--card) 88%, transparent);" onclick="setAvatarAngle(0)">Спереди</button>
-            <button type="button" class="t-opt" style="padding:6px 2px;font-size:11.5px;background:color-mix(in srgb, var(--card) 88%, transparent);" onclick="setAvatarAngle(Math.PI/4)">3/4</button>
-            <button type="button" class="t-opt" style="padding:6px 2px;font-size:11.5px;background:color-mix(in srgb, var(--card) 88%, transparent);" onclick="setAvatarAngle(Math.PI/2)">Сбоку</button>
-            <button type="button" class="t-opt" style="padding:6px 2px;font-size:11.5px;background:color-mix(in srgb, var(--card) 88%, transparent);" onclick="setAvatarAngle(Math.PI)">Сзади</button>
+    <div id="tab-avatar" class="tab-pane">
+      <div class="card" style="padding:10px;">
+        <div id="avViewport" style="position:relative;width:100%;height:calc(100dvh - 235px - env(safe-area-inset-bottom, 0px));min-height:340px;background:radial-gradient(circle at 50% 44%, color-mix(in srgb, var(--accent) 18%, var(--bg)) 0%, var(--bg) 72%);border:1px solid var(--border);border-radius:14px;overflow:hidden;touch-action:none;">
+          <div id="avMetaBadge" style="position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:center;gap:6px;pointer-events:none;z-index:2;"></div>
+          <div style="position:absolute;bottom:14%;left:50%;transform:translateX(-50%);width:120px;height:20px;background:radial-gradient(ellipse at center, rgba(0,0,0,0.22) 0%, transparent 72%);pointer-events:none;z-index:1;"></div>
+          <div id="avAngleBar" style="position:absolute;bottom:10px;left:10px;right:10px;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:4px;background:color-mix(in srgb, var(--card) 82%, transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--border);border-radius:12px;z-index:2;">
+            <button type="button" class="t-opt active" data-ang="0" style="padding:7px 2px;font-size:11.5px;border-radius:8px;" onclick="setAvatarAngle(0, this)">Спереди</button>
+            <button type="button" class="t-opt" data-ang="0.7854" style="padding:7px 2px;font-size:11.5px;border-radius:8px;" onclick="setAvatarAngle(Math.PI/4, this)">3/4</button>
+            <button type="button" class="t-opt" data-ang="1.5708" style="padding:7px 2px;font-size:11.5px;border-radius:8px;" onclick="setAvatarAngle(Math.PI/2, this)">Сбоку</button>
+            <button type="button" class="t-opt" data-ang="3.1416" style="padding:7px 2px;font-size:11.5px;border-radius:8px;" onclick="setAvatarAngle(Math.PI, this)">Сзади</button>
           </div>
         </div>
       </div>
@@ -777,6 +779,7 @@ body.dark .vkbd-key.wide { background: #334155; }
               </div>
             </div>
           </div>
+            </div>
         <div class="save-wrap">
           <button class="primary" id="saveNameBtn" onclick="saveDisplayName()">Сохранить настройки</button>
         </div>
@@ -4490,24 +4493,29 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
       saveAvatarPrefs();
       buildAvatarMesh();
     }
-
-    function setAvatarAngle(rad) {
+    function setAvatarAngle(rad, btn) {
       avTargetRotY = rad;
+      const bar = document.getElementById('avAngleBar');
+      if (bar && btn) {
+        bar.querySelectorAll('.t-opt').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      }
     }
 
     function updateAvatarTheme() {
       if (!avRoot) return;
       buildAvatarMesh();
     }
-       const avModelCache = {};
-    let avLoadingGender = null;
+
+    let avStudyPackScene = null;
+    let avLoadingPack = false;
 
     function fitAvatarToViewport() {
       if (!avCamera || !avRenderer || !avRoot) return;
       const vp = document.getElementById('avViewport');
       if (!vp) return;
       const w = vp.clientWidth || 320;
-      const h = vp.clientHeight || 320;
+      const h = vp.clientHeight || 340;
       if (w <= 0 || h <= 0) return;
 
       avCamera.aspect = w / h;
@@ -4516,9 +4524,7 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
 
       const box = new THREE.Box3().setFromObject(avRoot);
       const size = new THREE.Vector3();
-      const center = new THREE.Vector3();
       box.getSize(size);
-      box.getCenter(center);
 
       const fovRad = (avCamera.fov * Math.PI) / 180;
       const refHeight = Math.max(size.y, 1.92);
@@ -4529,9 +4535,10 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
       avCamera.position.set(0, 0.06, dist);
       avCamera.lookAt(0, 0.06, 0);
     }
+
     function applyMorphToModel(model, isFem) {
       const latest = (allCheckins && allCheckins.length) ? allCheckins[0] : {};
-         const hVal = Math.max(140, Math.min(210, parseFloat(avatarPrefs.height) || (isFem ? 168 : 178)));
+      const hVal = Math.max(140, Math.min(210, parseFloat(avatarPrefs.height) || (isFem ? 168 : 178)));
       const hScale = hVal / (isFem ? 168 : 178);
       const girthScale = Math.pow(hScale, 0.72);
 
@@ -4543,14 +4550,14 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
       const baseBic   = (isFem ? 25 : 34)  * girthScale;
       const baseNeck  = (isFem ? 31 : 38)  * girthScale;
 
-        const bt = avatarPrefs.bodyType;
+      const bt = avatarPrefs.bodyType;
       let shMod = 1, wMod = 1, hMod = 1;
       if (isFem) {
         if (bt === 'hourglass') { shMod = 1.04; wMod = 0.92; hMod = 1.05; }
         if (bt === 'pear')      { shMod = 0.94; wMod = 0.95; hMod = 1.09; }
         if (bt === 'rectangle') { shMod = 0.98; wMod = 1.08; hMod = 0.95; }
         if (bt === 'inverted')  { shMod = 1.09; wMod = 1.00; hMod = 0.93; }
-          } else {
+      } else {
         if (bt === 'ectomorph') { shMod = 0.92; wMod = 0.90; hMod = 0.92; }
         if (bt === 'mesomorph') { shMod = 1.07; wMod = 0.95; hMod = 0.98; }
         if (bt === 'endomorph') { shMod = 1.04; wMod = 1.13; hMod = 1.08; }
@@ -4582,7 +4589,6 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
         roughness: 0.55,
         metalness: 0.04
       });
-
       model.updateMatrixWorld(true);
       const rawBox = new THREE.Box3().setFromObject(model);
       const rawSize = new THREE.Vector3();
@@ -4620,13 +4626,11 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
           const ny = (wy - minY) / spanY;
           const nx = Math.abs(wx - rawCenter.x) / (spanX * 0.5);
 
-                 // Мягкая маска руки (отделяет руку от корпуса и не даёт бедру раздувать кисть)
-          const armBorder = isFem ? 0.35 : (0.28 + (1 - ny) * 0.14);
-          const armMask = smoothStep(armBorder, armBorder + 0.08, nx) * smoothStep(0.36, 0.45, ny) * (1 - smoothStep(0.76, 0.85, ny));
+          const armMask = smoothStep(0.18, 0.28, nx) * smoothStep(0.68, 0.75, ny) * (1 - smoothStep(0.84, 0.90, ny));
           const kArm = wx >= rawCenter.x ? kBicR : kBicL;
-          const handFade = smoothStep(0.47, 0.54, ny);
-          const sxArm = 1 + (kArm - 1) * 0.55 * handFade;
-          const szArm = 1 + (kArm - 1) * 0.70 * handFade;
+          const handFade = 1 - smoothStep(0.66, 0.80, nx);
+          const syArm = 1 + (kArm - 1) * 0.55 * handFade;
+          const szArm = 1 + (kArm - 1) * 0.65 * handFade;
 
           const wCalf  = gauss(ny, 0.18, 0.065);
           const wThigh = gauss(ny, 0.37, 0.075);
@@ -4644,13 +4648,9 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
             (kChest - 1) * wChest +
             (kNeck - 1)  * wNeck;
 
-          const sxBody = kZone;
-          const szBody = 1 + (kZone - 1) * 1.04;
+          const sx = kZone * (1 - armMask) + 1.0 * armMask;
+          const sz = (1 + (kZone - 1) * 1.04) * (1 - armMask) + szArm * armMask;
 
-          const sx = sxBody * (1 - armMask) + sxArm * armMask;
-          const sz = szBody * (1 - armMask) + szArm * armMask;
-
-          // Сбалансированное распределение роста (без двойного вытягивания рук)
           const dH = hScale - 1;
           let newNy = ny;
           if (ny <= 0.52) {
@@ -4664,19 +4664,32 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
           }
 
           let fx = rawCenter.x + (wx - rawCenter.x) * sx;
-          let fy = minY + newNy * spanY;
+          const armBaseY = minY + newNy * spanY;
+          const shY = minY + (0.795 + dH * (0.52 * 1.15 + 0.275 * 0.85)) * spanY;
+          let fy = armBaseY + (armBaseY - shY) * (syArm - 1) * armMask;
           const fz = rawCenter.z + (wz - rawCenter.z) * sz;
+
+          if (armMask > 0.001) {
+            const sideSign = wx >= rawCenter.x ? 1 : -1;
+            const shPivotX = rawCenter.x + sideSign * (spanX * 0.115);
+            const dropAngle = 1.25 * armMask;
+            const dx = fx - shPivotX;
+            const dy = fy - shY;
+            const cosA = Math.cos(dropAngle);
+            const sinA = Math.sin(dropAngle);
+            fx = shPivotX + (dx * cosA + sideSign * dy * sinA);
+            fy = shY + (-sideSign * dx * sinA + dy * cosA);
+          }
 
           vTmp.set(fx, fy, fz).applyMatrix4(invMat);
           arr[i]     = vTmp.x;
           arr[i + 1] = vTmp.y;
           arr[i + 2] = vTmp.z;
- }
+        }
         posAttr.needsUpdate = true;
       });
 
       model.scale.set(normScale, normScale, normScale);
-
       const scaledBox = new THREE.Box3().setFromObject(model);
       const scaledCenter = new THREE.Vector3();
       scaledBox.getCenter(scaledCenter);
@@ -4690,59 +4703,70 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
 
       const g = getEffectiveGender();
       const isFem = g === 'female';
-      const fileUrl = isFem ? './female.glb' : './male.glb';
 
-      const renderReadyModel = (baseScene) => {
+      const renderReadyPack = (packScene) => {
         if (avRoot) {
           avScene.remove(avRoot);
           avRoot = null;
         }
-        avRoot = new THREE.Group();
-        const clone = baseScene.clone(true);
-        clone.traverse((c) => {
-          if (c.isMesh && c.geometry) {
-            c.geometry = c.geometry.clone();
-          }
+
+        const meshes = [];
+        packScene.traverse((c) => { if (c.isMesh) meshes.push(c); });
+        meshes.sort((a, b) => {
+          const ba = new THREE.Box3().setFromObject(a);
+          const bb = new THREE.Box3().setFromObject(b);
+          return ba.min.x - bb.min.x;
         });
+
+        let targetMesh = isFem
+          ? (packScene.getObjectByName('Object_3') || meshes[1] || meshes[0])
+          : (packScene.getObjectByName('Object_2') || meshes[0]);
+        if (!targetMesh) return;
+
+        avRoot = new THREE.Group();
+        const clone = targetMesh.clone();
+        clone.geometry = targetMesh.geometry.clone();
+        clone.position.set(0, 0, 0);
+        clone.rotation.set(0, 0, 0);
+        clone.scale.set(1, 1, 1);
 
         const { hVal, latest } = applyMorphToModel(clone, isFem);
         avRoot.add(clone);
-
         avScene.add(avRoot);
         fitAvatarToViewport();
 
         const badge = document.getElementById('avMetaBadge');
         if (badge) {
-          const gLabel = isFem ? 'Женский силуэт' : 'Мужской силуэт';
-          const srcLabel = latest.created_at ? `Замер от ${fmtCiDate(latest.created_at)}` : 'Базовые пропорции';
-          badge.innerHTML = `<span>${gLabel} · ${hVal} см</span><span>${srcLabel}</span>`;
+          const list = AVATAR_BODY_TYPES[g] || [];
+          const btObj = list.find(x => x.id === avatarPrefs.bodyType) || list[0];
+          const pillStyle = 'padding:4px 9px;border-radius:8px;background:color-mix(in srgb, var(--card) 82%, transparent);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid var(--border);font-size:11px;font-weight:600;color:var(--text);';
+          const srcLabel = latest.created_at ? `Замер · ${fmtCiDate(latest.created_at)}` : 'Базовые пропорции';
+          badge.innerHTML = `<span style="${pillStyle}">${hVal} см · ${btObj ? btObj.label : ''}</span><span style="${pillStyle};color:var(--muted);font-weight:500;">${srcLabel}</span>`;
         }
       };
 
-      if (avModelCache[g]) {
-        renderReadyModel(avModelCache[g]);
+      if (avStudyPackScene) {
+        renderReadyPack(avStudyPackScene);
         return;
       }
 
-      if (avLoadingGender === g) return;
-      avLoadingGender = g;
+      if (avLoadingPack) return;
+      avLoadingPack = true;
       const badge = document.getElementById('avMetaBadge');
-      if (badge) badge.innerHTML = '<span>Загрузка 3D-модели...</span><span></span>';
+      if (badge) badge.innerHTML = 'Загрузка 3D-манекена...';
 
       const loader = new THREE.GLTFLoader();
       loader.load(
-        fileUrl,
+        './basemeshes.glb',
         (gltf) => {
-          avLoadingGender = null;
-          avModelCache[g] = gltf.scene;
-          if (getEffectiveGender() === g) {
-            renderReadyModel(gltf.scene);
-          }
+          avLoadingPack = false;
+          avStudyPackScene = gltf.scene;
+          renderReadyPack(gltf.scene);
         },
         undefined,
         () => {
-          avLoadingGender = null;
-          if (badge) badge.innerHTML = '<span>Не удалось загрузить 3D-модель</span><span></span>';
+          avLoadingPack = false;
+          if (badge) badge.innerHTML = 'Не удалось загрузить basemeshes.glb';
         }
       );
     }
@@ -4754,7 +4778,7 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
 
       if (!avRenderer) {
         const w = vp.clientWidth || 320;
-        const h = vp.clientHeight || 300;
+        const h = vp.clientHeight || 340;
         avScene = new THREE.Scene();
         avCamera = new THREE.PerspectiveCamera(35, w / h, 0.1, 100);
 
@@ -4763,12 +4787,12 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
         avRenderer.setSize(w, h);
         vp.appendChild(avRenderer.domElement);
 
-        const hemi = new THREE.HemisphereLight(0xffffff, 0x64748b, 0.80);
+        const hemi = new THREE.HemisphereLight(0xffffff, 0x64748b, 0.82);
         avScene.add(hemi);
-        const keyLight = new THREE.DirectionalLight(0xffffff, 0.68);
+        const keyLight = new THREE.DirectionalLight(0xffffff, 0.72);
         keyLight.position.set(1.5, 3.0, 2.8);
         avScene.add(keyLight);
-        const fillLight = new THREE.DirectionalLight(0xffffff, 0.35);
+        const fillLight = new THREE.DirectionalLight(0xffffff, 0.36);
         fillLight.position.set(-1.8, 1.0, -2.0);
         avScene.add(fillLight);
 
@@ -4796,6 +4820,7 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
           if (avRoot) {
             avRotY += (avTargetRotY - avRotY) * 0.14;
             avRoot.rotation.y = avRotY;
+            avRoot.position.y = Math.sin(Date.now() * 0.0022) * 0.006;
           }
           if (avRenderer && avScene && avCamera) {
             avRenderer.render(avScene, avCamera);
