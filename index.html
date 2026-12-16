@@ -4392,11 +4392,10 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
       }).observe(document.body, { childList: true, subtree: true });
     })();
         // === 3D-АВАТАР И НАСТРОЙКИ ПОЛА ===
-    const AVATAR_BODY_TYPES = {
+     const AVATAR_BODY_TYPES = {
       male: [
-        { id: 'mesomorph', label: 'Атлет' },
-        { id: 'rectangle', label: 'Прямоугольник' },
-        { id: 'trapezoid', label: 'Трапеция' },
+        { id: 'ectomorph', label: 'Эктоморф' },
+        { id: 'mesomorph', label: 'Мезоморф' },
         { id: 'endomorph', label: 'Эндоморф' }
       ],
       female: [
@@ -4458,12 +4457,14 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
       }
       const grid = document.getElementById('avBodyTypeGrid');
       if (!grid) return;
-      const g = getEffectiveGender();
+          const g = getEffectiveGender();
       const list = AVATAR_BODY_TYPES[g];
+      grid.style.gridTemplateColumns = `repeat(${g === 'male' ? 3 : 2}, minmax(0, 1fr))`;
       if (!list.some(x => x.id === avatarPrefs.bodyType)) {
         avatarPrefs.bodyType = list[0].id;
       }
       grid.innerHTML = list.map(t => {
+
         const act = avatarPrefs.bodyType === t.id;
         return `<button type="button" onclick="selectAvatarBodyType('${t.id}')" style="padding:5px 4px;border-radius:7px;border:1.5px solid ${act ? 'var(--accent)' : 'var(--border)'};background:${act ? 'var(--bg)' : 'var(--card)'};color:var(--text);font-size:11px;font-weight:${act ? '700' : '500'};cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${t.label}</button>`;
       }).join('');
@@ -4541,11 +4542,10 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
         if (bt === 'pear')      { shMod = 0.94; wMod = 0.95; hMod = 1.09; }
         if (bt === 'rectangle') { shMod = 0.98; wMod = 1.08; hMod = 0.95; }
         if (bt === 'inverted')  { shMod = 1.09; wMod = 1.00; hMod = 0.93; }
-      } else {
-        if (bt === 'mesomorph') { shMod = 1.08; wMod = 0.93; hMod = 0.97; }
-        if (bt === 'rectangle') { shMod = 0.98; wMod = 1.07; hMod = 1.00; }
-        if (bt === 'trapezoid') { shMod = 1.11; wMod = 0.96; hMod = 0.96; }
-        if (bt === 'endomorph') { shMod = 1.03; wMod = 1.12; hMod = 1.06; }
+          } else {
+        if (bt === 'ectomorph') { shMod = 0.92; wMod = 0.90; hMod = 0.92; }
+        if (bt === 'mesomorph') { shMod = 1.07; wMod = 0.95; hMod = 0.98; }
+        if (bt === 'endomorph') { shMod = 1.04; wMod = 1.13; hMod = 1.08; }
       }
 
       const kChest = ((parseFloat(latest.chest) || baseChest) / baseChest) * shMod;
