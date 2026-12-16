@@ -1194,7 +1194,7 @@ body.dark .vkbd-key.wide { background: #334155; }
       localStorage.setItem('yuto_fit_theme', mode);
       document.getElementById('lightOpt').classList.toggle('active', !isDark);
       document.getElementById('darkOpt').classList.toggle('active', isDark);
-      if (typeof updateAvatarTheme === 'function') updateAvatarTheme();
+      if (typeof avRoot !== 'undefined' && avRoot) buildAvatarMesh();
     }
     setTheme(localStorage.getItem('yuto_fit_theme') === 'dark' ? 'dark' : 'light');
 
