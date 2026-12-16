@@ -1853,19 +1853,23 @@ body.dark .vkbd-key.wide { background: #334155; }
 
       document.getElementById('woTplViewTitle').textContent = tpl.title;
 
-      const body = document.getElementById('woTplViewBody');
-      body.innerHTML = (tpl.items || []).map((it, idx) => {
+         const body = document.getElementById('woTplViewBody');
+      const itemsList = tpl.items || [];
+      const rowsHtml = itemsList.map((it, idx) => {
         const typeLabel = it.type === 'strength' ? 'С весом' : 'Без веса';
         const sideLabel = it.sideMul === 2 ? ' · На каждую сторону' : '';
         const setsCount = it.targetSets ? pluralizeSets(it.targetSets) : '';
-        const meta = [setsCount, typeLabel + sideLabel].filter(Boolean).join(' · ');
+        const metaParts = [setsCount, typeLabel].filter(Boolean).join(' · ') + sideLabel;
+        const borderStyle = idx < itemsList.length - 1 ? 'border-bottom:1px solid var(--border);' : '';
 
-        return '<div class="wo-box" style="margin-bottom:0;padding:11px 12px;">' +
-          '<div style="font-weight:700;font-size:14.5px;color:var(--text);margin-bottom:4px;">' + (idx + 1) + '. ' + it.name + '</div>' +
-          '<div style="font-size:12.5px;color:var(--muted);">' + meta + '</div>' +
-          (it.tip ? '<div style="font-size:12px;color:var(--accent);margin-top:6px;line-height:1.35;">Заметка: ' + it.tip + '</div>' : '') +
-        '</div>';
+        return `<div style="padding:11px 12px;${borderStyle}">
+          <div style="font-weight:600;font-size:14.5px;color:var(--text);margin-bottom:4px;">${idx + 1}. ${it.name}</div>
+          <div style="font-size:12.5px;color:var(--muted);">${metaParts}</div>
+          ${it.tip ? `<div style="font-size:12.5px;color:var(--accent);margin-top:5px;line-height:1.35;">Заметка: ${it.tip}</div>` : ''}
+        </div>`;
       }).join('');
+
+      body.innerHTML = `<div style="border:1px solid var(--border);border-radius:10px;background:var(--bg);overflow:hidden;">${rowsHtml}</div>`;
 
       document.getElementById('woTplViewDelBtn').onclick = () => {
         const targetId = viewingTplId;
@@ -2024,7 +2028,8 @@ body.dark .vkbd-key.wide { background: #334155; }
       document.getElementById('woDetailTitle').textContent = fmtCiDate(s.created_at);
       document.getElementById('woDetailSubTitle').textContent = s.title || '';
       const body = document.getElementById('woDetailBody');
-      const itemsHtml = (s.items || []).map((it, idx) => {
+      const itemsList = s.items || [];
+      const rowsHtml = itemsList.map((it, idx) => {
         const vol = calcItemVolume(it);
         let detail = '';
         if (it.type === 'video') {
@@ -2041,16 +2046,18 @@ body.dark .vkbd-key.wide { background: #334155; }
           const volStr = vol.val > 0 ? ` · <b>всего ${vol.val} ${vol.unit}</b>` : '';
           detail = (setsStr || 'Подходы не заполнены') + volStr;
         }
-        return `<div class="wo-box" style="padding:10px;">
-          <div style="font-weight:700;font-size:14px;margin-bottom:4px;">${idx + 1}. ${it.name}</div>
-          <div style="font-size:13px;color:var(--text);">${detail}</div>
-          ${it.note ? `<div style="font-size:12px;color:var(--accent);margin-top:4px;">Заметка: ${it.note}</div>` : ''}
+        const borderStyle = idx < itemsList.length - 1 ? 'border-bottom:1px solid var(--border);' : '';
+
+        return `<div style="padding:11px 12px;${borderStyle}">
+          <div style="font-weight:600;font-size:14.5px;color:var(--text);margin-bottom:4px;">${idx + 1}. ${it.name}</div>
+          <div style="font-size:12.5px;color:var(--muted);">${detail}</div>
+          ${it.note ? `<div style="font-size:12.5px;color:var(--accent);margin-top:5px;line-height:1.35;">Заметка: ${it.note}</div>` : ''}
         </div>`;
       }).join('');
 
       body.innerHTML = `
-        ${itemsHtml}
-        <button type="button" class="t-opt" style="margin-top:6px;" onclick="deleteWorkoutSession('${s.id}')">Удалить тренировку</button>
+        <div style="border:1px solid var(--border);border-radius:10px;background:var(--bg);overflow:hidden;margin-bottom:12px;">${rowsHtml}</div>
+        <button type="button" class="t-opt" onclick="deleteWorkoutSession('${s.id}')">Удалить тренировку</button>
       `;
       document.getElementById('woDetailModal').classList.remove('hide');
     }
