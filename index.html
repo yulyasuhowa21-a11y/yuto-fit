@@ -1691,8 +1691,7 @@ body.dark .vkbd-key.wide { background: #334155; }
       document.getElementById('woBuilderModal').classList.remove('hide');
     }
 
-      function closeWoBuilder(reopenView) {
-      markModalClosed();
+       function closeWoBuilder(reopenView) {
       if (window.closeTextKeyboard) window.closeTextKeyboard();
       woBuilderOpen = false;
       document.getElementById('woBuilderModal').classList.add('hide');
@@ -1700,6 +1699,8 @@ body.dark .vkbd-key.wide { background: #334155; }
       returnToTplViewId = null;
       if (reopenView && backId) {
         openWoTplView(backId);
+      } else {
+        markModalClosed();
       }
     }
 
