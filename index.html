@@ -1355,7 +1355,7 @@ body.dark .vkbd-key.wide { background: #334155; }
     async function saveWorkoutSession() {
       if (!user || !activeWorkoutDraft) return;
       const validItems = (activeWorkoutDraft.items || []).filter(it => String(it.name || '').trim());
-      if (!validItems.length) return showAppAlert('Добавь хотя бы одно упражнение с названием');
+      if (!validItems.length) return showAppAlert('Выбери готовый комплекс из списка или добавь хотя бы одно упражнение с названием вручную.', 'Список упражнений пуст');
 
       const btn = document.getElementById('saveWoBtn');
       btn.disabled = true;
@@ -1392,7 +1392,7 @@ body.dark .vkbd-key.wide { background: #334155; }
 
     function startLiveWorkoutSession() {
       const validItems = (activeWorkoutDraft?.items || []).filter(it => String(it.name || '').trim());
-      if (!validItems.length) return showAppAlert('Добавь хотя бы одно упражнение с названием');
+      if (!validItems.length) return showAppAlert('Выбери готовый комплекс из списка или добавь хотя бы одно упражнение с названием вручную.', 'Список упражнений пуст');
       showAppAlert('Живой режим тренировки скоро будет готов!');
     }
 
@@ -1714,7 +1714,7 @@ body.dark .vkbd-key.wide { background: #334155; }
           tip: String(it.tip || '').trim()
         }));
 
-      if (!title || !items.length) return showAppAlert('Укажи название комплекса и хотя бы одно упражнение');
+      if (!title || !items.length) return showAppAlert('Укажи название комплекса и добавь хотя бы одно упражнение для сохранения.', 'Заполни комплекс');
 
       woBuilderDraft.title = title;
       woBuilderDraft.items = items;
@@ -2970,7 +2970,7 @@ body.dark .vkbd-key.wide { background: #334155; }
       const hasAnyPhoto = slotPhotoFiles.some(Boolean);
 
       if (!weight && !chest && !waist && !hips && !thigh && !calf && !bicep_r && !bicep_l && !neck && !hasAnyPhoto) {
-        return showAppAlert('Заполни хотя бы один параметр или прикрепи фото');
+        return showAppAlert('Заполни хотя бы один параметр тела или прикрепи фото.', 'Нет данных для сохранения');
       }
 
       const btn = document.getElementById('saveCiBtn');
@@ -3491,7 +3491,7 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
       if (!weight && !chest && !waist && !hips && !thigh && !calf && !bicep_r && !bicep_l && !neck && !firstValid) {
         btn.disabled = false;
         btn.textContent = 'Сохранить';
-        return showAppAlert('Заполни хотя бы один параметр или прикрепи фото');
+        return showAppAlert('Заполни хотя бы один параметр тела или прикрепи фото.', 'Нет данных для сохранения');
       }
 
       if (toRemove.length) {
