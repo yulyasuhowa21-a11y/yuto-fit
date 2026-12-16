@@ -4513,13 +4513,13 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
       box.getCenter(center);
 
       const fovRad = (avCamera.fov * Math.PI) / 180;
-      const distV = (size.y * 1.24) / (2 * Math.tan(fovRad / 2));
+      const refHeight = Math.max(size.y, 1.92);
+      const distV = (refHeight * 1.18) / (2 * Math.tan(fovRad / 2));
       const distH = (size.x * 1.35) / (2 * Math.tan(fovRad / 2) * avCamera.aspect);
       const dist = Math.max(distV, distH, 1.5);
 
-      avCamera.position.set(0, center.y - 0.015, dist);
-      avCamera.lookAt(0, center.y - 0.015, 0);
-    }
+      avCamera.position.set(0, 0.06, dist);
+      avCamera.lookAt(0, 0.06, 0);
 
     function applyMorphToModel(model, isFem) {
       const latest = (allCheckins && allCheckins.length) ? allCheckins[0] : {};
@@ -4631,16 +4631,16 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
             sz = 1 + (kZone - 1) * 1.08;
           }
 
-          // Анатомическое распределение роста: голова сохраняет форму, меняются ноги и торс
+           // Анатомическое распределение роста: голова сохраняет форму, меняются ноги и торс
           const dH = hScale - 1;
           let newNy = ny;
           if (ny <= 0.53) {
-            newNy = ny * (1 + dH * 1.25);
+            newNy = ny * (1 + dH * 1.65);
           } else if (ny <= 0.86) {
-            const legEnd = 0.53 * (1 + dH * 1.25);
-            newNy = legEnd + (ny - 0.53) * (1 + dH * 0.95);
+            const legEnd = 0.53 * (1 + dH * 1.65);
+            newNy = legEnd + (ny - 0.53) * (1 + dH * 1.20);
           } else {
-            const neckEnd = 0.53 * (1 + dH * 1.25) + 0.33 * (1 + dH * 0.95);
+            const neckEnd = 0.53 * (1 + dH * 1.65) + 0.33 * (1 + dH * 1.20);
             newNy = neckEnd + (ny - 0.86);
           }
 
