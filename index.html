@@ -4626,13 +4626,10 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
           const ny = (wy - minY) / spanY;
           const nx = Math.abs(wx - rawCenter.x) / (spanX * 0.5);
 
-               // Плавная маска руки с мягким затуханием к трапеции, чтобы плечо оставалось округлым
-          const trapFade = 1 - smoothStep(0.79, 0.86, ny);
-          const armMask = smoothStep(0.10, 0.21, nx) * smoothStep(0.66, 0.74, ny) * trapFade;
-          const kArm = wx >= rawCenter.x ? kBicR : kBicL;
-          const handFade = 1 - smoothStep(0.66, 0.80, nx);
-          const syArm = 1 + (kArm - 1) * 0.50 * handFade;
-          const szArm = 1 + (kArm - 1) * 0.60 * handFade;
+                // Жёсткий, чистый поворот всей руки от плечевого сустава до кончиков пальцев без раздувания
+          const isArmHeight = ny > 0.65 && ny < 0.87;
+          const armPivotNx = 0.095;
+          const armW = isArmHeight ? smoothStep(armPivotNx, armPivotNx + 0.065, nx) : 0;
 
           const wCalf  = gauss(ny, 0.18, 0.065);
           const wThigh = gauss(ny, 0.37, 0.075);
@@ -4650,8 +4647,9 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
             (kChest - 1) * wChest +
             (kNeck - 1)  * wNeck;
 
-          const sx = kZone * (1 - armMask) + 1.0 * armMask;
-          const sz = (1 + (kZone - 1) * 1.04) * (1 - armMask) + szArm * armMask;
+          // Деформируем только корпус и ноги (armW = 0), руки сохраняют идеальную скульптурную форму
+          const sx = kZone * (1 - armW) + 1.0 * armW;
+          const sz = (1 + (kZone - 1) * 1.04) * (1 - armW) + 1.0 * armW;
 
           const dH = hScale - 1;
           let newNy = ny;
@@ -4666,21 +4664,20 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
           }
 
           let fx = rawCenter.x + (wx - rawCenter.x) * sx;
-          const armBaseY = minY + newNy * spanY;
-          const shY = minY + (0.785 + dH * (0.52 * 1.15 + 0.265 * 0.85)) * spanY;
-          let fy = armBaseY + (armBaseY - shY) * (syArm - 1) * armMask;
+          let fy = minY + newNy * spanY;
           const fz = rawCenter.z + (wz - rawCenter.z) * sz;
 
-          if (armMask > 0.001) {
+          if (armW > 0.001) {
             const sideSign = wx >= rawCenter.x ? 1 : -1;
-            const shPivotX = rawCenter.x + sideSign * (spanX * 0.095);
-            const dropAngle = 0.74 * armMask;
+            const shPivotX = rawCenter.x + sideSign * (spanX * armPivotNx);
+            const shPivotY = minY + (0.795 + dH * (0.52 * 1.15 + 0.275 * 0.85)) * spanY;
+            const dropAngle = 1.18 * armW; // ~67 градусов вниз в естественную A-позу
             const dx = fx - shPivotX;
-            const dy = fy - shY;
+            const dy = fy - shPivotY;
             const cosA = Math.cos(dropAngle);
             const sinA = Math.sin(dropAngle);
             fx = shPivotX + (dx * cosA + sideSign * dy * sinA);
-            fy = shY + (-sideSign * dx * sinA + dy * cosA);
+            fy = shPivotY + (-sideSign * dx * sinA + dy * cosA);
           }
 
           vTmp.set(fx, fy, fz).applyMatrix4(invMat);
