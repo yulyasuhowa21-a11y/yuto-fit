@@ -2415,7 +2415,19 @@ body.dark .vkbd-key.wide { background: #334155; }
             metaGrid +
             '</div>';
         }).join('');
+        const selStyle = isSel
+          ? 'border:1.5px solid var(--accent);background:color-mix(in srgb, var(--accent) 10%, var(--bg));'
+          : '';
 
+        return '<div class="ci-item" style="height:auto;align-items:stretch;flex-direction:column;gap:8px;padding:12px;margin-bottom:0;' + selStyle + '" ' +
+          'onclick="selectPlanWoTplCard(\'' + t.id + '\')">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">' +
+          '<b style="font-size:15.5px;color:var(--accent);">' + t.title + '</b>' +
+          '</div>' +
+          '<div style="display:flex;flex-direction:column;gap:5px;">' + rowsHtml + '</div>' +
+          '</div>';
+      }).join('');
+    }
     function selectPlanWoTplCard(tplId) {
       selectedPlanTplId = (selectedPlanTplId === tplId) ? null : tplId;
       renderPlanWoPickTplList();
