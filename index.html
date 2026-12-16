@@ -1985,27 +1985,29 @@ body.dark .vkbd-key.wide { background: #334155; }
           '</div>';
         return;
       }
-         const listHtml = woTemplates.map(t => {
+            const listHtml = woTemplates.map(t => {
+          const hasAnySide = (t.items || []).some(it => it.sideMul === 2);
         const rowsHtml = (t.items || []).map(it => {
           const typeTxt = it.type === 'strength' ? 'С весом' : 'Без веса';
-          const sideTxt = it.sideMul === 2 ? ' · ×2' : '';
-          const setsTxt = it.targetSets ? `${pluralizeSets(it.targetSets)} · ` : '';
+          const setsTxt = it.targetSets ? pluralizeSets(it.targetSets) : '';
+          const metaGrid = hasAnySide
+            ? '<span style="display:inline-grid;grid-template-columns:62px 10px 54px 26px;align-items:baseline;font-size:11.5px;color:var(--muted);white-space:nowrap;flex-shrink:0;">' +
+                '<span style="text-align:right;">' + setsTxt + '</span>' +
+                '<span style="text-align:center;">' + (setsTxt ? '·' : '') + '</span>' +
+                '<span style="text-align:left;">' + typeTxt + '</span>' +
+                '<span style="text-align:right;">' + (it.sideMul === 2 ? '· ×2' : '') + '</span>' +
+              '</span>'
+            : '<span style="display:inline-grid;grid-template-columns:62px 10px 54px;align-items:baseline;font-size:11.5px;color:var(--muted);white-space:nowrap;flex-shrink:0;">' +
+                '<span style="text-align:right;">' + setsTxt + '</span>' +
+                '<span style="text-align:center;">' + (setsTxt ? '·' : '') + '</span>' +
+                '<span style="text-align:right;">' + typeTxt + '</span>' +
+              '</span>';
 
           return '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;">' +
             '<span style="font-size:13px;color:var(--text);font-weight:500;">' + it.name + '</span>' +
-            '<span style="font-size:11.5px;color:var(--muted);white-space:nowrap;flex-shrink:0;">' + setsTxt + typeTxt + sideTxt + '</span>' +
+            metaGrid +
             '</div>';
         }).join('');
-
-        return '<div class="ci-item tpl-card-drag" data-id="' + t.id + '" style="height:auto;align-items:stretch;flex-direction:column;gap:8px;padding:12px;" ' +
-          'onclick="if(!tplJustDragged) openWoTplView(\'' + t.id + '\')">' +
-          '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">' +
-          '<b style="font-size:15.5px;color:var(--accent);">' + t.title + '</b>' +
-          '<span style="color:var(--accent);font-size:20px;font-weight:700;line-height:1;">›</span>' +
-          '</div>' +
-          '<div style="display:flex;flex-direction:column;gap:5px;">' + rowsHtml + '</div>' +
-          '</div>';
-      }).join('');
 
       box.innerHTML =
         '<div style="position:sticky;top:0;z-index:10;background:var(--card);padding-bottom:10px;">' +
