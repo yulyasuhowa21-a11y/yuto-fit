@@ -4520,7 +4520,7 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
 
       avCamera.position.set(0, 0.06, dist);
       avCamera.lookAt(0, 0.06, 0);
-
+    }
     function applyMorphToModel(model, isFem) {
       const latest = (allCheckins && allCheckins.length) ? allCheckins[0] : {};
       const hVal = Math.max(140, Math.min(210, parseFloat(avatarPrefs.height) || (isFem ? 168 : 178)));
