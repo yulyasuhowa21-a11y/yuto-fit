@@ -4626,7 +4626,8 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
           const ny = (wy - minY) / spanY;
           const nx = Math.abs(wx - rawCenter.x) / (spanX * 0.5);
 
-          const armMask = smoothStep(0.18, 0.28, nx) * smoothStep(0.68, 0.75, ny) * (1 - smoothStep(0.84, 0.90, ny));
+          // Плавная маска руки начиная от самого плечевого сустава (nx ~ 0.11–0.24)
+          const armMask = smoothStep(0.11, 0.24, nx) * smoothStep(0.68, 0.75, ny) * (1 - smoothStep(0.85, 0.91, ny));
           const kArm = wx >= rawCenter.x ? kBicR : kBicL;
           const handFade = 1 - smoothStep(0.66, 0.80, nx);
           const syArm = 1 + (kArm - 1) * 0.55 * handFade;
@@ -4669,10 +4670,10 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
           let fy = armBaseY + (armBaseY - shY) * (syArm - 1) * armMask;
           const fz = rawCenter.z + (wz - rawCenter.z) * sz;
 
-          if (armMask > 0.001) {
+            if (armMask > 0.001) {
             const sideSign = wx >= rawCenter.x ? 1 : -1;
-            const shPivotX = rawCenter.x + sideSign * (spanX * 0.115);
-            const dropAngle = 1.25 * armMask;
+            const shPivotX = rawCenter.x + sideSign * (spanX * 0.088);
+            const dropAngle = 1.12 * armMask;
             const dx = fx - shPivotX;
             const dy = fy - shY;
             const cosA = Math.cos(dropAngle);
@@ -4718,9 +4719,9 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
           return ba.min.x - bb.min.x;
         });
 
-        let targetMesh = isFem
-          ? (packScene.getObjectByName('Object_3') || meshes[1] || meshes[0])
-          : (packScene.getObjectByName('Object_2') || meshes[0]);
+           let targetMesh = isFem
+          ? (packScene.getObjectByName('Object_2') || meshes[0])
+          : (packScene.getObjectByName('Object_3') || meshes[1] || meshes[0]);
         if (!targetMesh) return;
 
         avRoot = new THREE.Group();
