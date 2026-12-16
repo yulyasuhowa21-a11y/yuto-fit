@@ -809,6 +809,13 @@ body.dark .vkbd-key.wide { background: #334155; }
       </div>
     </div>
   </div>
+      <div id="appAlertModal" class="modal-bg hide" style="z-index:130;" onpointerdown="if(event.target===this){event.preventDefault();event.stopPropagation();closeAppAlert();}">
+      <div class="modal-card" style="padding:20px;max-width:320px;text-align:center;">
+        <div id="appAlertTitle" style="font-size:17px;font-weight:700;margin-bottom:8px;color:var(--text);">Внимание</div>
+        <p id="appAlertText" style="font-size:13.5px;color:var(--muted);line-height:1.45;margin:0 0 18px;"></p>
+        <button type="button" class="primary" style="padding:10px;" onclick="closeAppAlert()">Понятно</button>
+      </div>
+    </div>
      <div id="woDetailModal" class="modal-bg hide" onpointerdown="if(event.target===this){event.preventDefault();event.stopPropagation();closeWoDetailModal();}">
     <div class="modal-card" style="padding:18px;max-width:440px;max-height:86dvh;overflow-y:auto;">
       <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:12px;">
@@ -931,7 +938,17 @@ body.dark .vkbd-key.wide { background: #334155; }
     function toggleGuide(show) {
       document.getElementById('guideModal').classList.toggle('hide', !show);
     }
+    function showAppAlert(msg, title) {
+      const titleEl = document.getElementById('appAlertTitle');
+      const textEl = document.getElementById('appAlertText');
+      if (titleEl) titleEl.textContent = title || 'Внимание';
+      if (textEl) textEl.textContent = msg || '';
+      document.getElementById('appAlertModal').classList.remove('hide');
+    }
 
+    function closeAppAlert() {
+      document.getElementById('appAlertModal').classList.add('hide');
+    }
     function getDateKey(dateObj) {
       const y = dateObj.getFullYear();
       const m = String(dateObj.getMonth() + 1).padStart(2, '0');
@@ -1338,7 +1355,7 @@ body.dark .vkbd-key.wide { background: #334155; }
     async function saveWorkoutSession() {
       if (!user || !activeWorkoutDraft) return;
       const validItems = (activeWorkoutDraft.items || []).filter(it => String(it.name || '').trim());
-      if (!validItems.length) return alert('Добавь хотя бы одно упражнение с названием');
+      if (!validItems.length) return showAppAlert('Добавь хотя бы одно упражнение с названием');
 
       const btn = document.getElementById('saveWoBtn');
       btn.disabled = true;
@@ -1363,7 +1380,7 @@ body.dark .vkbd-key.wide { background: #334155; }
       btn.textContent = 'Сохранить тренировку';
 
       if (error) {
-        alert(error.message);
+        showAppAlert(error.message);
       } else {
         selectedWoDate = new Date();
         startNewWorkoutDraft('');
@@ -1375,8 +1392,8 @@ body.dark .vkbd-key.wide { background: #334155; }
 
     function startLiveWorkoutSession() {
       const validItems = (activeWorkoutDraft?.items || []).filter(it => String(it.name || '').trim());
-      if (!validItems.length) return alert('Добавь хотя бы одно упражнение с названием');
-      alert('Живой режим тренировки скоро будет готов!');
+      if (!validItems.length) return showAppAlert('Добавь хотя бы одно упражнение с названием');
+      showAppAlert('Живой режим тренировки скоро будет готов!');
     }
 
     function formatPrevSummary(prev, prevVol) {
@@ -1697,7 +1714,7 @@ body.dark .vkbd-key.wide { background: #334155; }
           tip: String(it.tip || '').trim()
         }));
 
-      if (!title || !items.length) return alert('Укажи название комплекса и хотя бы одно упражнение');
+      if (!title || !items.length) return showAppAlert('Укажи название комплекса и хотя бы одно упражнение');
 
       woBuilderDraft.title = title;
       woBuilderDraft.items = items;
@@ -2953,7 +2970,7 @@ body.dark .vkbd-key.wide { background: #334155; }
       const hasAnyPhoto = slotPhotoFiles.some(Boolean);
 
       if (!weight && !chest && !waist && !hips && !thigh && !calf && !bicep_r && !bicep_l && !neck && !hasAnyPhoto) {
-        return alert('Заполни хотя бы один параметр или прикрепи фото');
+        return showAppAlert('Заполни хотя бы один параметр или прикрепи фото');
       }
 
       const btn = document.getElementById('saveCiBtn');
@@ -2971,7 +2988,7 @@ body.dark .vkbd-key.wide { background: #334155; }
         if (upErr) {
           btn.disabled = false;
            btn.innerText = '+ Сохранить замер';
-          return alert('Ошибка загрузки фото: ' + upErr.message);
+          return showAppAlert('Ошибка загрузки фото: ' + upErr.message);
         }
         uploadedPaths[i] = fileName;
       }
@@ -2997,7 +3014,7 @@ body.dark .vkbd-key.wide { background: #334155; }
       btn.innerText = '+ Сохранить замер';
 
       if (error) {
-        alert(error.message);
+        showAppAlert(error.message);
       } else {
         ['ciWeight', 'ciChest', 'ciWaist', 'ciHips', 'ciThigh', 'ciCalf', 'ciBicepR', 'ciBicepL', 'ciNeck'].forEach(id => document.getElementById(id).value = '');
         slotPhotoFiles = [null, null, null, null];
@@ -3459,7 +3476,7 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
           if (upErr) {
             btn.disabled = false;
             btn.textContent = 'Сохранить';
-            return alert('Ошибка загрузки фото: ' + upErr.message);
+            return showAppAlert('Ошибка загрузки фото: ' + upErr.message);
           }
           finalPaths[i] = fileName;
         } else if (st.removed) {
@@ -3474,7 +3491,7 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
       if (!weight && !chest && !waist && !hips && !thigh && !calf && !bicep_r && !bicep_l && !neck && !firstValid) {
         btn.disabled = false;
         btn.textContent = 'Сохранить';
-        return alert('Заполни хотя бы один параметр или прикрепи фото');
+        return showAppAlert('Заполни хотя бы один параметр или прикрепи фото');
       }
 
       if (toRemove.length) {
@@ -3490,7 +3507,7 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
       btn.textContent = 'Сохранить';
 
       if (error) {
-        alert(error.message);
+        showAppAlert(error.message);
       } else {
         detailEditMode = false;
         await loadCheckins();
