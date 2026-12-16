@@ -4626,10 +4626,10 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
           const ny = (wy - minY) / spanY;
           const nx = Math.abs(wx - rawCenter.x) / (spanX * 0.5);
 
-          // Точка вращения строго на плечевом суставе (снаружи от грудной клетки и груди)
-          const isArmHeight = ny > 0.68 && ny < 0.86;
-          const armPivotNx = isFem ? 0.115 : 0.132;
-          const armW = isArmHeight ? smoothStep(armPivotNx, armPivotNx + 0.06, nx) : 0;
+              // Мягкая маска руки (руки у basemeshes.glb уже в естественной A-позе от автора)
+          const isArmHeight = ny > 0.42 && ny < 0.85;
+          const armPivotNx = isFem ? 0.34 : 0.36;
+          const armW = isArmHeight ? smoothStep(armPivotNx, armPivotNx + 0.08, nx) : 0;
 
           const wCalf  = gauss(ny, 0.18, 0.065);
           const wThigh = gauss(ny, 0.37, 0.075);
@@ -4647,7 +4647,6 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
             (kChest - 1) * wChest +
             (kNeck - 1)  * wNeck;
 
-          // Деформируем только корпус и ноги (armW = 0), руки сохраняют идеальную скульптурную форму
           const sx = kZone * (1 - armW) + 1.0 * armW;
           const sz = (1 + (kZone - 1) * 1.04) * (1 - armW) + 1.0 * armW;
 
@@ -4663,24 +4662,12 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
             newNy = shoulderEnd + (ny - 0.84);
           }
 
-          let fx = rawCenter.x + (wx - rawCenter.x) * sx;
-          let fy = minY + newNy * spanY;
+          const fx = rawCenter.x + (wx - rawCenter.x) * sx;
+          const fy = minY + newNy * spanY;
           const fz = rawCenter.z + (wz - rawCenter.z) * sz;
 
-          if (armW > 0.001) {
-            const sideSign = wx >= rawCenter.x ? 1 : -1;
-            const shPivotX = rawCenter.x + sideSign * (spanX * armPivotNx);
-            const shPivotY = minY + (0.805 + dH * (0.52 * 1.15 + 0.275 * 0.85)) * spanY;
-            const dropAngle = 1.18 * armW; // ~67 градусов вниз в естественную A-позу
-            const dx = fx - shPivotX;
-            const dy = fy - shPivotY;
-            const cosA = Math.cos(dropAngle);
-            const sinA = Math.sin(dropAngle);
-            fx = shPivotX + (dx * cosA + sideSign * dy * sinA);
-            fy = shPivotY + (-sideSign * dx * sinA + dy * cosA);
-          }
-
           vTmp.set(fx, fy, fz).applyMatrix4(invMat);
+
           arr[i]     = vTmp.x;
           arr[i + 1] = vTmp.y;
           arr[i + 2] = vTmp.z;
