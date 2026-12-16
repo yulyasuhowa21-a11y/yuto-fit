@@ -949,6 +949,10 @@ body.dark .vkbd-key.wide { background: #334155; }
     function closeAppAlert() {
       document.getElementById('appAlertModal').classList.add('hide');
     }
+       let lastModalClosedAt = 0;
+    function markModalClosed() {
+      lastModalClosedAt = Date.now();
+    }
     function getDateKey(dateObj) {
       const y = dateObj.getFullYear();
       const m = String(dateObj.getMonth() + 1).padStart(2, '0');
@@ -1678,7 +1682,8 @@ body.dark .vkbd-key.wide { background: #334155; }
       document.getElementById('woBuilderModal').classList.remove('hide');
     }
 
-    function closeWoBuilder(reopenView) {
+      function closeWoBuilder(reopenView) {
+      markModalClosed();
       if (window.closeTextKeyboard) window.closeTextKeyboard();
       woBuilderOpen = false;
       document.getElementById('woBuilderModal').classList.add('hide');
@@ -1829,14 +1834,10 @@ body.dark .vkbd-key.wide { background: #334155; }
       });
       setTimeout(() => { routineProgrammaticScroll = false; }, 60);
     }
-    function closeWoTplView() {
-      viewingTplId = null;
-      document.getElementById('woTplViewModal').classList.add('hide');
-    }
-
         let viewingTplId = null;
 
-       function openWoTplView(id) {
+           function openWoTplView(id) {
+      if (Date.now() - lastModalClosedAt < 380) return;
       const tpl = woTemplates.find(t => t.id === id);
       if (!tpl) return;
       viewingTplId = id;
@@ -1878,11 +1879,11 @@ body.dark .vkbd-key.wide { background: #334155; }
       document.getElementById('woTplViewModal').classList.remove('hide');
     }
 
-    function closeWoTplView() {
+      function closeWoTplView() {
+      markModalClosed();
       viewingTplId = null;
       document.getElementById('woTplViewModal').classList.add('hide');
     }
-
        let tplJustDragged = false;
 
     function initWoSetsReorder() {
@@ -2006,6 +2007,7 @@ body.dark .vkbd-key.wide { background: #334155; }
       initWoSetsReorder();
     }
      function openWoDetailModal(id) {
+      if (Date.now() - lastModalClosedAt < 380) return;
       const s = parsedWorkoutSessions.find(x => x.id === id);
       if (!s) return;
       document.getElementById('woDetailTitle').textContent = fmtCiDate(s.created_at);
@@ -2042,6 +2044,7 @@ body.dark .vkbd-key.wide { background: #334155; }
       document.getElementById('woDetailModal').classList.remove('hide');
     }
     function closeWoDetailModal() {
+      markModalClosed();
       document.getElementById('woDetailModal').classList.add('hide');
     }
 
