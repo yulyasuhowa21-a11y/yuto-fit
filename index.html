@@ -730,7 +730,7 @@ body.dark .vkbd-key.wide { background: #334155; }
         <div style="display:grid;grid-template-columns:84px 1fr;gap:8px;align-items:end;margin-bottom:10px;">
           <div>
             <label style="font-size:11.5px;margin-bottom:4px;">Рост (см)</label>
-            <input type="text" readonly class="num-field" id="avHeightInput" placeholder="170" oninput="onAvatarParamChange()" style="padding:7px 8px;font-size:14.5px;border-radius:8px;margin-bottom:0;text-align:center;" />
+<input type="text" readonly class="num-field" id="avHeightInput" placeholder="170" onchange="onAvatarParamChange()" style="padding:7px 8px;font-size:14.5px;border-radius:8px;margin-bottom:0;text-align:center;" />
           </div>
           <div>
             <label style="font-size:11.5px;margin-bottom:4px;">Тип фигуры</label>
@@ -4034,7 +4034,8 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
         setTimeout(updateNumpadCaret, 260);
       }
 
-      function closeNumpad() {
+          function closeNumpad() {
+        const wasAvatarHeight = activeField && activeField.id === 'avHeightInput';
         if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
         document.querySelectorAll('.num-field.kb-active').forEach(el => el.classList.remove('kb-active'));
         document.querySelectorAll('.modal-bg.kb-open').forEach(el => el.classList.remove('kb-open'));
@@ -4043,6 +4044,7 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
         activeField = null;
         box.style.display = 'none';
         if (caretEl) caretEl.style.display = 'none';
+        if (wasAvatarHeight && typeof onAvatarParamChange === 'function') onAvatarParamChange();
       }
 
       window.addEventListener('scroll', updateNumpadCaret, true);
@@ -4477,9 +4479,17 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
       buildAvatarMesh();
     }
 
-    function onAvatarParamChange() {
+     function onAvatarParamChange() {
       const hInp = document.getElementById('avHeightInput');
-      if (hInp) avatarPrefs.height = hInp.value;
+      if (hInp) {
+        if (hInp.value.trim() !== '') {
+          const cl = Math.max(140, Math.min(210, parseFloat(hInp.value) || 170));
+          hInp.value = cl;
+          avatarPrefs.height = String(cl);
+        } else {
+          avatarPrefs.height = '';
+        }
+      }
       saveAvatarPrefs();
       buildAvatarMesh();
     }
@@ -4641,14 +4651,18 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
           const sx = sxBody * (1 - armMask) + sxArm * armMask;
           const sz = szBody * (1 - armMask) + szArm * armMask;
 
-          // Бесшовное распределение роста без изломов на поясе и шее
+          // Анатомическое распределение роста: удлиняются ноги и торс, шея и голова остаются естественными
           const dH = hScale - 1;
-          const legFactor   = 1 - smoothStep(0.46, 0.60, ny);
-          const torsoFactor = smoothStep(0.46, 0.60, ny) * (1 - smoothStep(0.81, 0.89, ny));
-          const scaleAtY    = 1 + dH * (1.55 * legFactor + 1.15 * torsoFactor);
-          const headShift   = dH * (1.55 * 0.53 + 1.15 * 0.32);
-          const headBlend   = smoothStep(0.82, 0.89, ny);
-          const newNy       = (ny * scaleAtY) * (1 - headBlend) + (ny + headShift) * headBlend;
+          let newNy = ny;
+          if (ny <= 0.53) {
+            newNy = ny * (1 + dH * 1.35);
+          } else if (ny <= 0.83) {
+            const legEnd = 0.53 * (1 + dH * 1.35);
+            newNy = legEnd + (ny - 0.53) * (1 + dH * 0.85);
+          } else {
+            const shoulderEnd = 0.53 * (1 + dH * 1.35) + 0.30 * (1 + dH * 0.85);
+            newNy = shoulderEnd + (ny - 0.83);
+          }
 
           const fx = rawCenter.x + (wx - rawCenter.x) * sx;
           const fy = minY + newNy * spanY;
