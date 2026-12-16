@@ -4562,11 +4562,13 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
         return t * t * (3 - 2 * t);
       };
 
-      const isDark = document.body.classList.contains('dark');
+          const isDark = document.body.classList.contains('dark');
       const studioMat = new THREE.MeshStandardMaterial({
-        color: isDark ? 0xd8d3cb : 0xe3dcd2,
-        roughness: 0.58,
-        metalness: 0.03
+        color: isDark ? 0x2ED59C : 0xE07A5F,
+        emissive: isDark ? 0x064e3b : 0x7c2d12,
+        emissiveIntensity: 0.16,
+        roughness: 0.55,
+        metalness: 0.04
       });
 
       const rawBox = new THREE.Box3().setFromObject(model);
@@ -4669,20 +4671,6 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
 
         const { hVal, latest } = applyMorphToModel(clone, isFem);
         avRoot.add(clone);
-
-        const isDark = document.body.classList.contains('dark');
-        const disc = new THREE.Mesh(
-          new THREE.CircleGeometry(0.32, 64),
-          new THREE.MeshBasicMaterial({
-            color: isDark ? 0x334155 : 0xe6e0d4,
-            side: THREE.DoubleSide,
-            transparent: true,
-            opacity: 0.35
-          })
-        );
-        disc.rotation.x = -Math.PI / 2;
-        disc.position.y = -0.852;
-        avRoot.add(disc);
 
         const ring = new THREE.Mesh(
           new THREE.RingGeometry(0.312, 0.324, 64),
