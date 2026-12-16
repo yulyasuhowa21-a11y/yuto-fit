@@ -4626,10 +4626,10 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
           const ny = (wy - minY) / spanY;
           const nx = Math.abs(wx - rawCenter.x) / (spanX * 0.5);
 
-              // Мягкая маска руки (руки у basemeshes.glb уже в естественной A-позе от автора)
-          const isArmHeight = ny > 0.42 && ny < 0.85;
-          const armPivotNx = isFem ? 0.34 : 0.36;
-          const armW = isArmHeight ? smoothStep(armPivotNx, armPivotNx + 0.08, nx) : 0;
+           // Точка вращения строго за пределами грудной клетки и груди (на дельтовидной мышце)
+          const isArmHeight = ny > 0.70 && ny < 0.86;
+          const armPivotNx = isFem ? 0.155 : 0.175;
+          const armW = isArmHeight ? smoothStep(armPivotNx, armPivotNx + 0.055, nx) : 0;
 
           const wCalf  = gauss(ny, 0.18, 0.065);
           const wThigh = gauss(ny, 0.37, 0.075);
@@ -4662,9 +4662,22 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
             newNy = shoulderEnd + (ny - 0.84);
           }
 
-          const fx = rawCenter.x + (wx - rawCenter.x) * sx;
-          const fy = minY + newNy * spanY;
+          let fx = rawCenter.x + (wx - rawCenter.x) * sx;
+          let fy = minY + newNy * spanY;
           const fz = rawCenter.z + (wz - rawCenter.z) * sz;
+
+          if (armW > 0.001) {
+            const sideSign = wx >= rawCenter.x ? 1 : -1;
+            const shPivotX = rawCenter.x + sideSign * (spanX * armPivotNx);
+            const shPivotY = minY + (0.812 + dH * (0.52 * 1.15 + 0.292 * 0.85)) * spanY;
+            const dropAngle = 1.18 * armW;
+            const dx = fx - shPivotX;
+            const dy = fy - shPivotY;
+            const cosA = Math.cos(dropAngle);
+            const sinA = Math.sin(dropAngle);
+            fx = shPivotX + (dx * cosA + sideSign * dy * sinA);
+            fy = shPivotY + (-sideSign * dx * sinA + dy * cosA);
+          }
 
           vTmp.set(fx, fy, fz).applyMatrix4(invMat);
 
