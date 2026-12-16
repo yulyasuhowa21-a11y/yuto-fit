@@ -720,12 +720,10 @@ body.dark .vkbd-key.wide { background: #334155; }
         </div>
       </div>
     </div>
-      <div style="position:absolute;bottom:8px;left:8px;right:8px;display:grid;grid-template-columns:repeat(4,1fr);gap:5px;z-index:2;">
-            <button type="button" class="t-opt" style="padding:6px 2px;font-size:11.5px;background:color-mix(in srgb, var(--card) 88%, transparent);" onclick="setAvatarAngle(0)">Спереди</button>
-            <button type="button" class="t-opt" style="padding:6px 2px;font-size:11.5px;background:color-mix(in srgb, var(--card) 88%, transparent);" onclick="setAvatarAngle(Math.PI/4)">3/4</button>
-            <button type="button" class="t-opt" style="padding:6px 2px;font-size:11.5px;background:color-mix(in srgb, var(--card) 88%, transparent);" onclick="setAvatarAngle(Math.PI/2)">Сбоку</button>
-            <button type="button" class="t-opt" style="padding:6px 2px;font-size:11.5px;background:color-mix(in srgb, var(--card) 88%, transparent);" onclick="setAvatarAngle(Math.PI)">Сзади</button>
-          </div>
+    <div id="tab-avatar" class="tab-pane">
+      <div class="card" style="padding:12px;">
+        <div style="display:grid;grid-template-columns:84px 1fr;gap:8px;align-items:end;margin-bottom:10px;">
+          <div>
             <label style="font-size:11.5px;margin-bottom:4px;">Рост (см)</label>
             <input type="text" readonly class="num-field" id="avHeightInput" placeholder="170" oninput="onAvatarParamChange()" style="padding:7px 8px;font-size:14.5px;border-radius:8px;margin-bottom:0;text-align:center;" />
           </div>
@@ -737,10 +735,11 @@ body.dark .vkbd-key.wide { background: #334155; }
 
         <div id="avViewport" style="position:relative;width:100%;height:calc(100dvh - 335px - env(safe-area-inset-bottom, 0px));min-height:250px;background:var(--bg);border:1px solid var(--border);border-radius:12px;overflow:hidden;touch-action:none;">
           <div id="avMetaBadge" style="position:absolute;top:8px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--muted);pointer-events:none;z-index:2;"></div>
-          <div style="position:absolute;bottom:8px;left:8px;right:8px;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;z-index:2;">
-            <button type="button" class="t-opt" style="padding:6px 4px;font-size:12px;background:color-mix(in srgb, var(--card) 88%, transparent);" onclick="setAvatarAngle(0)">Спереди</button>
-            <button type="button" class="t-opt" style="padding:6px 4px;font-size:12px;background:color-mix(in srgb, var(--card) 88%, transparent);" onclick="setAvatarAngle(Math.PI/2)">Сбоку</button>
-            <button type="button" class="t-opt" style="padding:6px 4px;font-size:12px;background:color-mix(in srgb, var(--card) 88%, transparent);" onclick="setAvatarAngle(Math.PI)">Сзади</button>
+          <div style="position:absolute;bottom:8px;left:8px;right:8px;display:grid;grid-template-columns:repeat(4,1fr);gap:5px;z-index:2;">
+            <button type="button" class="t-opt" style="padding:6px 2px;font-size:11.5px;background:color-mix(in srgb, var(--card) 88%, transparent);" onclick="setAvatarAngle(0)">Спереди</button>
+            <button type="button" class="t-opt" style="padding:6px 2px;font-size:11.5px;background:color-mix(in srgb, var(--card) 88%, transparent);" onclick="setAvatarAngle(Math.PI/4)">3/4</button>
+            <button type="button" class="t-opt" style="padding:6px 2px;font-size:11.5px;background:color-mix(in srgb, var(--card) 88%, transparent);" onclick="setAvatarAngle(Math.PI/2)">Сбоку</button>
+            <button type="button" class="t-opt" style="padding:6px 2px;font-size:11.5px;background:color-mix(in srgb, var(--card) 88%, transparent);" onclick="setAvatarAngle(Math.PI)">Сзади</button>
           </div>
         </div>
       </div>
