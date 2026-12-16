@@ -4571,12 +4571,16 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
         metalness: 0.04
       });
 
+           model.updateMatrixWorld(true);
       const rawBox = new THREE.Box3().setFromObject(model);
       const rawSize = new THREE.Vector3();
       const rawCenter = new THREE.Vector3();
       rawBox.getSize(rawSize);
       rawBox.getCenter(rawCenter);
       const normScale = 1.70 / (rawSize.y || 1);
+
+      const vTmp = new THREE.Vector3();
+      const invMat = new THREE.Matrix4();
 
       model.traverse((child) => {
         if (!child.isMesh || !child.geometry) return;
@@ -4593,20 +4597,22 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
         const maxY = rawBox.max.y;
         const spanY = (maxY - minY) || 1;
         const spanX = rawSize.x || 1;
+        invMat.copy(child.matrixWorld).invert();
 
         for (let i = 0; i < arr.length; i += 3) {
-          const ox = orig[i];
-          const oy = orig[i + 1];
-          const oz = orig[i + 2];
+          vTmp.set(orig[i], orig[i + 1], orig[i + 2]).applyMatrix4(child.matrixWorld);
+          const wx = vTmp.x;
+          const wy = vTmp.y;
+          const wz = vTmp.z;
 
-          const ny = (oy - minY) / spanY;
-          const nx = Math.abs(ox - rawCenter.x) / (spanX * 0.5);
+          const ny = (wy - minY) / spanY;
+          const nx = Math.abs(wx - rawCenter.x) / (spanX * 0.5);
 
-                    const isArmZone = ny > 0.44 && ny < 0.84 && nx > 0.34;
+          const isArmZone = ny > 0.44 && ny < 0.84 && nx > 0.34;
           let sx = 1, sz = 1;
 
           if (isArmZone) {
-            const kArm = ox >= rawCenter.x ? kBicR : kBicL;
+            const kArm = wx >= rawCenter.x ? kBicR : kBicL;
             const wArm = smoothStep(0.32, 0.46, nx) * (1 - smoothStep(0.76, 0.85, ny));
             sx = 1 + (kArm - 1) * wArm * 0.65;
             sz = 1 + (kArm - 1) * wArm * 0.85;
@@ -4644,9 +4650,14 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
             newNy = neckEnd + (ny - 0.86);
           }
 
-          arr[i]     = rawCenter.x + (ox - rawCenter.x) * sx;
-          arr[i + 1] = minY + newNy * spanY;
-          arr[i + 2] = rawCenter.z + (oz - rawCenter.z) * sz;
+          const fx = rawCenter.x + (wx - rawCenter.x) * sx;
+          const fy = minY + newNy * spanY;
+          const fz = rawCenter.z + (wz - rawCenter.z) * sz;
+
+          vTmp.set(fx, fy, fz).applyMatrix4(invMat);
+          arr[i]     = vTmp.x;
+          arr[i + 1] = vTmp.y;
+          arr[i + 2] = vTmp.z;
         }
 
         posAttr.needsUpdate = true;
