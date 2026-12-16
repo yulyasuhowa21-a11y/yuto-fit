@@ -248,9 +248,10 @@ body.dark .vkbd-key.wide { background: #334155; }
       position: absolute;
       inset: 0;
       background-image:
-        linear-gradient(to right, color-mix(in srgb, var(--border) 60%, transparent) 1px, transparent 1px),
-        linear-gradient(to bottom, color-mix(in srgb, var(--border) 60%, transparent) 1px, transparent 1px);
+        linear-gradient(to right, color-mix(in srgb, var(--accent) 11%, var(--border)) 1px, transparent 1px),
+        linear-gradient(to bottom, color-mix(in srgb, var(--accent) 11%, var(--border)) 1px, transparent 1px);
       background-size: 16px 16px;
+      opacity: 0.65;
       mask-image: radial-gradient(circle at 50% 48%, rgba(0,0,0,0.85) 18%, transparent 74%);
       -webkit-mask-image: radial-gradient(circle at 50% 48%, rgba(0,0,0,0.85) 18%, transparent 74%);
       pointer-events: none;
@@ -258,14 +259,14 @@ body.dark .vkbd-key.wide { background: #334155; }
     }
     .av-floor-ring {
       position: absolute;
-      bottom: 13.5%;
+      bottom: 11.5%;
       left: 50%;
       transform: translateX(-50%);
-      width: 146px;
+      width: 150px;
       height: 24px;
       border-radius: 50%;
-      border: 1.5px solid color-mix(in srgb, var(--accent) 38%, transparent);
-      background: radial-gradient(ellipse at center, rgba(0,0,0,0.16) 0%, transparent 70%);
+      border: 1.5px solid color-mix(in srgb, var(--accent) 34%, transparent);
+      background: radial-gradient(ellipse at center, rgba(0,0,0,0.14) 0%, transparent 70%);
       pointer-events: none;
       z-index: 1;
     }
@@ -4611,13 +4612,14 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
     let selectedAvZoneKey = null;
 
     const AV_ZONES = [
-      { key: 'neck',    label: 'Шея',     ny: 0.84, rx: 0.00, rz: 0.04, side: 'right' },
-      { key: 'chest',   label: 'Грудь',   ny: 0.74, rx: 0.00, rz: 0.11, side: 'left'  },
-      { key: 'bicep_r', label: 'Бицепс',  ny: 0.78, rx: 0.34, rz: 0.03, side: 'left'  },
-      { key: 'waist',   label: 'Талия',   ny: 0.62, rx: 0.00, rz: 0.09, side: 'right' },
-      { key: 'hips',    label: 'Таз',     ny: 0.50, rx: 0.00, rz: 0.12, side: 'left'  },
-      { key: 'thigh',   label: 'Бедро',   ny: 0.37, rx: 0.11, rz: 0.08, side: 'right' },
-      { key: 'calf',    label: 'Голень',  ny: 0.18, rx: 0.10, rz: 0.06, side: 'right' }
+      { key: 'neck',    label: 'Шея',    ny: 0.845, rx:  0.00, rz: 0.04, dir: 'right' },
+      { key: 'chest',   label: 'Грудь',  ny: 0.745, rx:  0.00, rz: 0.11, dir: 'left'  },
+      { key: 'bicep_l', label: 'Бицепс', ny: 0.805, rx: -0.31, rz: 0.02, dir: 'left'  },
+      { key: 'bicep_r', label: 'Бицепс', ny: 0.805, rx:  0.31, rz: 0.02, dir: 'right' },
+      { key: 'waist',   label: 'Талия',  ny: 0.625, rx:  0.00, rz: 0.09, dir: 'right' },
+      { key: 'hips',    label: 'Таз',    ny: 0.505, rx:  0.00, rz: 0.12, dir: 'left'  },
+      { key: 'thigh',   label: 'Бедро',  ny: 0.375, rx:  0.10, rz: 0.08, dir: 'right' },
+      { key: 'calf',    label: 'Голень', ny: 0.185, rx:  0.09, rz: 0.06, dir: 'right' }
     ];
 
     function selectAvatarZone(key) {
@@ -4686,13 +4688,27 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
           const val = latest[z.key];
           tip.textContent = `${z.label}: ${val} см`;
           tip.classList.remove('hide');
-          tip.style.top = sy.toFixed(1) + 'px';
-          if (sx > w * 0.55) {
-            tip.style.left = 'auto';
-            tip.style.right = (w - sx + 14).toFixed(1) + 'px';
+
+          // Для бицепсов на вытянутых руках выносим подпись вверх/вниз от руки, чтобы не упиралась в край экрана
+          if (z.key === 'bicep_l' || z.key === 'bicep_r') {
+            tip.style.top = (sy - 24).toFixed(1) + 'px';
+            if (sx > w * 0.5) {
+              tip.style.left = 'auto';
+              tip.style.right = Math.max(8, w - sx - 10).toFixed(1) + 'px';
+            } else {
+              tip.style.right = 'auto';
+              tip.style.left = Math.max(8, sx - 10).toFixed(1) + 'px';
+            }
           } else {
-            tip.style.right = 'auto';
-            tip.style.left = (sx + 14).toFixed(1) + 'px';
+            tip.style.top = sy.toFixed(1) + 'px';
+            const openLeft = sx < w * 0.49 || (Math.abs(sx - w * 0.5) < 6 && z.dir === 'left');
+            if (openLeft) {
+              tip.style.left = 'auto';
+              tip.style.right = (w - sx + 14).toFixed(1) + 'px';
+            } else {
+              tip.style.right = 'auto';
+              tip.style.left = (sx + 14).toFixed(1) + 'px';
+            }
           }
         }
       });
@@ -4705,7 +4721,6 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
       if (!bar) return;
       const twoPi = Math.PI * 2;
       const norm = ((avTargetRotY % twoPi) + twoPi) % twoPi;
-      // 0 = Спереди, 3*PI/2 (-PI/2) = Левый бок, PI = Сзади, PI/2 = Правый бок
       const targets = [0, Math.PI * 1.5, Math.PI, Math.PI * 0.5];
       let bestIdx = 0, bestDiff = 99;
       targets.forEach((t, idx) => {
@@ -4734,12 +4749,12 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
 
       const fovRad = (avCamera.fov * Math.PI) / 180;
       const refHeight = Math.max(size.y, 1.92);
-      const distV = (refHeight * 1.18) / (2 * Math.tan(fovRad / 2));
-      const distH = (size.x * 1.35) / (2 * Math.tan(fovRad / 2) * avCamera.aspect);
+      const distV = (refHeight * 1.12) / (2 * Math.tan(fovRad / 2));
+      const distH = (size.x * 1.03) / (2 * Math.tan(fovRad / 2) * avCamera.aspect);
       const dist = Math.max(distV, distH, 1.5);
 
-      avCamera.position.set(0, 0.00, dist);
-      avCamera.lookAt(0, 0.00, 0);
+      avCamera.position.set(0, -0.02, dist);
+      avCamera.lookAt(0, -0.02, 0);
     }
 
     function applyMorphToModel(model, isFem) {
@@ -4986,6 +5001,7 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
         avRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
         avRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
         avRenderer.setSize(w, h);
+        avRenderer.domElement.style.cssText = 'position:relative;z-index:2;display:block;';
         vp.appendChild(avRenderer.domElement);
 
         const hemi = new THREE.HemisphereLight(0xffffff, 0x64748b, 0.82);
