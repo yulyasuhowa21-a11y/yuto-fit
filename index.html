@@ -4626,10 +4626,10 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
           const ny = (wy - minY) / spanY;
           const nx = Math.abs(wx - rawCenter.x) / (spanX * 0.5);
 
-                // Жёсткий, чистый поворот всей руки от плечевого сустава до кончиков пальцев без раздувания
-          const isArmHeight = ny > 0.65 && ny < 0.87;
-          const armPivotNx = 0.095;
-          const armW = isArmHeight ? smoothStep(armPivotNx, armPivotNx + 0.065, nx) : 0;
+          // Точка вращения строго на плечевом суставе (снаружи от грудной клетки и груди)
+          const isArmHeight = ny > 0.68 && ny < 0.86;
+          const armPivotNx = isFem ? 0.115 : 0.132;
+          const armW = isArmHeight ? smoothStep(armPivotNx, armPivotNx + 0.06, nx) : 0;
 
           const wCalf  = gauss(ny, 0.18, 0.065);
           const wThigh = gauss(ny, 0.37, 0.075);
@@ -4670,7 +4670,7 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
           if (armW > 0.001) {
             const sideSign = wx >= rawCenter.x ? 1 : -1;
             const shPivotX = rawCenter.x + sideSign * (spanX * armPivotNx);
-            const shPivotY = minY + (0.795 + dH * (0.52 * 1.15 + 0.275 * 0.85)) * spanY;
+            const shPivotY = minY + (0.805 + dH * (0.52 * 1.15 + 0.275 * 0.85)) * spanY;
             const dropAngle = 1.18 * armW; // ~67 градусов вниз в естественную A-позу
             const dx = fx - shPivotX;
             const dy = fy - shPivotY;
