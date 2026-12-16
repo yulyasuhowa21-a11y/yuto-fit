@@ -4623,11 +4623,10 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
           const ny = (wy - minY) / spanY;
           const nx = Math.abs(wx - rawCenter.x) / (spanX * 0.5);
 
-                   // Мягкая маска руки (отделяет руку от корпуса и не даёт бедру раздувать кисть)
+                 // Мягкая маска руки (отделяет руку от корпуса и не даёт бедру раздувать кисть)
           const armBorder = isFem ? 0.35 : (0.28 + (1 - ny) * 0.14);
           const armMask = smoothStep(armBorder, armBorder + 0.08, nx) * smoothStep(0.36, 0.45, ny) * (1 - smoothStep(0.76, 0.85, ny));
           const kArm = wx >= rawCenter.x ? kBicR : kBicL;
-          // Кисть (ниже запястья ny < 0.49) не раздуваем — оставляем естественный размер ладони
           const handFade = smoothStep(0.47, 0.54, ny);
           const sxArm = 1 + (kArm - 1) * 0.55 * handFade;
           const szArm = 1 + (kArm - 1) * 0.70 * handFade;
