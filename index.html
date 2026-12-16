@@ -1356,7 +1356,12 @@ body.dark .vkbd-key.wide { background: #334155; }
       if (!user || !activeWorkoutDraft) return;
       const validItems = (activeWorkoutDraft.items || []).filter(it => String(it.name || '').trim());
       if (!validItems.length) return showAppAlert('Выбери готовый комплекс из списка или добавь хотя бы одно упражнение с названием вручную.', 'Список упражнений пуст');
-
+      const hasNonZeroSet = validItems.some(it =>
+        (it.sets || []).some(s => (parseFloat(s.w) || 0) > 0 || (parseFloat(s.r) || 0) > 0)
+      );
+      if (!hasNonZeroSet) {
+        return showAppAlert('Укажи вес или количество повторений хотя бы в одном подходе перед сохранением.', 'Подходы не заполнены');
+      }
       const btn = document.getElementById('saveWoBtn');
       btn.disabled = true;
       btn.textContent = 'Сохранение...';
