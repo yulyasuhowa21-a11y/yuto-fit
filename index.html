@@ -5137,7 +5137,7 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
         const testSize = new THREE.Vector3();
         testBox.getSize(testSize);
         if (testSize.z > testSize.y * 1.3) {
-          clone.rotation.set(-Math.PI / 2, 0, 0);
+          clone.rotation.set(Math.PI / 2, 0, 0);
         }
 
         const { hVal, latest } = applyMorphToModel(clone, isFem);
