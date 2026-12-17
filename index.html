@@ -5015,7 +5015,7 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
           const waistZ = relZ >= 0 ? (1 + dWaist * 1.38) : (1 + dWaist * 0.18);
 
           // Лёгкий естественный баланс верхней части корпуса (+3.5% к грудной клетке и плечам)
-          const chestX = 1.035 + (kUnderbust - 1) * 0.72 + dChest * (isFem ? 0.25 : 0.45);
+          const chestX = 1.0 + (kUnderbust - 1) * 0.72 + dChest * (isFem ? 0.25 : 0.45);
           const chestZ = relZ >= 0 ? (1 + dChest * (isFem ? 1.42 : 1.15)) : (1 + (kUnderbust - 1) * 0.45 + dChest * 0.35);
 
           const thighX = 1 + dThigh * 0.58 + (boneFrame - 1) * 0.25;
@@ -5032,7 +5032,7 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
             (waistX - 1) * wWaist +
             (kUnderbust - 1) * 0.65 * wUbust +
             (chestX - 1) * wChest +
-            (0.045 + (kShoulders - 1) * 0.90) * wShld +
+            (kShoulders - 1) * 0.90 * wShld +
             ((kNeck - 1) * 0.75 + (boneFrame - 1) * 0.25) * wNeck;
 
           const bodyZ =
