@@ -4658,7 +4658,7 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
       const rules = [
         ['avHeightInput', 'height', 140, 210, 170],
         ['avShouldersInput', 'shoulders', 28, 60, 40],
-        ['avPelvisInput', 'pelvis', 22, 48, 32],
+        ['avPelvisInput', 'pelvis', 24, 38, 31],
         ['avLegLenInput', 'legLen', 60, 120, 86],
         ['avUnderbustInput', 'underbust', 55, 130, 75],
         ['avWristInput', 'wrist', 11, 24, 16],
@@ -5008,11 +5008,12 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
           const dThigh = kThigh - 1;
           const dCalf  = kCalf - 1;
 
-          // Таз: ~78% объёма уходит назад в ягодицы (-Z) и вперёд, и лишь ~22% в ширину боков (X) + костная ширина таза
-          const hipsX = 1 + dHips * 0.26 + (kPelvis - 1) * 0.85;
+          // Таз: мягкая анатомичная проекция назад (-Z) и деликатное боковое расширение (X)
+          const clampedPelvis = Math.max(0.88, Math.min(1.16, kPelvis));
+          const hipsX = 1 + dHips * 0.24 + (clampedPelvis - 1) * 0.65;
           const hipsZ = relZ < 0
-            ? (1 + dHips * 1.48) // ягодичная проекция назад
-            : (1 + dHips * 0.55);
+            ? (1 + dHips * 0.85)
+            : (1 + dHips * 0.42);
 
           // Талия: ~70% вперёд в переднюю брюшную стенку (+Z), ~28% в бока (X), ~5% сзади
           const waistX = 1 + dWaist * 0.62;
