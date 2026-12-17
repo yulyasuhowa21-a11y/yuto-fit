@@ -863,13 +863,13 @@ body.dark .vkbd-key.wide { background: #334155; }
               <button class="t-opt" id="darkOpt" onclick="setTheme('dark')">🌙 Тёмная</button>
             </div>
           </div>
-           <div class="set-card">
+               <div class="set-card">
             <label>Параметры 3D-аватара</label>
             <div class="theme-grid" style="margin-bottom:8px;">
               <button type="button" class="t-opt" id="genderMaleOpt" onclick="setUserGender('male')">♂ Мужской</button>
               <button type="button" class="t-opt" id="genderFemaleOpt" onclick="setUserGender('female')">♀ Женский</button>
             </div>
-            <div style="display:grid;grid-template-columns:86px 1fr;gap:8px;align-items:end;">
+            <div style="display:grid;grid-template-columns:86px 1fr;gap:8px;align-items:end;margin-bottom:8px;">
               <div>
                 <label style="font-size:11.5px;margin-bottom:4px;">Рост (см)</label>
                 <input type="text" readonly class="num-field" id="avHeightInput" placeholder="170" onchange="onAvatarParamChange()" style="padding:7px 8px;font-size:14px;border-radius:8px;margin-bottom:0;text-align:center;" />
@@ -879,18 +879,28 @@ body.dark .vkbd-key.wide { background: #334155; }
                 <div id="avBodyTypeGrid" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;"></div>
               </div>
             </div>
-          </div>
+
+            <div style="margin-bottom:8px;">
+              <label style="font-size:11.5px;margin-bottom:4px;">Рельеф мышц</label>
+              <div id="avMuscleGrid" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;"></div>
             </div>
-        <div class="save-wrap">
-          <button class="primary" id="saveNameBtn" onclick="saveDisplayName()">Сохранить настройки</button>
-        </div>
-        <div class="danger-row">
-          <div style="font-size:13px;color:var(--muted);">Аккаунт: <strong id="userEmail" style="color:var(--text);"></strong></div>
-          <button class="danger-btn" onclick="signOut()">Выйти из аккаунта</button>
-        </div>
-      </div>
-    </div>
-  </div>
+
+            <button type="button" id="avSkeletonToggleBtn" onclick="toggleAvatarSkeletonBox()" style="width:100%;padding:7px 10px;border-radius:8px;border:1px dashed var(--border);background:var(--card);color:var(--muted);font-size:12px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;">
+              <span>Точные пропорции скелета</span>
+              <span id="avSkeletonArrow">▾</span>
+            </button>
+
+            <div id="avSkeletonBox" class="hide" style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border);text-align:left;">
+              <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;">
+                <div><label style="font-size:10px;margin-bottom:3px;white-space:nowrap;">Плечи (см)</label><input type="text" readonly class="num-field" id="avShouldersInput" data-decimal="1" placeholder="—" onchange="onAvatarParamChange()" style="padding:6px 4px;font-size:13.5px;border-radius:8px;margin-bottom:0;text-align:center;" /></div>
+                <div><label style="font-size:10px;margin-bottom:3px;white-space:nowrap;">Кости таза (см)</label><input type="text" readonly class="num-field" id="avPelvisInput" data-decimal="1" placeholder="—" onchange="onAvatarParamChange()" style="padding:6px 4px;font-size:13.5px;border-radius:8px;margin-bottom:0;text-align:center;" /></div>
+                <div><label style="font-size:10px;margin-bottom:3px;white-space:nowrap;">Длина ног (см)</label><input type="text" readonly class="num-field" id="avLegLenInput" data-decimal="1" placeholder="—" onchange="onAvatarParamChange()" style="padding:6px 4px;font-size:13.5px;border-radius:8px;margin-bottom:0;text-align:center;" /></div>
+                <div><label style="font-size:10px;margin-bottom:3px;white-space:nowrap;">Под грудью (см)</label><input type="text" readonly class="num-field" id="avUnderbustInput" data-decimal="1" placeholder="—" onchange="onAvatarParamChange()" style="padding:6px 4px;font-size:13.5px;border-radius:8px;margin-bottom:0;text-align:center;" /></div>
+                <div><label style="font-size:10px;margin-bottom:3px;white-space:nowrap;">Запястье (см)</label><input type="text" readonly class="num-field" id="avWristInput" data-decimal="1" placeholder="—" onchange="onAvatarParamChange()" style="padding:6px 4px;font-size:13.5px;border-radius:8px;margin-bottom:0;text-align:center;" /></div>
+                <div><label style="font-size:10px;margin-bottom:3px;white-space:nowrap;">Щиколотка (см)</label><input type="text" readonly class="num-field" id="avAnkleInput" data-decimal="1" placeholder="—" onchange="onAvatarParamChange()" style="padding:6px 4px;font-size:13.5px;border-radius:8px;margin-bottom:0;text-align:center;" /></div>
+              </div>
+            </div>
+          </div>
 
   <div id="guideModal" class="modal-bg hide" onclick="if(event.target===this)toggleGuide(false)">
     <div class="modal-card">
@@ -4135,8 +4145,8 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
         setTimeout(updateNumpadCaret, 260);
       }
 
-          function closeNumpad() {
-        const wasAvatarHeight = activeField && activeField.id === 'avHeightInput';
+        function closeNumpad() {
+        const wasAvatarField = activeField && activeField.id && activeField.id.startsWith('av');
         if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
         document.querySelectorAll('.num-field.kb-active').forEach(el => el.classList.remove('kb-active'));
         document.querySelectorAll('.modal-bg.kb-open').forEach(el => el.classList.remove('kb-open'));
@@ -4145,7 +4155,7 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
         activeField = null;
         box.style.display = 'none';
         if (caretEl) caretEl.style.display = 'none';
-        if (wasAvatarHeight && typeof onAvatarParamChange === 'function') onAvatarParamChange();
+        if (wasAvatarField && typeof onAvatarParamChange === 'function') onAvatarParamChange();
       }
 
       window.addEventListener('scroll', updateNumpadCaret, true);
@@ -4509,9 +4519,28 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
       ]
     };
 
-    let avatarPrefs = { gender: '', height: '', bodyType: '' };
+       const AV_MUSCLE_MODES = [
+      { id: 'auto', label: 'Авто' },
+      { id: 'soft', label: 'Мягкий' },
+      { id: 'toned', label: 'Тонус' },
+      { id: 'defined', label: 'Рельеф' }
+    ];
+
+    let avatarPrefs = {
+      gender: '', height: '', bodyType: '', muscle: 'auto',
+      shoulders: '', pelvis: '', legLen: '', underbust: '', wrist: '', ankle: ''
+    };
     let avScene = null, avCamera = null, avRenderer = null, avRoot = null;
+    let avHemiLight = null, avKeyLight = null, avRimLight = null;
     let avRotY = 0, avTargetRotY = 0, avAnimId = null;
+
+    function toggleAvatarSkeletonBox() {
+      const box = document.getElementById('avSkeletonBox');
+      const arr = document.getElementById('avSkeletonArrow');
+      if (!box) return;
+      const isHidden = box.classList.toggle('hide');
+      if (arr) arr.textContent = isHidden ? '▾' : '▴';
+    }
 
     function getEffectiveGender() {
       return avatarPrefs.gender === 'female' ? 'female' : 'male';
@@ -4528,7 +4557,12 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
       if (!user) return;
       try {
         const raw = localStorage.getItem('yuto_fit_avatar_' + user.id);
-        if (raw) avatarPrefs = Object.assign({ gender: '', height: '', bodyType: '' }, JSON.parse(raw));
+        if (raw) {
+          avatarPrefs = Object.assign({
+            gender: '', height: '', bodyType: '', muscle: 'auto',
+            shoulders: '', pelvis: '', legLen: '', underbust: '', wrist: '', ankle: ''
+          }, JSON.parse(raw));
+        }
       } catch (e) {}
       applyGenderButtonsUI();
       renderAvatarControls();
@@ -4553,26 +4587,84 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
       }
     }
 
-    function renderAvatarControls() {
-      const hInp = document.getElementById('avHeightInput');
-      if (hInp && document.activeElement !== hInp) {
-        hInp.value = avatarPrefs.height || '';
-      }
-      const grid = document.getElementById('avBodyTypeGrid');
-      if (!grid) return;
-          const g = getEffectiveGender();
-      const list = AVATAR_BODY_TYPES[g];
-      grid.style.gridTemplateColumns = `repeat(${g === 'male' ? 3 : 2}, minmax(0, 1fr))`;
-      if (!list.some(x => x.id === avatarPrefs.bodyType)) {
-        avatarPrefs.bodyType = list[0].id;
-      }
-      grid.innerHTML = list.map(t => {
-
-        const act = avatarPrefs.bodyType === t.id;
-        return `<button type="button" onclick="selectAvatarBodyType('${t.id}')" style="padding:5px 4px;border-radius:7px;border:1.5px solid ${act ? 'var(--accent)' : 'var(--border)'};background:${act ? 'var(--bg)' : 'var(--card)'};color:var(--text);font-size:11px;font-weight:${act ? '700' : '500'};cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${t.label}</button>`;
-      }).join('');
+    function selectAvatarMuscle(mId) {
+      avatarPrefs.muscle = mId;
+      saveAvatarPrefs();
+      renderAvatarControls();
+      buildAvatarMesh();
     }
 
+    function renderAvatarControls() {
+      const fieldMap = [
+        ['avHeightInput', 'height'],
+        ['avShouldersInput', 'shoulders'],
+        ['avPelvisInput', 'pelvis'],
+        ['avLegLenInput', 'legLen'],
+        ['avUnderbustInput', 'underbust'],
+        ['avWristInput', 'wrist'],
+        ['avAnkleInput', 'ankle']
+      ];
+      fieldMap.forEach(([id, key]) => {
+        const el = document.getElementById(id);
+        if (el && document.activeElement !== el) el.value = avatarPrefs[key] || '';
+      });
+
+      const grid = document.getElementById('avBodyTypeGrid');
+      if (grid) {
+        const g = getEffectiveGender();
+        const list = AVATAR_BODY_TYPES[g];
+        grid.style.gridTemplateColumns = `repeat(${g === 'male' ? 3 : 2}, minmax(0, 1fr))`;
+        if (!list.some(x => x.id === avatarPrefs.bodyType)) {
+          avatarPrefs.bodyType = list[0].id;
+        }
+        grid.innerHTML = list.map(t => {
+          const act = avatarPrefs.bodyType === t.id;
+          return `<button type="button" onclick="selectAvatarBodyType('${t.id}')" style="padding:5px 4px;border-radius:7px;border:1.5px solid ${act ? 'var(--accent)' : 'var(--border)'};background:${act ? 'var(--bg)' : 'var(--card)'};color:var(--text);font-size:11px;font-weight:${act ? '700' : '500'};cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${t.label}</button>`;
+        }).join('');
+      }
+
+      const mGrid = document.getElementById('avMuscleGrid');
+      if (mGrid) {
+        const curM = avatarPrefs.muscle || 'auto';
+        mGrid.innerHTML = AV_MUSCLE_MODES.map(m => {
+          const act = curM === m.id;
+          return `<button type="button" onclick="selectAvatarMuscle('${m.id}')" style="padding:5px 2px;border-radius:7px;border:1.5px solid ${act ? 'var(--accent)' : 'var(--border)'};background:${act ? 'var(--bg)' : 'var(--card)'};color:var(--text);font-size:11px;font-weight:${act ? '700' : '500'};cursor:pointer;white-space:nowrap;">${m.label}</button>`;
+        }).join('');
+      }
+    }
+
+    function selectAvatarBodyType(typeId) {
+      avatarPrefs.bodyType = typeId;
+      saveAvatarPrefs();
+      renderAvatarControls();
+      buildAvatarMesh();
+    }
+
+    function onAvatarParamChange() {
+      const rules = [
+        ['avHeightInput', 'height', 140, 210, 170],
+        ['avShouldersInput', 'shoulders', 28, 60, 40],
+        ['avPelvisInput', 'pelvis', 22, 48, 32],
+        ['avLegLenInput', 'legLen', 60, 120, 86],
+        ['avUnderbustInput', 'underbust', 55, 130, 75],
+        ['avWristInput', 'wrist', 11, 24, 16],
+        ['avAnkleInput', 'ankle', 16, 34, 22]
+      ];
+      rules.forEach(([id, key, minV, maxV, defV]) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (el.value.trim() !== '') {
+          const raw = parseFloat(el.value);
+          const cl = Math.round(Math.max(minV, Math.min(maxV, isNaN(raw) ? defV : raw)) * 10) / 10;
+          el.value = cl;
+          avatarPrefs[key] = String(cl);
+        } else {
+          avatarPrefs[key] = '';
+        }
+      });
+      saveAvatarPrefs();
+      buildAvatarMesh();
+    }
     function selectAvatarBodyType(typeId) {
       avatarPrefs.bodyType = typeId;
       saveAvatarPrefs();
@@ -4757,19 +4849,42 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
       avCamera.lookAt(0, -0.02, 0);
     }
 
-    function applyMorphToModel(model, isFem) {
+     function applyMorphToModel(model, isFem) {
       const latest = (allCheckins && allCheckins.length) ? allCheckins[0] : {};
       const hVal = Math.max(140, Math.min(210, parseFloat(avatarPrefs.height) || (isFem ? 168 : 178)));
+      const hMeters = hVal / 100;
       const hScale = hVal / (isFem ? 168 : 178);
       const girthScale = Math.pow(hScale, 0.72);
 
-      const baseChest = (isFem ? 89 : 102) * girthScale;
-      const baseWaist = (isFem ? 65 : 81)  * girthScale;
-      const baseHips  = (isFem ? 95 : 96)  * girthScale;
-      const baseThigh = (isFem ? 53 : 57)  * girthScale;
-      const baseCalf  = (isFem ? 34 : 38)  * girthScale;
-      const baseBic   = (isFem ? 25 : 34)  * girthScale;
-      const baseNeck  = (isFem ? 31 : 38)  * girthScale;
+      // ИМТ и индекс Талия/Рост
+      const weightKg = parseFloat(latest.weight) || null;
+      const bmi = weightKg ? (weightKg / (hMeters * hMeters)) : (isFem ? 21.2 : 23.2);
+      const refBmi = isFem ? 21.0 : 23.0;
+      const bmiDelta = Math.max(-0.22, Math.min(0.45, (bmi - refBmi) / refBmi));
+
+      // Базовые обхваты с учётом роста
+      const baseChest     = (isFem ? 89 : 102) * girthScale;
+      const baseUnderbust = (isFem ? 74 : 92)  * girthScale;
+      const baseWaist     = (isFem ? 65 : 81)  * girthScale;
+      const baseHips      = (isFem ? 95 : 96)  * girthScale;
+      const baseThigh     = (isFem ? 53 : 57)  * girthScale;
+      const baseCalf      = (isFem ? 34 : 38)  * girthScale;
+      const baseBic       = (isFem ? 25 : 34)  * girthScale;
+      const baseNeck      = (isFem ? 31 : 38)  * girthScale;
+
+      // Базовые костные ориентиры
+      const baseShoulders = (isFem ? 37.5 : 43.5) * Math.pow(hScale, 0.85);
+      const basePelvis    = (isFem ? 31.5 : 30.5) * Math.pow(hScale, 0.85);
+      const baseLegLen    = (isFem ? 84.0 : 88.0) * hScale;
+      const baseWrist     = (isFem ? 15.2 : 17.5) * Math.pow(hScale, 0.65);
+      const baseAnkle     = (isFem ? 21.0 : 23.2) * Math.pow(hScale, 0.65);
+
+      const kShoulders = avatarPrefs.shoulders ? (parseFloat(avatarPrefs.shoulders) / baseShoulders) : 1.0;
+      const kPelvis    = avatarPrefs.pelvis    ? (parseFloat(avatarPrefs.pelvis) / basePelvis)       : 1.0;
+      const kLegRatio  = avatarPrefs.legLen    ? (parseFloat(avatarPrefs.legLen) / baseLegLen)       : 1.0;
+      const kWrist     = avatarPrefs.wrist     ? (parseFloat(avatarPrefs.wrist) / baseWrist)         : 1.0;
+      const kAnkle     = avatarPrefs.ankle     ? (parseFloat(avatarPrefs.ankle) / baseAnkle)         : 1.0;
+      const boneFrame  = (kWrist + kAnkle) * 0.5;
 
       const bt = avatarPrefs.bodyType;
       let shMod = 1, wMod = 1, hMod = 1;
@@ -4784,14 +4899,46 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
         if (bt === 'endomorph') { shMod = 1.04; wMod = 1.13; hMod = 1.08; }
       }
 
-      const kChest = ((parseFloat(latest.chest) || baseChest) / baseChest) * shMod;
-      const kWaist = ((parseFloat(latest.waist) || baseWaist) / baseWaist) * wMod;
-      const kHips  = ((parseFloat(latest.hips)  || baseHips)  / baseHips)  * hMod;
-      const kThigh = (parseFloat(latest.thigh) || baseThigh) / baseThigh;
-      const kCalf  = (parseFloat(latest.calf)  || baseCalf)  / baseCalf;
-      const kBicR  = (parseFloat(latest.bicep_r) || baseBic) / baseBic;
-      const kBicL  = (parseFloat(latest.bicep_l) || parseFloat(latest.bicep_r) || baseBic) / baseBic;
-      const kNeck  = (parseFloat(latest.neck)  || baseNeck)  / baseNeck;
+      const kChest     = ((parseFloat(latest.chest) || (baseChest * (1 + bmiDelta * 0.45))) / baseChest) * shMod;
+      const kUnderbust = avatarPrefs.underbust
+        ? (parseFloat(avatarPrefs.underbust) / baseUnderbust)
+        : (1 + (kChest - 1) * 0.55);
+      const kWaist     = ((parseFloat(latest.waist) || (baseWaist * (1 + bmiDelta * 0.70))) / baseWaist) * wMod;
+      const kHips      = ((parseFloat(latest.hips)  || (baseHips  * (1 + bmiDelta * 0.55))) / baseHips)  * hMod;
+      const kThigh     = (parseFloat(latest.thigh) || (baseThigh * (1 + bmiDelta * 0.50))) / baseThigh;
+      const kCalf      = (parseFloat(latest.calf)  || (baseCalf  * (1 + bmiDelta * 0.30))) / baseCalf;
+      const kBicR      = (parseFloat(latest.bicep_r) || (baseBic * (1 + bmiDelta * 0.45))) / baseBic;
+      const kBicL      = (parseFloat(latest.bicep_l) || parseFloat(latest.bicep_r) || (baseBic * (1 + bmiDelta * 0.45))) / baseBic;
+      const kNeck      = (parseFloat(latest.neck)  || (baseNeck  * (1 + bmiDelta * 0.30))) / baseNeck;
+
+      // Вычисляем уровень рельефа мышц (0 = мягкий, 1 = выраженный рельеф)
+      let toneLevel = 0.45;
+      const mMode = avatarPrefs.muscle || 'auto';
+      if (mMode === 'soft') toneLevel = 0.12;
+      else if (mMode === 'toned') toneLevel = 0.58;
+      else if (mMode === 'defined') toneLevel = 0.95;
+      else {
+        const wToH = (parseFloat(latest.waist) || baseWaist) / hVal;
+        const idealWToH = isFem ? 0.39 : 0.45;
+        const leanScore = Math.max(0, Math.min(1, 0.55 - (wToH - idealWToH) * 4.5 - bmiDelta * 0.9));
+        toneLevel = leanScore;
+      }
+
+      // Настройка студийного света и бликов кожи под уровень рельефа
+      const isDark = document.body.classList.contains('dark');
+      const studioMat = new THREE.MeshStandardMaterial({
+        color: isDark ? 0x2ED59C : 0xE07A5F,
+        emissive: isDark ? 0x064e3b : 0x7c2d12,
+        emissiveIntensity: 0.14 - toneLevel * 0.05,
+        roughness: 0.64 - toneLevel * 0.24,
+        metalness: 0.03 + toneLevel * 0.05
+      });
+
+      if (avHemiLight && avKeyLight && avRimLight) {
+        avHemiLight.intensity = 0.92 - toneLevel * 0.34;
+        avKeyLight.intensity  = 0.58 + toneLevel * 0.36;
+        avRimLight.intensity  = 0.28 + toneLevel * 0.32;
+      }
 
       const smoothStep = (e0, e1, x) => {
         const t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0)));
@@ -4801,15 +4948,6 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
         const d = (x - mu) / sigma;
         return Math.exp(-0.5 * d * d);
       };
-
-      const isDark = document.body.classList.contains('dark');
-      const studioMat = new THREE.MeshStandardMaterial({
-        color: isDark ? 0x2ED59C : 0xE07A5F,
-        emissive: isDark ? 0x064e3b : 0x7c2d12,
-        emissiveIntensity: 0.16,
-        roughness: 0.55,
-        metalness: 0.04
-      });
 
       model.updateMatrixWorld(true);
       const rawBox = new THREE.Box3().setFromObject(model);
@@ -4847,49 +4985,104 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
 
           const ny = (wy - minY) / spanY;
           const nx = Math.abs(wx - rawCenter.x) / (spanX * 0.5);
+          const relZ = wz - rawCenter.z;
 
+          // Зона руки
           const isArmHeight = ny > 0.70 && ny < 0.86;
           const armPivotNx = isFem ? 0.155 : 0.175;
           const armW = isArmHeight ? smoothStep(armPivotNx, armPivotNx + 0.055, nx) : 0;
           const kArm = wx >= rawCenter.x ? kBicR : kBicL;
           const handFade = 1 - smoothStep(0.66, 0.80, nx);
-          const syArm = 1 + (kArm - 1) * 0.45 * handFade;
-          const szArm = 1 + (kArm - 1) * 0.55 * handFade;
+          const syArm = 1 + ((kArm - 1) * 0.55 + (kWrist - 1) * 0.25) * handFade;
+          const szArm = 1 + ((kArm - 1) * 0.65 + (kWrist - 1) * 0.25) * handFade;
 
+          // Гауссовы веса зон тела
+          const wAnkle = gauss(ny, 0.06, 0.035);
           const wCalf  = gauss(ny, 0.18, 0.065);
           const wThigh = gauss(ny, 0.37, 0.075);
           const wHips  = gauss(ny, 0.50, 0.065);
           const wWaist = gauss(ny, 0.62, 0.055);
-          const wChest = gauss(ny, 0.74, 0.065);
+          const wUbust = gauss(ny, 0.69, 0.045);
+          const wChest = gauss(ny, 0.75, 0.055);
+          const wShld  = gauss(ny, 0.80, 0.045);
           const wNeck  = gauss(ny, 0.85, 0.028);
 
-          const kZone =
+          // Биомеханическое распределение по ширине (X) и глубине (Z)
+          const dHips  = kHips - 1;
+          const dWaist = kWaist - 1;
+          const dChest = kChest - 1;
+          const dThigh = kThigh - 1;
+          const dCalf  = kCalf - 1;
+
+          // Таз: ~78% объёма уходит назад в ягодицы (-Z) и вперёд, и лишь ~22% в ширину боков (X) + костная ширина таза
+          const hipsX = 1 + dHips * 0.26 + (kPelvis - 1) * 0.85;
+          const hipsZ = relZ < 0
+            ? (1 + dHips * 1.48) // ягодичная проекция назад
+            : (1 + dHips * 0.55);
+
+          // Талия: ~70% вперёд в переднюю брюшную стенку (+Z), ~28% в бока (X), ~5% сзади
+          const waistX = 1 + dWaist * 0.62;
+          const waistZ = relZ >= 0
+            ? (1 + dWaist * 1.38)
+            : (1 + dWaist * 0.18);
+
+          // Грудь и под грудью: рёбра (underbust) задают ширину корсета, а грудь (chest) идёт вперёд (+Z)
+          const chestX = 1 + (kUnderbust - 1) * 0.72 + dChest * (isFem ? 0.25 : 0.45);
+          const chestZ = relZ >= 0
+            ? (1 + dChest * (isFem ? 1.42 : 1.15))
+            : (1 + (kUnderbust - 1) * 0.45 + dChest * 0.35);
+
+          // Бедро и голень: основной объём по оси Z (квадрицепс/бицепс бедра и икроножная мышца)
+          const thighX = 1 + dThigh * 0.58 + (boneFrame - 1) * 0.25;
+          const thighZ = 1 + dThigh * 1.24;
+          const calfX  = 1 + dCalf * 0.48 + (kAnkle - 1) * 0.35;
+          const calfZ  = relZ < 0 ? (1 + dCalf * 1.35) : (1 + dCalf * 0.45);
+
+          const bodyX =
             1 +
-            (kCalf - 1)  * wCalf +
-            (kThigh - 1) * wThigh +
-            (kHips - 1)  * wHips +
-            (kWaist - 1) * wWaist +
-            (kChest - 1) * wChest +
-            (kNeck - 1)  * wNeck;
+            (kAnkle - 1) * 0.75 * wAnkle +
+            (calfX - 1)  * wCalf +
+            (thighX - 1) * wThigh +
+            (hipsX - 1)  * wHips +
+            (waistX - 1) * wWaist +
+            (kUnderbust - 1) * 0.65 * wUbust +
+            (chestX - 1) * wChest +
+            (kShoulders - 1) * 0.90 * wShld +
+            ((kNeck - 1) * 0.75 + (boneFrame - 1) * 0.25) * wNeck;
 
-          const sx = kZone * (1 - armW) + 1.0 * armW;
-          const sz = (1 + (kZone - 1) * 1.04) * (1 - armW) + szArm * armW;
+          const bodyZ =
+            1 +
+            (kAnkle - 1) * 0.75 * wAnkle +
+            (calfZ - 1)  * wCalf +
+            (thighZ - 1) * wThigh +
+            (hipsZ - 1)  * wHips +
+            (waistZ - 1) * wWaist +
+            (kUnderbust - 1) * 0.55 * wUbust +
+            (chestZ - 1) * wChest +
+            (kShoulders - 1) * 0.30 * wShld +
+            (kNeck - 1) * 0.85 * wNeck;
 
+          const sx = bodyX * (1 - armW) + 1.0 * armW;
+          const sz = bodyZ * (1 - armW) + szArm * armW;
+
+          // Распределение роста с учётом реальной длины ног (kLegRatio)
           const dH = hScale - 1;
+          const legStretch = (1 + dH * 1.15) * kLegRatio;
+          const torsoStretch = (1 + dH * 0.85) / Math.pow(kLegRatio, 0.35);
           let newNy = ny;
           if (ny <= 0.52) {
-            newNy = ny * (1 + dH * 1.15);
+            newNy = ny * legStretch;
           } else if (ny <= 0.84) {
-            const legEnd = 0.52 * (1 + dH * 1.15);
-            newNy = legEnd + (ny - 0.52) * (1 + dH * 0.85);
+            const legEnd = 0.52 * legStretch;
+            newNy = legEnd + (ny - 0.52) * torsoStretch;
           } else {
-            const shoulderEnd = 0.52 * (1 + dH * 1.15) + 0.32 * (1 + dH * 0.85);
+            const shoulderEnd = 0.52 * legStretch + 0.32 * torsoStretch;
             newNy = shoulderEnd + (ny - 0.84);
           }
 
           const fx = rawCenter.x + (wx - rawCenter.x) * sx;
           const armBaseY = minY + newNy * spanY;
-          const shY = minY + (0.795 + dH * (0.52 * 1.15 + 0.275 * 0.85)) * spanY;
+          const shY = minY + (0.52 * legStretch + 0.275 * torsoStretch) * spanY;
           const fy = armBaseY + (armBaseY - shY) * (syArm - 1) * armW;
           const fz = rawCenter.z + (wz - rawCenter.z) * sz;
 
@@ -5004,14 +5197,14 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
         avRenderer.domElement.style.cssText = 'position:relative;z-index:2;display:block;';
         vp.appendChild(avRenderer.domElement);
 
-        const hemi = new THREE.HemisphereLight(0xffffff, 0x64748b, 0.82);
-        avScene.add(hemi);
-        const keyLight = new THREE.DirectionalLight(0xffffff, 0.72);
-        keyLight.position.set(1.5, 3.0, 2.8);
-        avScene.add(keyLight);
-        const fillLight = new THREE.DirectionalLight(0xffffff, 0.36);
-        fillLight.position.set(-1.8, 1.0, -2.0);
-        avScene.add(fillLight);
+        avHemiLight = new THREE.HemisphereLight(0xffffff, 0x64748b, 0.78);
+        avScene.add(avHemiLight);
+        avKeyLight = new THREE.DirectionalLight(0xffffff, 0.76);
+        avKeyLight.position.set(1.6, 3.1, 2.6);
+        avScene.add(avKeyLight);
+        avRimLight = new THREE.DirectionalLight(0xffffff, 0.40);
+        avRimLight.position.set(-1.8, 1.2, -2.2);
+        avScene.add(avRimLight);
 
                let dragging = false, prevX = 0;
         vp.addEventListener('pointerdown', (e) => {
