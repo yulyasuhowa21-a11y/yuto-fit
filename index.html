@@ -4918,7 +4918,15 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
         toneLevel = leanScore;
       }
 
-      // Матовая бархатистая кожа (без пластикового блеска) + настоящая анатомическая прорисовка мышц
+      model.updateMatrixWorld(true);
+      const rawBox = new THREE.Box3().setFromObject(model);
+      const rawSize = new THREE.Vector3();
+      const rawCenter = new THREE.Vector3();
+      rawBox.getSize(rawSize);
+      rawBox.getCenter(rawCenter);
+      const normScale = 1.70 / (rawSize.y || 1);
+
+      // Матовая бархатистая кожа + настоящая анатомическая прорисовка мышц в масштабе модели
       const isDark = document.body.classList.contains('dark');
       const baseHex = isDark ? 0x2ED59C : 0xE07A5F;
       const studioMat = new THREE.MeshStandardMaterial({
@@ -4929,53 +4937,61 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
         metalness: 0.02
       });
 
-      // Процедурная анатомическая светотень мышц в 3D-координатах тела (пресс, ключицы, дельты, квадрицепсы, спина)
       studioMat.onBeforeCompile = (shader) => {
+        studioMat.customProgramCacheKey = () => 'yuto_muscle_' + toneLevel.toFixed(2) + '_' + isDark;
         shader.uniforms.uTone = { value: toneLevel };
         shader.uniforms.uIsFem = { value: isFem ? 1.0 : 0.0 };
+        shader.uniforms.uMinZ = { value: rawBox.min.y };
+        shader.uniforms.uSpanZ = { value: rawSize.y || 1.0 };
+        shader.uniforms.uSpanX = { value: rawSize.x || 1.0 };
+        shader.uniforms.uCenterX = { value: rawCenter.x };
+        shader.uniforms.uCenterY = { value: rawCenter.z };
+
         shader.vertexShader = shader.vertexShader
-          .replace('#include <common>', '#include <common>\nvarying vec3 vBodyPos;')
-          .replace('#include <begin_vertex>', '#include <begin_vertex>\nvBodyPos = position;');
+          .replace('#include <common>', '#include <common>\nvarying vec3 vWorldPos;')
+          .replace('#include <begin_vertex>', '#include <begin_vertex>\nvWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;');
 
         shader.fragmentShader = shader.fragmentShader
-          .replace('#include <common>', '#include <common>\nvarying vec3 vBodyPos;\nuniform float uTone;\nuniform float uIsFem;')
+          .replace(
+            '#include <common>',
+            '#include <common>\nvarying vec3 vWorldPos;\nuniform float uTone;\nuniform float uIsFem;\nuniform float uMinZ;\nuniform float uSpanZ;\nuniform float uSpanX;\nuniform float uCenterX;\nuniform float uCenterY;'
+          )
           .replace(
             '#include <dithering_fragment>',
             `
             if (uTone > 0.02) {
-              // Нормализованные координаты (в исходной системе модели Z — высота, Y — глубина)
-              float h = clamp((vBodyPos.z + 0.85) / 1.70, 0.0, 1.0);
-              float ax = abs(vBodyPos.x);
-              float front = smoothstep(-0.02, 0.05, -vBodyPos.y);
-              float back  = smoothstep(-0.02, 0.05, vBodyPos.y);
+              float h = clamp((vWorldPos.y - uMinZ) / uSpanZ, 0.0, 1.0);
+              float ax = abs(vWorldPos.x - uCenterX) / (uSpanX * 0.5);
+              float relZ = (vWorldPos.z - uCenterY) / uSpanZ;
+              float front = smoothstep(-0.01, 0.025, relZ);
+              float back  = smoothstep(-0.01, 0.025, -relZ);
 
-              // 1. Вертикальные линии пресса (белая линия + боковые границы прямой мышцы)
+              // 1. Вертикальные и горизонтальные линии пресса
               float absZone = smoothstep(0.54, 0.59, h) * (1.0 - smoothstep(0.71, 0.76, h)) * front;
-              float centerGroove = exp(-pow(ax / 0.011, 2.0)) * 0.85;
-              float sideGroove   = exp(-pow((ax - mix(0.056, 0.048, uIsFem)) / 0.013, 2.0)) * 0.95;
-              // Горизонтальные перемычки кубиков пресса
+              float centerGroove = exp(-pow(ax / 0.014, 2.0)) * 0.85;
+              float sideGroove   = exp(-pow((ax - mix(0.072, 0.062, uIsFem)) / 0.016, 2.0)) * 0.95;
               float absBars = (
                 exp(-pow((h - 0.605) / 0.007, 2.0)) +
                 exp(-pow((h - 0.645) / 0.007, 2.0)) +
                 exp(-pow((h - 0.685) / 0.007, 2.0))
-              ) * (1.0 - smoothstep(0.035, 0.06, ax)) * 0.65;
+              ) * (1.0 - smoothstep(0.045, 0.075, ax)) * 0.68;
 
               // 2. Ключицы и грудная ложбинка
-              float clavicle = exp(-pow((h - 0.805 - ax * 0.12) / 0.008, 2.0)) * smoothstep(0.02, 0.05, ax) * (1.0 - smoothstep(0.11, 0.15, ax)) * front * 0.75;
-              float sternum  = exp(-pow(ax / 0.012, 2.0)) * smoothstep(0.71, 0.74, h) * (1.0 - smoothstep(0.78, 0.81, h)) * front * 0.55;
+              float clavicle = exp(-pow((h - 0.805 - ax * 0.08) / 0.008, 2.0)) * smoothstep(0.025, 0.06, ax) * (1.0 - smoothstep(0.14, 0.19, ax)) * front * 0.78;
+              float sternum  = exp(-pow(ax / 0.015, 2.0)) * smoothstep(0.71, 0.74, h) * (1.0 - smoothstep(0.78, 0.81, h)) * front * 0.58;
 
-              // 3. Разделение дельты и бицепса на плечах
-              float deltGroove = exp(-pow((ax - mix(0.19, 0.165, uIsFem)) / 0.014, 2.0)) * smoothstep(0.74, 0.77, h) * (1.0 - smoothstep(0.82, 0.85, h)) * 0.80;
+              // 3. Контур дельтовидных мышц на плечах
+              float deltGroove = exp(-pow((ax - mix(0.24, 0.21, uIsFem)) / 0.018, 2.0)) * smoothstep(0.74, 0.77, h) * (1.0 - smoothstep(0.82, 0.85, h)) * 0.82;
 
               // 4. Рельеф квадрицепсов на бёдрах
               float thighZone = smoothstep(0.27, 0.32, h) * (1.0 - smoothstep(0.45, 0.50, h)) * front;
-              float quadLine  = exp(-pow((ax - mix(0.095, 0.088, uIsFem)) / 0.015, 2.0)) * thighZone * 0.65;
+              float quadLine  = exp(-pow((ax - mix(0.115, 0.105, uIsFem)) / 0.018, 2.0)) * thighZone * 0.70;
 
-              // 5. Позвоночная ложбинка сзади
-              float spineGroove = exp(-pow(ax / 0.013, 2.0)) * smoothstep(0.55, 0.60, h) * (1.0 - smoothstep(0.79, 0.83, h)) * back * 0.85;
+              // 5. Позвоночная ложбинка и лопатки сзади
+              float spineGroove = exp(-pow(ax / 0.016, 2.0)) * smoothstep(0.55, 0.60, h) * (1.0 - smoothstep(0.79, 0.83, h)) * back * 0.88;
 
               float muscleShade = (absZone * (centerGroove + sideGroove + absBars) + clavicle + sternum + deltGroove + quadLine + spineGroove);
-              float shadeStrength = clamp(muscleShade * uTone * mix(0.32, 0.22, uIsFem), 0.0, 0.36);
+              float shadeStrength = clamp(muscleShade * uTone * mix(0.38, 0.28, uIsFem), 0.0, 0.42);
               gl_FragColor.rgb *= (1.0 - shadeStrength);
             }
             #include <dithering_fragment>
@@ -4997,14 +5013,6 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
         const d = (x - mu) / sigma;
         return Math.exp(-0.5 * d * d);
       };
-
-      model.updateMatrixWorld(true);
-      const rawBox = new THREE.Box3().setFromObject(model);
-      const rawSize = new THREE.Vector3();
-      const rawCenter = new THREE.Vector3();
-      rawBox.getSize(rawSize);
-      rawBox.getCenter(rawCenter);
-      const normScale = 1.70 / (rawSize.y || 1);
 
       const vTmp = new THREE.Vector3();
       const invMat = new THREE.Matrix4();
