@@ -325,7 +325,7 @@ body.dark .vkbd-key.wide { background: #334155; }
       padding: 0;
       transition: transform 0.15s ease, opacity 0.2s ease;
     }
-        .av-pin::after {
+    .av-pin::after {
       content: '';
       width: 7px;
       height: 7px;
@@ -341,18 +341,7 @@ body.dark .vkbd-key.wide { background: #334155; }
       transform: scale(1.4);
       box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 65%, transparent);
     }
-    body.dark .av-pin.active::after {
-      background: #ecfdf5;
-      border: 1.5px solid #064e3b;
-      transform: scale(1.4);
-      box-shadow: 0 0 0 4px rgba(46, 213, 156, 0.42), 0 0 12px rgba(46, 213, 156, 0.7);
-    }
-    body.dark .av-pin::after {
-      background: rgba(248, 250, 252, 0.92);
-      box-shadow: 0 0 0 3px rgba(248, 250, 252, 0.22), 0 0 10px rgba(255, 255, 255, 0.45);
-    }
-    .av-pin.active::after {
-          @keyframes avPinScanPulse {
+    @keyframes avPinScanPulse {
       0%   { transform: scale(1); }
       45%  { transform: scale(1.65); background: var(--accent); box-shadow: 0 0 12px var(--accent); }
       100% { transform: scale(1); }
@@ -412,10 +401,6 @@ body.dark .vkbd-key.wide { background: #334155; }
       background: color-mix(in srgb, var(--accent) 14%, var(--bg));
       color: var(--accent);
       font-weight: 700;
-    }
-      background: #ffffff;
-      transform: scale(1.45);
-      box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 45%, transparent), 0 0 12px var(--accent);
     }
     .av-pin-tip {
       position: absolute;
@@ -5556,21 +5541,7 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
         avRimLight.position.set(-1.8, 1.2, -2.2);
         avScene.add(avRimLight);
 
-        let dragging = false, prevX = 0;
-        vp.addEventListener('pointerdown', (e) => {
-        });
-        window.addEventListener('pointermove', (e) => {
-        });
-        window.addEventListener('pointerup', () => { dragging = false; });
-
-        if (typeof ResizeObserver !== 'undefined') {
-          new ResizeObserver(() => fitAvatarToViewport()).observe(vp);
-        }
-        window.addEventListener('resize', fitAvatarToViewport);
-
-        const animate = () => {
-        };
-        animate();
+animate();
       }
 
       window._avReady = true;
