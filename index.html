@@ -5058,9 +5058,8 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
             (kShoulders - 1) * 0.30 * wShld +
             (kNeck - 1) * 0.85 * wNeck;
 
-          const fx = rawCenter.x + (wx - rawCenter.x) * sx;
-          const fy = minY + newNy * spanY;
-          const fz = rawCenter.z + (wz - rawCenter.z) * sz;
+           const sx = bodyX * (1 - armW) + sxArm * armW;
+          const sz = bodyZ * (1 - armW) + szArm * armW;
 
           // Распределение роста с учётом реальной длины ног (kLegRatio)
           const dH = hScale - 1;
@@ -5078,9 +5077,7 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
           }
 
           const fx = rawCenter.x + (wx - rawCenter.x) * sx;
-          const armBaseY = minY + newNy * spanY;
-          const shY = minY + (0.52 * legStretch + 0.275 * torsoStretch) * spanY;
-          const fy = armBaseY + (armBaseY - shY) * (syArm - 1) * armW;
+          const fy = minY + newNy * spanY;
           const fz = rawCenter.z + (wz - rawCenter.z) * sz;
 
           vTmp.set(fx, fy, fz).applyMatrix4(invMat);
