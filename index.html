@@ -5166,7 +5166,9 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
 
           const fx = rawCenter.x + (wx - rawCenter.x) * sx;
           const fy = minY + newNy * spanY;
-          const fz = rawCenter.z + (wz - rawCenter.z) * sz;
+          // Мягко выравниваем избыточный лордоз поясницы (сдвигаем поясничный отдел чуть назад)
+          const lumbarFlatten = (isFem ? 0.014 : 0.008) * spanY + Math.max(0, dWaist) * 0.022 * spanY;
+          const fz = rawCenter.z + (wz - rawCenter.z) * sz - lumbarFlatten * wWaist;
 
           // Анатомическая светотень мышц по вершинам (пресс, ключицы, дельты, квадрицепсы, позвоночник)
           let shade = 1.0;
