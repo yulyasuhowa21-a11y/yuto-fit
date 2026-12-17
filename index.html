@@ -4840,8 +4840,18 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
         }
       });
 
-      if (tip && !activeShown) tip.classList.add('hide');
-    }
+          if (tip && !activeShown) tip.classList.add('hide');
+
+      const ring = document.querySelector('.av-floor-ring');
+      if (ring) {
+        v.set(0, minY + avRoot.position.y, 0);
+        v.project(avCamera);
+        const rx = (v.x * 0.5 + 0.5) * w;
+        const ry = (-v.y * 0.5 + 0.5) * h;
+        ring.style.bottom = 'auto';
+        ring.style.left = rx.toFixed(1) + 'px';
+        ring.style.top = (ry - 6).toFixed(1) + 'px';
+      }
 
     function syncAvatarAngleButtons() {
       const bar = document.getElementById('avAngleBar');
@@ -4880,8 +4890,8 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
       const distH = (size.x * 1.16) / (2 * Math.tan(fovRad / 2) * avCamera.aspect);
       const dist = Math.max(distV, distH, 1.5);
 
-      avCamera.position.set(0, -0.07, dist);
-      avCamera.lookAt(0, -0.07, 0);
+      avCamera.position.set(0, -0.14, dist);
+      avCamera.lookAt(0, -0.14, 0);
     }
 
      function applyMorphToModel(model, isFem) {
