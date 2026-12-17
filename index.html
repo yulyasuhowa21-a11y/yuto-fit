@@ -5157,7 +5157,7 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
           const calfX  = 1 + dCalf * 0.48 + (kAnkle - 1) * 0.35;
           const calfZ  = relZ < 0 ? (1 + dCalf * 1.25) : (1 + dCalf * 0.45);
 
-          const bodyX =
+            const bodyX =
             1 +
             (kAnkle - 1) * 0.75 * wAnkle +
             (calfX - 1)  * wCalf +
@@ -5166,7 +5166,7 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
             (waistX - 1) * wWaist +
             (kUnderbust - 1) * 0.65 * wUbust +
             (chestX - 1) * wChest +
-            (kShoulderGirth - 1) * 0.90 * wShld +
+            (kShoulderGirth - 1) * 0.48 * wShld +
             ((kNeck - 1) * 0.75 + (boneFrame - 1) * 0.25) * wNeck;
 
           const bodyZ =
@@ -5178,7 +5178,7 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
             (waistZ - 1) * wWaist +
             (kUnderbust - 1) * 0.55 * wUbust +
             (chestZ - 1) * wChest +
-            (kShoulderGirth - 1) * 0.35 * wShld +
+            (kShoulderGirth - 1) * 0.25 * wShld +
             (kNeck - 1) * 0.85 * wNeck;
 
           const sx = bodyX * (1 - armW) + 1.0 * armW;
@@ -5200,9 +5200,10 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
 
           const fx = rawCenter.x + (wx - rawCenter.x) * sx;
           const fy = minY + newNy * spanY;
-          // Мягко выравниваем избыточный лордоз поясницы (сдвигаем поясничный отдел назад)
-          const lumbarFlatten = (isFem ? 0.012 : 0.006) * spanY + Math.max(0, dWaist) * 0.014 * spanY;
-          const fz = rawCenter.z + (wz - rawCenter.z) * sz + lumbarFlatten * wWaist;
+          // Выравниваем лордоз строго со стороны спины (relZ < 0 -> сдвигаем в -Z), не выпячивая живот!
+          const backMask = relZ < 0 ? Math.min(1, Math.abs(relZ) / (spanY * 0.06)) : 0;
+          const lumbarFlatten = ((isFem ? 0.016 : 0.008) * spanY + Math.max(0, dWaist) * 0.018 * spanY) * backMask;
+          const fz = rawCenter.z + (wz - rawCenter.z) * sz - lumbarFlatten * wWaist;
 
           // Анатомическая светотень мышц по вершинам (пресс, ключицы, дельты, квадрицепсы, позвоночник)
           let shade = 1.0;
