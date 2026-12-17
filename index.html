@@ -368,6 +368,9 @@ body.dark .vkbd-key.wide { background: #334155; }
       gap: 2px;
       z-index: 12;
     }
+        .av-date-menu.hide {
+      display: none;
+    }
     .av-date-opt {
       width: 100%;
       padding: 7px 10px;
@@ -4913,7 +4916,7 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
           tip.textContent = `${z.label}: ${val} см`;
           tip.classList.remove('hide');
 
-          if (z.key === 'bicep') {
+            if (z.key === 'bicep' || z.key === 'shoulders') {
             tip.style.top = (sy - 24).toFixed(1) + 'px';
             if (sx > w * 0.5) {
               tip.style.right = 'auto';
