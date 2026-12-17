@@ -4700,8 +4700,8 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
     const AV_ZONES = [
       { key: 'neck',    label: 'Шея',    ny: 0.845, rx:  0.00, rz: 0.04, dir: 'right' },
       { key: 'chest',   label: 'Грудь',  ny: 0.745, rx:  0.00, rz: 0.11, dir: 'left'  },
-      { key: 'bicep_l', label: 'Бицепс', ny: 0.815, rx: -0.29, rz: 0.02, dir: 'left'  },
-      { key: 'bicep_r', label: 'Бицепс', ny: 0.815, rx:  0.29, rz: 0.02, dir: 'right' },
+      { key: 'bicep_l', label: 'Бицепс', ny: 0.815, rx: -0.295, rz: 0.02, dir: 'left'  },
+      { key: 'bicep_r', label: 'Бицепс', ny: 0.815, rx:  0.295, rz: 0.02, dir: 'right' },
       { key: 'waist',   label: 'Талия',  ny: 0.625, rx:  0.00, rz: 0.09, dir: 'right' },
       { key: 'hips',    label: 'Таз',    ny: 0.505, rx:  0.00, rz: 0.12, dir: 'left'  },
       { key: 'thigh',   label: 'Бедро',  ny: 0.375, rx:  0.10, rz: 0.08, dir: 'right' },
@@ -5048,7 +5048,7 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
             (kNeck - 1) * 0.85 * wNeck;
 
           // Слегка укорачиваем длину рук (~5%) и сохраняем плавный переход дельты
-          const armSpanScale = 0.90;
+          const armSpanScale = 0.96;
           const sx = bodyX * (1 - armW) + armSpanScale * armW;
           const sz = bodyZ * (1 - armW) + szArm * armW;
 
