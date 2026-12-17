@@ -325,19 +325,24 @@ body.dark .vkbd-key.wide { background: #334155; }
       padding: 0;
       transition: transform 0.15s ease, opacity 0.2s ease;
     }
-    .av-pin::after {
+     .av-pin::after {
       content: '';
-      width: 8px;
-      height: 8px;
+      width: 6px;
+      height: 6px;
       border-radius: 50%;
-      background: var(--card);
-      border: 2px solid var(--accent);
-      box-shadow: 0 1px 4px rgba(0,0,0,0.25);
-      transition: transform 0.15s ease, background 0.15s ease;
+      background: rgba(255, 250, 240, 0.92);
+      border: none;
+      box-shadow: 0 0 0 3px rgba(255, 250, 240, 0.28), 0 0 8px rgba(31, 36, 33, 0.25);
+      transition: transform 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+    }
+    body.dark .av-pin::after {
+      background: rgba(248, 250, 252, 0.92);
+      box-shadow: 0 0 0 3px rgba(248, 250, 252, 0.22), 0 0 10px rgba(255, 255, 255, 0.45);
     }
     .av-pin.active::after {
-      background: var(--accent);
-      transform: scale(1.3);
+      background: #ffffff;
+      transform: scale(1.45);
+      box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 45%, transparent), 0 0 12px var(--accent);
     }
     .av-pin-tip {
       position: absolute;
@@ -5134,52 +5139,49 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
           const dCalf  = kCalf - 1;
 
           const clampedPelvis = Math.max(0.88, Math.min(1.16, kPelvis));
-          // При росте талии бока и верх таза мягко подстраиваются (25% влияния талии)
-          const waistInfluence = Math.max(0, dWaist) * 0.25;
-          const hipsX = 1 + dHips * 0.26 + waistInfluence + (clampedPelvis - 1) * 0.60;
+          const waistInfluence = Math.max(0, dWaist) * 0.18;
+          const hipsX = 1 + dHips * 0.35 + waistInfluence + (clampedPelvis - 1) * 0.45;
           const hipsZ = relZ < 0
-            ? (1 + dHips * 0.54 + waistInfluence * 0.6)
-            : (1 + dHips * 0.36);
+            ? (1 + dHips * 0.55 + waistInfluence * 0.4)
+            : (1 + dHips * 0.35);
 
-          // Талия: здоровый естественный поясничный прогиб (без гиперлордоза)
-          const waistX = 1 + dWaist * 0.72;
-          const waistZ = relZ >= 0
-            ? (1 + dWaist * 1.05)
-            : (1 + (dWaist > 0 ? dWaist * 0.55 : dWaist * 0.15));
+          // Талия и грудь: плавное симметричное изменение без заломов и ступенек
+          const waistX = 1 + dWaist * 0.58;
+          const waistZ = 1 + dWaist * 0.58;
 
-          const chestX = 1.0 + (kUnderbust - 1) * 0.72 + dChest * (isFem ? 0.25 : 0.45);
+          const chestX = 1.0 + (kUnderbust - 1) * 0.48 + dChest * 0.35;
           const chestZ = relZ >= 0
-            ? (1 + dChest * (isFem ? 1.35 : 1.12))
-            : (1 + (kUnderbust - 1) * 0.45 + dChest * 0.30);
+            ? (1 + dChest * (isFem ? 0.68 : 0.62))
+            : (1 + (kUnderbust - 1) * 0.42 + dChest * 0.25);
 
-          const thighX = 1 + dThigh * 0.58 + (boneFrame - 1) * 0.25;
-          const thighZ = 1 + dThigh * 1.18;
-          const calfX  = 1 + dCalf * 0.48 + (kAnkle - 1) * 0.35;
-          const calfZ  = relZ < 0 ? (1 + dCalf * 1.25) : (1 + dCalf * 0.45);
+          const thighX = 1 + dThigh * 0.52 + (boneFrame - 1) * 0.20;
+          const thighZ = 1 + dThigh * 0.72;
+          const calfX  = 1 + dCalf * 0.45 + (kAnkle - 1) * 0.25;
+          const calfZ  = relZ < 0 ? (1 + dCalf * 0.75) : (1 + dCalf * 0.40);
 
-            const bodyX =
+          const bodyX =
             1 +
-            (kAnkle - 1) * 0.75 * wAnkle +
+            (kAnkle - 1) * 0.60 * wAnkle +
             (calfX - 1)  * wCalf +
             (thighX - 1) * wThigh +
             (hipsX - 1)  * wHips +
             (waistX - 1) * wWaist +
-            (kUnderbust - 1) * 0.65 * wUbust +
+            (kUnderbust - 1) * 0.45 * wUbust +
             (chestX - 1) * wChest +
-            (kShoulderGirth - 1) * 0.48 * wShld +
-            ((kNeck - 1) * 0.75 + (boneFrame - 1) * 0.25) * wNeck;
+            (kShoulderGirth - 1) * 0.35 * wShld +
+            ((kNeck - 1) * 0.55 + (boneFrame - 1) * 0.20) * wNeck;
 
           const bodyZ =
             1 +
-            (kAnkle - 1) * 0.75 * wAnkle +
+            (kAnkle - 1) * 0.60 * wAnkle +
             (calfZ - 1)  * wCalf +
             (thighZ - 1) * wThigh +
             (hipsZ - 1)  * wHips +
             (waistZ - 1) * wWaist +
-            (kUnderbust - 1) * 0.55 * wUbust +
+            (kUnderbust - 1) * 0.42 * wUbust +
             (chestZ - 1) * wChest +
             (kShoulderGirth - 1) * 0.25 * wShld +
-            (kNeck - 1) * 0.85 * wNeck;
+            (kNeck - 1) * 0.60 * wNeck;
 
           const sx = bodyX * (1 - armW) + 1.0 * armW;
           const sz = bodyZ * (1 - armW) + szArm * armW;
@@ -5200,10 +5202,7 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
 
           const fx = rawCenter.x + (wx - rawCenter.x) * sx;
           const fy = minY + newNy * spanY;
-          // Выравниваем лордоз строго со стороны спины (relZ < 0 -> сдвигаем в -Z), не выпячивая живот!
-          const backMask = relZ < 0 ? Math.min(1, Math.abs(relZ) / (spanY * 0.06)) : 0;
-          const lumbarFlatten = ((isFem ? 0.016 : 0.008) * spanY + Math.max(0, dWaist) * 0.018 * spanY) * backMask;
-          const fz = rawCenter.z + (wz - rawCenter.z) * sz - lumbarFlatten * wWaist;
+          const fz = rawCenter.z + (wz - rawCenter.z) * sz;
 
           // Анатомическая светотень мышц по вершинам (пресс, ключицы, дельты, квадрицепсы, позвоночник)
           let shade = 1.0;
