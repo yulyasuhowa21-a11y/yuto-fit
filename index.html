@@ -5139,49 +5139,50 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
           const dCalf  = kCalf - 1;
 
           const clampedPelvis = Math.max(0.88, Math.min(1.16, kPelvis));
-          const waistInfluence = Math.max(0, dWaist) * 0.18;
-          const hipsX = 1 + dHips * 0.35 + waistInfluence + (clampedPelvis - 1) * 0.45;
+          const hipsX = 1 + dHips * 0.22 + (clampedPelvis - 1) * 0.38;
           const hipsZ = relZ < 0
-            ? (1 + dHips * 0.55 + waistInfluence * 0.4)
-            : (1 + dHips * 0.35);
+            ? (1 + dHips * 0.50)
+            : (1 + dHips * 0.30);
 
-          // Талия и грудь: плавное симметричное изменение без заломов и ступенек
-          const waistX = 1 + dWaist * 0.58;
-          const waistZ = 1 + dWaist * 0.58;
+          const waistX = 1 + dWaist * 0.52;
+          const waistZ = 1 + dWaist * 0.52;
 
-          const chestX = 1.0 + (kUnderbust - 1) * 0.48 + dChest * 0.35;
+          const chestX = 1.0 + (kUnderbust - 1) * 0.45 + dChest * 0.30;
           const chestZ = relZ >= 0
-            ? (1 + dChest * (isFem ? 0.68 : 0.62))
-            : (1 + (kUnderbust - 1) * 0.42 + dChest * 0.25);
+            ? (1 + dChest * (isFem ? 0.65 : 0.60))
+            : (1 + (kUnderbust - 1) * 0.38 + dChest * 0.22);
 
-          const thighX = 1 + dThigh * 0.52 + (boneFrame - 1) * 0.20;
-          const thighZ = 1 + dThigh * 0.72;
-          const calfX  = 1 + dCalf * 0.45 + (kAnkle - 1) * 0.25;
-          const calfZ  = relZ < 0 ? (1 + dCalf * 0.75) : (1 + dCalf * 0.40);
+          // Плечи согласованы с типом фигуры (shMod) и не уходят внутрь относительно груди
+          const shDrive = (shMod - 1) * 0.85 + (kShoulderGirth - 1) * 0.48;
+
+          const thighX = 1 + dThigh * 0.45 + (boneFrame - 1) * 0.18;
+          const thighZ = 1 + dThigh * 0.68;
+          const calfX  = 1 + dCalf * 0.42 + (kAnkle - 1) * 0.22;
+          const calfZ  = relZ < 0 ? (1 + dCalf * 0.70) : (1 + dCalf * 0.38);
 
           const bodyX =
             1 +
-            (kAnkle - 1) * 0.60 * wAnkle +
+            (kAnkle - 1) * 0.55 * wAnkle +
             (calfX - 1)  * wCalf +
             (thighX - 1) * wThigh +
             (hipsX - 1)  * wHips +
             (waistX - 1) * wWaist +
-            (kUnderbust - 1) * 0.45 * wUbust +
+            (kUnderbust - 1) * 0.42 * wUbust +
             (chestX - 1) * wChest +
-            (kShoulderGirth - 1) * 0.35 * wShld +
-            ((kNeck - 1) * 0.55 + (boneFrame - 1) * 0.20) * wNeck;
+            shDrive * wShld +
+            ((kNeck - 1) * 0.50 + (boneFrame - 1) * 0.18) * wNeck;
 
           const bodyZ =
             1 +
-            (kAnkle - 1) * 0.60 * wAnkle +
+            (kAnkle - 1) * 0.55 * wAnkle +
             (calfZ - 1)  * wCalf +
             (thighZ - 1) * wThigh +
             (hipsZ - 1)  * wHips +
             (waistZ - 1) * wWaist +
-            (kUnderbust - 1) * 0.42 * wUbust +
+            (kUnderbust - 1) * 0.38 * wUbust +
             (chestZ - 1) * wChest +
-            (kShoulderGirth - 1) * 0.25 * wShld +
-            (kNeck - 1) * 0.60 * wNeck;
+            shDrive * 0.55 * wShld +
+            (kNeck - 1) * 0.55 * wNeck;
 
           const sx = bodyX * (1 - armW) + 1.0 * armW;
           const sz = bodyZ * (1 - armW) + szArm * armW;
