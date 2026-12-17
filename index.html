@@ -5100,19 +5100,28 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
           const dCalf  = kCalf - 1;
 
           const clampedPelvis = Math.max(0.88, Math.min(1.16, kPelvis));
-          const hipsX = 1 + dHips * 0.24 + (clampedPelvis - 1) * 0.65;
-          const hipsZ = relZ < 0 ? (1 + dHips * 0.85) : (1 + dHips * 0.42);
+          // При росте талии бока и верх таза мягко подстраиваются (25% влияния талии)
+          const waistInfluence = Math.max(0, dWaist) * 0.25;
+          const hipsX = 1 + dHips * 0.26 + waistInfluence + (clampedPelvis - 1) * 0.60;
+          const hipsZ = relZ < 0
+            ? (1 + dHips * 0.54 + waistInfluence * 0.6)
+            : (1 + dHips * 0.36);
 
-          const waistX = 1 + dWaist * 0.62;
-          const waistZ = relZ >= 0 ? (1 + dWaist * 1.38) : (1 + dWaist * 0.18);
+          // Талия: здоровый естественный поясничный прогиб (без гиперлордоза)
+          const waistX = 1 + dWaist * 0.72;
+          const waistZ = relZ >= 0
+            ? (1 + dWaist * 1.05)
+            : (1 + (dWaist > 0 ? dWaist * 0.55 : dWaist * 0.15));
 
           const chestX = 1.0 + (kUnderbust - 1) * 0.72 + dChest * (isFem ? 0.25 : 0.45);
-          const chestZ = relZ >= 0 ? (1 + dChest * (isFem ? 1.42 : 1.15)) : (1 + (kUnderbust - 1) * 0.45 + dChest * 0.35);
+          const chestZ = relZ >= 0
+            ? (1 + dChest * (isFem ? 1.35 : 1.12))
+            : (1 + (kUnderbust - 1) * 0.45 + dChest * 0.30);
 
           const thighX = 1 + dThigh * 0.58 + (boneFrame - 1) * 0.25;
-          const thighZ = 1 + dThigh * 1.24;
+          const thighZ = 1 + dThigh * 1.18;
           const calfX  = 1 + dCalf * 0.48 + (kAnkle - 1) * 0.35;
-          const calfZ  = relZ < 0 ? (1 + dCalf * 1.35) : (1 + dCalf * 0.45);
+          const calfZ  = relZ < 0 ? (1 + dCalf * 1.25) : (1 + dCalf * 0.45);
 
           const bodyX =
             1 +
