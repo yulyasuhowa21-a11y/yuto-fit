@@ -895,7 +895,6 @@ body.dark .vkbd-key.wide { background: #334155; }
           <div id="avViewport" style="position:relative;width:100%;height:calc(100dvh - 235px - env(safe-area-inset-bottom, 0px));min-height:340px;background:radial-gradient(circle at 50% 44%, color-mix(in srgb, var(--accent) 14%, var(--bg)) 0%, var(--bg) 74%);border:1px solid var(--border);border-radius:14px;overflow:hidden;touch-action:none;">
           <div class="av-scanner-grid"></div>
           <div id="avMetaBadge" style="position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:center;gap:6px;pointer-events:none;z-index:3;"></div>
-          </div>
           <div id="avLaserBeam" class="av-laser-beam"></div>
           <div id="avPinsLayer" style="position:absolute;inset:0;pointer-events:none;z-index:3;"></div>
           <div id="avPinTip" class="av-pin-tip hide"></div>
@@ -5023,18 +5022,6 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
         roughness: 0.64,
         metalness: 0.02
       });
-        : new THREE.MeshStandardMaterial({
-            color: avWireframeMode ? baseColor : 0xffffff,
-            vertexColors: !avWireframeMode,
-            wireframe: avWireframeMode,
-            transparent: true,
-            opacity: avWireframeMode ? 0.65 : 0.84,
-            emissive: isDark ? 0x064e3b : 0x7c2d12,
-            emissiveIntensity: avWireframeMode ? 0.35 : 0.15,
-            roughness: 0.58,
-            metalness: 0.04
-          });
-
       const smoothStep = (e0, e1, x) => {
         const t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0)));
         return t * t * (3 - 2 * t);
