@@ -5048,8 +5048,7 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
             (kNeck - 1) * 0.85 * wNeck;
 
           // Слегка укорачиваем длину рук (~5%) и сохраняем плавный переход дельты
-          const armSpanScale = 0.96;
-          const sx = bodyX * (1 - armW) + armSpanScale * armW;
+                 const sx = bodyX * (1 - armW) + 1.0 * armW;
           const sz = bodyZ * (1 - armW) + szArm * armW;
 
           const dH = hScale - 1;
@@ -5067,9 +5066,7 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
           }
 
           const fx = rawCenter.x + (wx - rawCenter.x) * sx;
-          const armBaseY = minY + newNy * spanY;
-          const shY = minY + (0.52 * legStretch + 0.285 * torsoStretch) * spanY;
-          const fy = armBaseY + (armBaseY - shY) * (syArm - 1) * armW;
+          const fy = minY + newNy * spanY;
           const fz = rawCenter.z + (wz - rawCenter.z) * sz;
 
           vTmp.set(fx, fy, fz).applyMatrix4(invMat);
