@@ -901,7 +901,17 @@ body.dark .vkbd-key.wide { background: #334155; }
               </div>
             </div>
           </div>
-
+        </div>
+        <div class="save-wrap">
+          <button class="primary" id="saveNameBtn" onclick="saveDisplayName()">Сохранить настройки</button>
+        </div>
+        <div class="danger-row">
+          <div style="font-size:13px;color:var(--muted);">Аккаунт: <strong id="userEmail" style="color:var(--text);"></strong></div>
+          <button class="danger-btn" onclick="signOut()">Выйти из аккаунта</button>
+        </div>
+      </div>
+    </div>
+  </div>
   <div id="guideModal" class="modal-bg hide" onclick="if(event.target===this)toggleGuide(false)">
     <div class="modal-card">
       <h3 style="margin:0 0 12px;font-size:18px;text-align:center;">Руководство YuTo <span style="color:var(--accent);">Fit</span></h3>
@@ -4665,27 +4675,7 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
       saveAvatarPrefs();
       buildAvatarMesh();
     }
-    function selectAvatarBodyType(typeId) {
-      avatarPrefs.bodyType = typeId;
-      saveAvatarPrefs();
-      renderAvatarControls();
-      buildAvatarMesh();
-    }
-
-     function onAvatarParamChange() {
-      const hInp = document.getElementById('avHeightInput');
-      if (hInp) {
-        if (hInp.value.trim() !== '') {
-          const cl = Math.max(140, Math.min(210, parseFloat(hInp.value) || 170));
-          hInp.value = cl;
-          avatarPrefs.height = String(cl);
-        } else {
-          avatarPrefs.height = '';
-        }
-      }
-      saveAvatarPrefs();
-      buildAvatarMesh();
-    }
+ 
     function setAvatarAngle(rad, btn) {
       avTargetRotY = rad;
       const bar = document.getElementById('avAngleBar');
