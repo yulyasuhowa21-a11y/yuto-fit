@@ -4918,20 +4918,75 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
         toneLevel = leanScore;
       }
 
-      // Настройка студийного света и бликов кожи под уровень рельефа
+      // Матовая бархатистая кожа (без пластикового блеска) + настоящая анатомическая прорисовка мышц
       const isDark = document.body.classList.contains('dark');
+      const baseHex = isDark ? 0x2ED59C : 0xE07A5F;
       const studioMat = new THREE.MeshStandardMaterial({
-        color: isDark ? 0x2ED59C : 0xE07A5F,
+        color: baseHex,
         emissive: isDark ? 0x064e3b : 0x7c2d12,
-        emissiveIntensity: 0.14 - toneLevel * 0.05,
-        roughness: 0.64 - toneLevel * 0.24,
-        metalness: 0.03 + toneLevel * 0.05
+        emissiveIntensity: 0.14,
+        roughness: 0.64,
+        metalness: 0.02
       });
 
+      // Процедурная анатомическая светотень мышц в 3D-координатах тела (пресс, ключицы, дельты, квадрицепсы, спина)
+      studioMat.onBeforeCompile = (shader) => {
+        shader.uniforms.uTone = { value: toneLevel };
+        shader.uniforms.uIsFem = { value: isFem ? 1.0 : 0.0 };
+        shader.vertexShader = shader.vertexShader
+          .replace('#include <common>', '#include <common>\nvarying vec3 vBodyPos;')
+          .replace('#include <begin_vertex>', '#include <begin_vertex>\nvBodyPos = position;');
+
+        shader.fragmentShader = shader.fragmentShader
+          .replace('#include <common>', '#include <common>\nvarying vec3 vBodyPos;\nuniform float uTone;\nuniform float uIsFem;')
+          .replace(
+            '#include <dithering_fragment>',
+            `
+            if (uTone > 0.02) {
+              // Нормализованные координаты (в исходной системе модели Z — высота, Y — глубина)
+              float h = clamp((vBodyPos.z + 0.85) / 1.70, 0.0, 1.0);
+              float ax = abs(vBodyPos.x);
+              float front = smoothstep(-0.02, 0.05, -vBodyPos.y);
+              float back  = smoothstep(-0.02, 0.05, vBodyPos.y);
+
+              // 1. Вертикальные линии пресса (белая линия + боковые границы прямой мышцы)
+              float absZone = smoothstep(0.54, 0.59, h) * (1.0 - smoothstep(0.71, 0.76, h)) * front;
+              float centerGroove = exp(-pow(ax / 0.011, 2.0)) * 0.85;
+              float sideGroove   = exp(-pow((ax - mix(0.056, 0.048, uIsFem)) / 0.013, 2.0)) * 0.95;
+              // Горизонтальные перемычки кубиков пресса
+              float absBars = (
+                exp(-pow((h - 0.605) / 0.007, 2.0)) +
+                exp(-pow((h - 0.645) / 0.007, 2.0)) +
+                exp(-pow((h - 0.685) / 0.007, 2.0))
+              ) * (1.0 - smoothstep(0.035, 0.06, ax)) * 0.65;
+
+              // 2. Ключицы и грудная ложбинка
+              float clavicle = exp(-pow((h - 0.805 - ax * 0.12) / 0.008, 2.0)) * smoothstep(0.02, 0.05, ax) * (1.0 - smoothstep(0.11, 0.15, ax)) * front * 0.75;
+              float sternum  = exp(-pow(ax / 0.012, 2.0)) * smoothstep(0.71, 0.74, h) * (1.0 - smoothstep(0.78, 0.81, h)) * front * 0.55;
+
+              // 3. Разделение дельты и бицепса на плечах
+              float deltGroove = exp(-pow((ax - mix(0.19, 0.165, uIsFem)) / 0.014, 2.0)) * smoothstep(0.74, 0.77, h) * (1.0 - smoothstep(0.82, 0.85, h)) * 0.80;
+
+              // 4. Рельеф квадрицепсов на бёдрах
+              float thighZone = smoothstep(0.27, 0.32, h) * (1.0 - smoothstep(0.45, 0.50, h)) * front;
+              float quadLine  = exp(-pow((ax - mix(0.095, 0.088, uIsFem)) / 0.015, 2.0)) * thighZone * 0.65;
+
+              // 5. Позвоночная ложбинка сзади
+              float spineGroove = exp(-pow(ax / 0.013, 2.0)) * smoothstep(0.55, 0.60, h) * (1.0 - smoothstep(0.79, 0.83, h)) * back * 0.85;
+
+              float muscleShade = (absZone * (centerGroove + sideGroove + absBars) + clavicle + sternum + deltGroove + quadLine + spineGroove);
+              float shadeStrength = clamp(muscleShade * uTone * mix(0.32, 0.22, uIsFem), 0.0, 0.36);
+              gl_FragColor.rgb *= (1.0 - shadeStrength);
+            }
+            #include <dithering_fragment>
+            `
+          );
+      };
+
       if (avHemiLight && avKeyLight && avRimLight) {
-        avHemiLight.intensity = 0.92 - toneLevel * 0.34;
-        avKeyLight.intensity  = 0.58 + toneLevel * 0.36;
-        avRimLight.intensity  = 0.28 + toneLevel * 0.32;
+        avHemiLight.intensity = 0.84 - toneLevel * 0.12;
+        avKeyLight.intensity  = 0.70 + toneLevel * 0.14;
+        avRimLight.intensity  = 0.34 + toneLevel * 0.12;
       }
 
       const smoothStep = (e0, e1, x) => {
