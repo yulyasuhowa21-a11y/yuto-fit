@@ -4760,15 +4760,15 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
     let avLoadingPack = false;
     let selectedAvZoneKey = null;
 
-    const AV_ZONES = [
-      { key: 'neck',    label: 'Шея',    ny: 0.845, rx:  0.00, rz: 0.04, dir: 'right' },
-      { key: 'chest',   label: 'Грудь',  ny: 0.745, rx:  0.00, rz: 0.11, dir: 'left'  },
-      { key: 'bicep_l', label: 'Бицепс', ny: 0.785, rx: -0.295, rz: 0.02, dir: 'left'  },
-      { key: 'bicep_r', label: 'Бицепс', ny: 0.785, rx:  0.295, rz: 0.02, dir: 'right' },
-      { key: 'waist',   label: 'Талия',  ny: 0.625, rx:  0.00, rz: 0.09, dir: 'right' },
-      { key: 'hips',    label: 'Таз',    ny: 0.505, rx:  0.00, rz: 0.12, dir: 'left'  },
-      { key: 'thigh',   label: 'Бедро',  ny: 0.375, rx:  0.10, rz: 0.08, dir: 'right' },
-      { key: 'calf',    label: 'Голень', ny: 0.185, rx:  0.09, rz: 0.06, dir: 'right' }
+      const AV_ZONES = [
+      { key: 'neck',      label: 'Шея',    ny: 0.845, rx:  0.00, rz: 0.04, dir: 'right' },
+      { key: 'shoulders', label: 'Плечи',  ny: 0.805, rx: -0.17, rz: 0.05, dir: 'left'  },
+      { key: 'chest',     label: 'Грудь',  ny: 0.745, rx:  0.00, rz: 0.11, dir: 'left'  },
+      { key: 'bicep',     label: 'Бицепс', ny: 0.785, rx:  0.295, rz: 0.02, dir: 'right' },
+      { key: 'waist',     label: 'Талия',  ny: 0.625, rx:  0.00, rz: 0.09, dir: 'right' },
+      { key: 'hips',      label: 'Таз',    ny: 0.505, rx:  0.00, rz: 0.12, dir: 'left'  },
+      { key: 'thigh',     label: 'Бедро',  ny: 0.375, rx:  0.10, rz: 0.08, dir: 'right' },
+      { key: 'calf',      label: 'Голень', ny: 0.185, rx:  0.09, rz: 0.06, dir: 'right' }
     ];
 
     function selectAvatarZone(key) {
@@ -4838,7 +4838,7 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
           tip.textContent = `${z.label}: ${val} см`;
           tip.classList.remove('hide');
 
-                 if (z.key === 'bicep_l' || z.key === 'bicep_r') {
+            if (z.key === 'bicep') {
             tip.style.top = (sy - 24).toFixed(1) + 'px';
             if (sx > w * 0.5) {
               tip.style.right = 'auto';
@@ -4952,14 +4952,15 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
       const refBmi = isFem ? 21.0 : 23.0;
       const bmiDelta = Math.max(-0.22, Math.min(0.45, (bmi - refBmi) / refBmi));
 
-      const baseChest     = (isFem ? 89 : 102) * girthScale;
-      const baseUnderbust = (isFem ? 74 : 92)  * girthScale;
-      const baseWaist     = (isFem ? 65 : 81)  * girthScale;
-      const baseHips      = (isFem ? 95 : 96)  * girthScale;
-      const baseThigh     = (isFem ? 53 : 57)  * girthScale;
-      const baseCalf      = (isFem ? 34 : 38)  * girthScale;
-      const baseBic       = (isFem ? 25 : 34)  * girthScale;
-      const baseNeck      = (isFem ? 31 : 38)  * girthScale;
+      const baseChest         = (isFem ? 89 : 102) * girthScale;
+      const baseUnderbust     = (isFem ? 74 : 92)  * girthScale;
+      const baseShoulderGirth = (isFem ? 98 : 114) * girthScale;
+      const baseWaist         = (isFem ? 65 : 81)  * girthScale;
+      const baseHips          = (isFem ? 95 : 96)  * girthScale;
+      const baseThigh         = (isFem ? 53 : 57)  * girthScale;
+      const baseCalf          = (isFem ? 34 : 38)  * girthScale;
+      const baseBic           = (isFem ? 25 : 34)  * girthScale;
+      const baseNeck          = (isFem ? 31 : 38)  * girthScale;
 
       const baseShoulders = (isFem ? 37.5 : 43.5) * Math.pow(hScale, 0.85);
       const basePelvis    = (isFem ? 31.5 : 30.5) * Math.pow(hScale, 0.85);
@@ -4995,9 +4996,11 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
       const kHips      = ((parseFloat(latest.hips)  || (baseHips  * (1 + bmiDelta * 0.55))) / baseHips)  * hMod;
       const kThigh     = (parseFloat(latest.thigh) || (baseThigh * (1 + bmiDelta * 0.50))) / baseThigh;
       const kCalf      = (parseFloat(latest.calf)  || (baseCalf  * (1 + bmiDelta * 0.30))) / baseCalf;
-      const kBicR      = (parseFloat(latest.bicep_r) || (baseBic * (1 + bmiDelta * 0.45))) / baseBic;
-      const kBicL      = (parseFloat(latest.bicep_l) || parseFloat(latest.bicep_r) || (baseBic * (1 + bmiDelta * 0.45))) / baseBic;
-      const kNeck      = (parseFloat(latest.neck)  || (baseNeck  * (1 + bmiDelta * 0.30))) / baseNeck;
+      const kBic = (parseFloat(latest.bicep) || (baseBic * (1 + bmiDelta * 0.45))) / baseBic;
+      const kNeck = (parseFloat(latest.neck) || (baseNeck * (1 + bmiDelta * 0.30))) / baseNeck;
+      const kShoulderGirth = latest.shoulders
+        ? (parseFloat(latest.shoulders) / baseShoulderGirth)
+        : kShoulders;
 
       let toneLevel = 0.45;
       const mMode = avatarPrefs.muscle || 'auto';
@@ -5078,7 +5081,7 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
 
           const isArmHeight = ny > 0.72 && ny < 0.86;
           const armW = isArmHeight ? smoothStep(0.18, 0.36, nx) : 0;
-          const kArm = wx >= rawCenter.x ? kBicR : kBicL;
+          const kArm = kBic;
           const armTaper = 1 - smoothStep(0.68, 0.86, nx);
           const syArm = 1 + (0.08 + (kArm - 1) * 0.45 + (kWrist - 1) * 0.15) * armTaper;
           const szArm = 1 + (0.08 + (kArm - 1) * 0.55 + (kWrist - 1) * 0.15) * armTaper;
@@ -5132,7 +5135,7 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
             (waistX - 1) * wWaist +
             (kUnderbust - 1) * 0.65 * wUbust +
             (chestX - 1) * wChest +
-            (kShoulders - 1) * 0.90 * wShld +
+            (kShoulderGirth - 1) * 0.90 * wShld +
             ((kNeck - 1) * 0.75 + (boneFrame - 1) * 0.25) * wNeck;
 
           const bodyZ =
@@ -5144,7 +5147,7 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
             (waistZ - 1) * wWaist +
             (kUnderbust - 1) * 0.55 * wUbust +
             (chestZ - 1) * wChest +
-            (kShoulders - 1) * 0.30 * wShld +
+            (kShoulderGirth - 1) * 0.35 * wShld +
             (kNeck - 1) * 0.85 * wNeck;
 
           const sx = bodyX * (1 - armW) + 1.0 * armW;
