@@ -349,19 +349,6 @@ body.dark .vkbd-key.wide { background: #334155; }
     .av-pin.scan-hit::after {
       animation: avPinScanPulse 0.48s ease-out;
     }
-    .av-slice-ring {
-      position: absolute;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      height: 14px;
-      border-radius: 50%;
-      border: 1.5px solid var(--accent);
-      background: radial-gradient(ellipse at center, color-mix(in srgb, var(--accent) 18%, transparent) 0%, transparent 72%);
-      box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 45%, transparent);
-      pointer-events: none;
-      z-index: 2;
-      transition: opacity 0.2s ease, top 0.12s ease, width 0.12s ease;
-    }
     .av-date-menu {
       position: absolute;
       top: 40px;
@@ -960,7 +947,6 @@ body.dark .vkbd-key.wide { background: #334155; }
           <div id="avMetaBadge" style="position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:center;gap:6px;pointer-events:none;z-index:5;"></div>
           <div id="avDateMenu" class="av-date-menu hide"></div>
           <div id="avLaserBeam" class="av-laser-beam"></div>
-          <div id="avSliceRing" class="av-slice-ring hide"></div>
           <div id="avPinsLayer" style="position:absolute;inset:0;pointer-events:none;z-index:3;"></div>
           <div id="avPinTip" class="av-pin-tip hide"></div>
           <div class="av-floor-ring"></div>
@@ -4893,7 +4879,6 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
       if (!avRoot || !avCamera || !avRenderer) return;
       const vp = document.getElementById('avViewport');
       const tip = document.getElementById('avPinTip');
-      const sliceRing = document.getElementById('avSliceRing');
       if (!vp) return;
       const w = vp.clientWidth;
       const h = vp.clientHeight;
@@ -4905,7 +4890,6 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
       const v = new THREE.Vector3();
       const latest = getActiveAvatarCheckin();
       let activeShown = false;
-      let sliceShown = false;
 
       AV_ZONES.forEach(z => {
         const pin = document.querySelector(`.av-pin[data-key="${z.key}"]`);
@@ -4928,15 +4912,6 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
           const val = latest[z.key];
           tip.textContent = `${z.label}: ${val} см`;
           tip.classList.remove('hide');
-
-          if (sliceRing && z.sliceW > 0) {
-            sliceShown = true;
-            const ringCenterX = (z.key === 'thigh' || z.key === 'calf') ? sx : (w * 0.5);
-            sliceRing.classList.remove('hide');
-            sliceRing.style.left = ringCenterX.toFixed(1) + 'px';
-            sliceRing.style.top = sy.toFixed(1) + 'px';
-            sliceRing.style.width = (z.sliceW * avZoom).toFixed(1) + 'px';
-          }
 
           if (z.key === 'bicep') {
             tip.style.top = (sy - 24).toFixed(1) + 'px';
@@ -4962,8 +4937,7 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
       });
 
       if (tip && !activeShown) tip.classList.add('hide');
-      if (sliceRing && !sliceShown) sliceRing.classList.add('hide');
-
+      
       const ring = document.querySelector('.av-floor-ring');
       if (ring) {
         v.set(0, minY + avRoot.position.y, 0);
