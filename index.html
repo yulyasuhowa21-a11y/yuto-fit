@@ -257,13 +257,13 @@ body.dark .vkbd-key.wide { background: #334155; }
       pointer-events: none;
       z-index: 0;
     }
-    .av-floor-ring {
+      .av-floor-ring {
       position: absolute;
-      bottom: 11.5%;
+      bottom: 16.5%;
       left: 50%;
       transform: translateX(-50%);
-      width: 150px;
-      height: 24px;
+      width: 146px;
+      height: 22px;
       border-radius: 50%;
       border: 1.5px solid color-mix(in srgb, var(--accent) 34%, transparent);
       background: radial-gradient(ellipse at center, rgba(0,0,0,0.14) 0%, transparent 70%);
@@ -4982,13 +4982,13 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
           const relZ = wz - rawCenter.z;
 
           // Зона опущенной руки (A-поза: плечо и предплечье сбоку от корпуса на уровне ny 0.45–0.85)
-          // Мягкая маска руки с естественной наполненностью плеча и предплечья
+          // Плавная дельта и пропорциональная толщина рук до запястий
           const isArmHeight = ny > 0.72 && ny < 0.86;
-          const armW = isArmHeight ? smoothStep(0.24, 0.42, nx) : 0;
+          const armW = isArmHeight ? smoothStep(0.18, 0.36, nx) : 0;
           const kArm = wx >= rawCenter.x ? kBicR : kBicL;
-          const armTaper = 1 - smoothStep(0.55, 0.88, nx);
-          const syArm = 1 + (0.04 + (kArm - 1) * 0.45 + (kWrist - 1) * 0.15) * armTaper;
-          const szArm = 1 + (0.05 + (kArm - 1) * 0.55 + (kWrist - 1) * 0.15) * armTaper;
+          const armTaper = 1 - smoothStep(0.68, 0.86, nx);
+          const syArm = 1 + (0.08 + (kArm - 1) * 0.45 + (kWrist - 1) * 0.15) * armTaper;
+          const szArm = 1 + (0.08 + (kArm - 1) * 0.55 + (kWrist - 1) * 0.15) * armTaper;
 
           // Гауссовы веса зон тела
           const wAnkle = gauss(ny, 0.06, 0.035);
@@ -5048,7 +5048,7 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
             (kNeck - 1) * 0.85 * wNeck;
 
           // Слегка укорачиваем длину рук (~5%) и сохраняем плавный переход дельты
-          const armSpanScale = 0.95;
+          const armSpanScale = 0.90;
           const sx = bodyX * (1 - armW) + armSpanScale * armW;
           const sz = bodyZ * (1 - armW) + szArm * armW;
 
