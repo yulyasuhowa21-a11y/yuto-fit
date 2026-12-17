@@ -4700,8 +4700,8 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
     const AV_ZONES = [
       { key: 'neck',    label: 'Шея',    ny: 0.845, rx:  0.00, rz: 0.04, dir: 'right' },
       { key: 'chest',   label: 'Грудь',  ny: 0.745, rx:  0.00, rz: 0.11, dir: 'left'  },
-      { key: 'bicep_l', label: 'Бицепс', ny: 0.815, rx: -0.31, rz: 0.02, dir: 'left'  },
-      { key: 'bicep_r', label: 'Бицепс', ny: 0.815, rx:  0.31, rz: 0.02, dir: 'right' },
+      { key: 'bicep_l', label: 'Бицепс', ny: 0.815, rx: -0.29, rz: 0.02, dir: 'left'  },
+      { key: 'bicep_r', label: 'Бицепс', ny: 0.815, rx:  0.29, rz: 0.02, dir: 'right' },
       { key: 'waist',   label: 'Талия',  ny: 0.625, rx:  0.00, rz: 0.09, dir: 'right' },
       { key: 'hips',    label: 'Таз',    ny: 0.505, rx:  0.00, rz: 0.12, dir: 'left'  },
       { key: 'thigh',   label: 'Бедро',  ny: 0.375, rx:  0.10, rz: 0.08, dir: 'right' },
@@ -4982,12 +4982,13 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
           const relZ = wz - rawCenter.z;
 
           // Зона опущенной руки (A-поза: плечо и предплечье сбоку от корпуса на уровне ny 0.45–0.85)
-          // Мягкая маска руки (только для объёма бицепса, без ступеньки на плече)
+          // Мягкая маска руки с естественной наполненностью плеча и предплечья
           const isArmHeight = ny > 0.72 && ny < 0.86;
-          const armW = isArmHeight ? smoothStep(0.25, 0.44, nx) : 0;
+          const armW = isArmHeight ? smoothStep(0.24, 0.42, nx) : 0;
           const kArm = wx >= rawCenter.x ? kBicR : kBicL;
-          const bicepBell = gauss(nx, 0.42, 0.11);
-          const szArm = 1 + ((kArm - 1) * 0.65 + (kWrist - 1) * 0.15) * bicepBell;
+          const armTaper = 1 - smoothStep(0.55, 0.88, nx);
+          const syArm = 1 + (0.04 + (kArm - 1) * 0.45 + (kWrist - 1) * 0.15) * armTaper;
+          const szArm = 1 + (0.05 + (kArm - 1) * 0.55 + (kWrist - 1) * 0.15) * armTaper;
 
           // Гауссовы веса зон тела
           const wAnkle = gauss(ny, 0.06, 0.035);
@@ -4997,7 +4998,7 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
           const wWaist = gauss(ny, 0.62, 0.055);
           const wUbust = gauss(ny, 0.69, 0.045);
           const wChest = gauss(ny, 0.75, 0.055);
-          const wShld  = gauss(ny, 0.80, 0.045);
+          const wShld  = gauss(ny, 0.80, 0.048);
           const wNeck  = gauss(ny, 0.85, 0.028);
 
           const dHips  = kHips - 1;
@@ -5013,7 +5014,8 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
           const waistX = 1 + dWaist * 0.62;
           const waistZ = relZ >= 0 ? (1 + dWaist * 1.38) : (1 + dWaist * 0.18);
 
-          const chestX = 1 + (kUnderbust - 1) * 0.72 + dChest * (isFem ? 0.25 : 0.45);
+          // Лёгкий естественный баланс верхней части корпуса (+3.5% к грудной клетке и плечам)
+          const chestX = 1.035 + (kUnderbust - 1) * 0.72 + dChest * (isFem ? 0.25 : 0.45);
           const chestZ = relZ >= 0 ? (1 + dChest * (isFem ? 1.42 : 1.15)) : (1 + (kUnderbust - 1) * 0.45 + dChest * 0.35);
 
           const thighX = 1 + dThigh * 0.58 + (boneFrame - 1) * 0.25;
@@ -5030,7 +5032,7 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
             (waistX - 1) * wWaist +
             (kUnderbust - 1) * 0.65 * wUbust +
             (chestX - 1) * wChest +
-            (kShoulders - 1) * 0.90 * wShld +
+            (0.045 + (kShoulders - 1) * 0.90) * wShld +
             ((kNeck - 1) * 0.75 + (boneFrame - 1) * 0.25) * wNeck;
 
           const bodyZ =
@@ -5042,11 +5044,12 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
             (waistZ - 1) * wWaist +
             (kUnderbust - 1) * 0.55 * wUbust +
             (chestZ - 1) * wChest +
-            (kShoulders - 1) * 0.30 * wShld +
+            (0.03 + (kShoulders - 1) * 0.30) * wShld +
             (kNeck - 1) * 0.85 * wNeck;
 
-          // Плавно переносим ширину плеч (bodyX) в начало руки без пережима в дельте
-          const sx = bodyX * (1 - armW * 0.35) + 1.0 * (armW * 0.35);
+          // Слегка укорачиваем длину рук (~5%) и сохраняем плавный переход дельты
+          const armSpanScale = 0.95;
+          const sx = bodyX * (1 - armW) + armSpanScale * armW;
           const sz = bodyZ * (1 - armW) + szArm * armW;
 
           const dH = hScale - 1;
@@ -5064,11 +5067,12 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
           }
 
           const fx = rawCenter.x + (wx - rawCenter.x) * sx;
-          const fy = minY + newNy * spanY;
+          const armBaseY = minY + newNy * spanY;
+          const shY = minY + (0.52 * legStretch + 0.285 * torsoStretch) * spanY;
+          const fy = armBaseY + (armBaseY - shY) * (syArm - 1) * armW;
           const fz = rawCenter.z + (wz - rawCenter.z) * sz;
 
           vTmp.set(fx, fy, fz).applyMatrix4(invMat);
-
           arr[i]     = vTmp.x;
           arr[i + 1] = vTmp.y;
           arr[i + 2] = vTmp.z;
@@ -5080,7 +5084,7 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
       const scaledBox = new THREE.Box3().setFromObject(model);
       const scaledCenter = new THREE.Vector3();
       scaledBox.getCenter(scaledCenter);
-      model.position.set(-scaledCenter.x, -0.92 - scaledBox.min.y, -scaledCenter.z);
+      model.position.set(-scaledCenter.x, -0.97 - scaledBox.min.y, -scaledCenter.z);
 
       return { hVal, latest };
     }
