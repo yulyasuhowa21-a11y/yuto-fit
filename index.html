@@ -4835,8 +4835,8 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
 
       const fovRad = (avCamera.fov * Math.PI) / 180;
       const refHeight = Math.max(size.y, 1.92);
-      const distV = (refHeight * 1.12) / (2 * Math.tan(fovRad / 2));
-      const distH = (size.x * 1.03) / (2 * Math.tan(fovRad / 2) * avCamera.aspect);
+      const distV = (refHeight * 1.16) / (2 * Math.tan(fovRad / 2));
+      const distH = (size.x * 1.16) / (2 * Math.tan(fovRad / 2) * avCamera.aspect);
       const dist = Math.max(distV, distH, 1.5);
 
       avCamera.position.set(0, -0.02, dist);
@@ -4984,7 +4984,7 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
           // Зона опущенной руки (A-поза: плечо и предплечье сбоку от корпуса на уровне ny 0.45–0.85)
           // Мягкая маска руки (только для объёма бицепса, без ступеньки на плече)
           const isArmHeight = ny > 0.72 && ny < 0.86;
-          const armW = isArmHeight ? smoothStep(0.22, 0.34, nx) : 0;
+          const armW = isArmHeight ? smoothStep(0.25, 0.44, nx) : 0;
           const kArm = wx >= rawCenter.x ? kBicR : kBicL;
           const bicepBell = gauss(nx, 0.42, 0.11);
           const szArm = 1 + ((kArm - 1) * 0.65 + (kWrist - 1) * 0.15) * bicepBell;
@@ -5046,7 +5046,7 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
             (kNeck - 1) * 0.85 * wNeck;
 
           // Плавно переносим ширину плеч (bodyX) в начало руки без пережима в дельте
-          const sx = bodyX * (1 - armW * 0.65) + 1.0 * (armW * 0.65);
+          const sx = bodyX * (1 - armW * 0.35) + 1.0 * (armW * 0.35);
           const sz = bodyZ * (1 - armW) + szArm * armW;
 
           const dH = hScale - 1;
