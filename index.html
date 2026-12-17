@@ -4765,7 +4765,7 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
       { key: 'chest',     label: 'Грудь',  ny: 0.745, rx:  0.00, rz: 0.11, dir: 'left'  },
       { key: 'bicep',     label: 'Бицепс', ny: 0.812, rx:  0.295, rz: 0.02, dir: 'right' },
       { key: 'waist',     label: 'Талия',  ny: 0.625, rx:  0.00, rz: 0.09, dir: 'right' },
-      { key: 'hips',      label: 'Таз',    ny: 0.525, rx:  -0.11, rz: 0.09, dir: 'left'  },
+      { key: 'hips',      label: 'Таз',    ny: 0.505, rx:  0.00, rz: 0.12, dir: 'left'  },
       { key: 'thigh',     label: 'Бедро',  ny: 0.375, rx:  0.10, rz: 0.08, dir: 'right' },
       { key: 'calf',      label: 'Голень', ny: 0.185, rx:  0.09, rz: 0.06, dir: 'right' }
     ];
@@ -5203,7 +5203,10 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
 
           const fx = rawCenter.x + (wx - rawCenter.x) * sx;
           const fy = minY + newNy * spanY;
-          const fz = rawCenter.z + (wz - rawCenter.z) * sz;
+          // Мягко выравниваем прогиб поясницы строго со стороны спины (relZ < 0 -> сдвигаем назад в -Z)
+          const backOnly = relZ < 0 ? Math.min(1, Math.abs(relZ) / (spanY * 0.04)) : 0;
+          const lumbarShift = (isFem ? 0.015 : 0.007) * spanY * backOnly;
+          const fz = rawCenter.z + (wz - rawCenter.z) * sz - lumbarShift * wWaist;
 
           // Анатомическая светотень мышц по вершинам (пресс, ключицы, дельты, квадрицепсы, позвоночник)
           let shade = 1.0;
