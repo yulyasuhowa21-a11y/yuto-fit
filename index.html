@@ -4871,7 +4871,7 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
         const ry = (-v.y * 0.5 + 0.5) * h;
         ring.style.bottom = 'auto';
         ring.style.left = rx.toFixed(1) + 'px';
-        ring.style.top = (ry - 6).toFixed(1) + 'px';
+        ring.style.top = (ry - 10).toFixed(1) + 'px';
       }
     }
     function syncAvatarAngleButtons() {
@@ -4911,8 +4911,8 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
       const distH = (size.x * 1.16) / (2 * Math.tan(fovRad / 2) * avCamera.aspect);
       const dist = Math.max(distV, distH, 1.5);
 
-      avCamera.position.set(0, -0.14, dist);
-      avCamera.lookAt(0, -0.14, 0);
+      avCamera.position.set(0, -0.18, dist);
+      avCamera.lookAt(0, -0.18, 0);
     }
 
     let avWireframeMode = false;
@@ -4939,7 +4939,38 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
       if (btn) btn.classList.toggle('active', avGhostCompareMode);
       buildAvatarMesh();
     }
+    function calcUsNavyBodyFat(checkin, hVal, isFem) {
+      if (!checkin || !hVal || hVal <= 0) return null;
+      const w = parseFloat(checkin.waist);
+      const n = parseFloat(checkin.neck);
+      const h = parseFloat(checkin.hips);
+      if (!w || !n) return null;
 
+      let bf = null;
+      if (isFem) {
+        if (!h || (w + h - n) <= 0) return null;
+        bf = 495 / (1.29579 - 0.35004 * Math.log10(w + h - n) + 0.22100 * Math.log10(hVal)) - 450;
+      } else {
+        if ((w - n) <= 0) return null;
+        bf = 495 / (1.0324 - 0.19077 * Math.log10(w - n) + 0.15456 * Math.log10(hVal)) - 450;
+      }
+      if (!isFinite(bf) || bf < 3 || bf > 65) return null;
+      const val = Math.round(bf * 10) / 10;
+
+      let cat = 'Средний';
+      if (isFem) {
+        if (val < 21) cat = 'Атлетичный';
+        else if (val < 25) cat = 'Фитнес';
+        else if (val < 32) cat = 'Средний';
+        else cat = 'Повышенный';
+      } else {
+        if (val < 14) cat = 'Атлетичный';
+        else if (val < 18) cat = 'Фитнес';
+        else if (val < 25) cat = 'Средний';
+        else cat = 'Повышенный';
+      }
+      return { val, cat };
+    }
     function applyMorphToModel(model, isFem, overrideCheckin, isGhost) {
       const latest = overrideCheckin || ((allCheckins && allCheckins.length) ? allCheckins[0] : {});
       const hVal = Math.max(140, Math.min(210, parseFloat(avatarPrefs.height) || (isFem ? 168 : 178)));
@@ -5007,11 +5038,17 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
       if (mMode === 'soft') toneLevel = 0.12;
       else if (mMode === 'toned') toneLevel = 0.58;
       else if (mMode === 'defined') toneLevel = 0.95;
-      else {
-        const wToH = (parseFloat(latest.waist) || baseWaist) / hVal;
-        const idealWToH = isFem ? 0.39 : 0.45;
-        const leanScore = Math.max(0, Math.min(1, 0.55 - (wToH - idealWToH) * 4.5 - bmiDelta * 0.9));
-        toneLevel = leanScore;
+          else {
+        const bfInfo = calcUsNavyBodyFat(latest, hVal, isFem);
+        if (bfInfo) {
+          const minBf = isFem ? 17 : 10;
+          const maxBf = isFem ? 33 : 26;
+          toneLevel = Math.max(0, Math.min(1, (maxBf - bfInfo.val) / (maxBf - minBf)));
+        } else {
+          const wToH = (parseFloat(latest.waist) || baseWaist) / hVal;
+          const idealWToH = isFem ? 0.39 : 0.45;
+          toneLevel = Math.max(0, Math.min(1, 0.55 - (wToH - idealWToH) * 4.5 - bmiDelta * 0.9));
+        }
       }
 
       // Полупрозрачный голографический материал + режим 3D-сетки или призрака 1-го замера
@@ -5286,62 +5323,48 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
           `;
         }
 
-        const bmiBox = document.getElementById('avBmiBox');
+               const bmiBox = document.getElementById('avBmiBox');
+        const bfData = calcUsNavyBodyFat(latest, hVal, isFem);
         if (bmiBox) {
-          if (wVal && hVal > 0) {
-            const bmiVal = Math.round((wVal / Math.pow(hVal / 100, 2)) * 10) / 10;
-            let bmiCat = 'Норма';
-            if (bmiVal < 18.5) bmiCat = 'Дефицит массы';
-            else if (bmiVal >= 25 && bmiVal < 30) bmiCat = 'Избыток массы';
-            else if (bmiVal >= 30) bmiCat = 'Ожирение';
+          if ((wVal && hVal > 0) || bfData) {
+            let bmiHtml = '';
+            if (wVal && hVal > 0) {
+              const bmiVal = Math.round((wVal / Math.pow(hVal / 100, 2)) * 10) / 10;
+              let bmiCat = 'Норма';
+              if (bmiVal < 18.5) bmiCat = 'Дефицит массы';
+              else if (bmiVal >= 25 && bmiVal < 30) bmiCat = 'Избыток массы';
+              else if (bmiVal >= 30) bmiCat = 'Ожирение';
 
-            let pct = 50;
-            if (bmiVal <= 18.5) pct = Math.max(4, ((bmiVal - 15) / 3.5) * 22);
-            else if (bmiVal <= 25) pct = 22 + ((bmiVal - 18.5) / 6.5) * 36;
-            else if (bmiVal <= 30) pct = 58 + ((bmiVal - 25) / 5.0) * 24;
-            else pct = Math.min(96, 82 + ((bmiVal - 30) / 5.0) * 14);
+              let pct = 50;
+              if (bmiVal <= 18.5) pct = Math.max(4, ((bmiVal - 15) / 3.5) * 22);
+              else if (bmiVal <= 25) pct = 22 + ((bmiVal - 18.5) / 6.5) * 36;
+              else if (bmiVal <= 30) pct = 58 + ((bmiVal - 25) / 5.0) * 24;
+              else pct = Math.min(96, 82 + ((bmiVal - 30) / 5.0) * 14);
+
+              bmiHtml = `
+                <div style="display:flex;justify-content:space-between;align-items:center;font-size:11.5px;">
+                  <span style="color:var(--muted);font-weight:600;">Индекс массы тела</span>
+                  <span style="color:var(--text);font-weight:700;">${bmiVal} · <span style="color:var(--accent);">${bmiCat}</span></span>
+                </div>
+                <div class="av-bmi-track">
+                  <div class="av-bmi-arrow" style="left:${pct.toFixed(1)}%;">▼</div>
+                </div>
+              `;
+            }
+
+            const bfRowHtml = bfData
+              ? `<div style="display:flex;justify-content:space-between;align-items:center;font-size:11.5px;${bmiHtml ? 'margin-top:8px;padding-top:7px;border-top:1px solid var(--border);' : ''}">
+                  <span style="color:var(--muted);font-weight:600;">Процент жира</span>
+                  <span style="color:var(--text);font-weight:700;">${bfData.val}% · <span style="color:var(--accent);">${bfData.cat}</span></span>
+                </div>`
+              : '';
 
             bmiBox.classList.remove('hide');
-            bmiBox.innerHTML = `
-              <div style="display:flex;justify-content:space-between;align-items:center;font-size:11.5px;">
-                <span style="color:var(--muted);font-weight:600;">Индекс массы тела</span>
-                <span style="color:var(--text);font-weight:700;">${bmiVal} · <span style="color:var(--accent);">${bmiCat}</span></span>
-              </div>
-              <div class="av-bmi-track">
-                <div class="av-bmi-arrow" style="left:${pct.toFixed(1)}%;">▼</div>
-              </div>
-            `;
+            bmiBox.innerHTML = bmiHtml + bfRowHtml;
           } else {
             bmiBox.classList.add('hide');
           }
         }
-      };
-
-      if (avStudyPackScene) {
-        renderReadyPack(avStudyPackScene);
-        return;
-      }
-
-      if (avLoadingPack) return;
-      avLoadingPack = true;
-      const badge = document.getElementById('avMetaBadge');
-      if (badge) badge.innerHTML = '<span style="font-size:11.5px;color:var(--muted);">Загрузка 3D-манекена...</span>';
-
-      const loader = new THREE.GLTFLoader();
-      loader.load(
-        './basemeshes.glb',
-        (gltf) => {
-          avLoadingPack = false;
-          avStudyPackScene = gltf.scene;
-          renderReadyPack(gltf.scene);
-        },
-        undefined,
-        () => {
-          avLoadingPack = false;
-          if (badge) badge.innerHTML = '<span style="font-size:11.5px;color:#ef4444;">Не удалось загрузить basemeshes.glb</span>';
-        }
-      );
-    }
 
       function initOrUpdateAvatar() {
       renderAvatarControls();
