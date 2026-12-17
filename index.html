@@ -895,9 +895,6 @@ body.dark .vkbd-key.wide { background: #334155; }
           <div id="avViewport" style="position:relative;width:100%;height:calc(100dvh - 235px - env(safe-area-inset-bottom, 0px));min-height:340px;background:radial-gradient(circle at 50% 44%, color-mix(in srgb, var(--accent) 14%, var(--bg)) 0%, var(--bg) 74%);border:1px solid var(--border);border-radius:14px;overflow:hidden;touch-action:none;">
           <div class="av-scanner-grid"></div>
           <div id="avMetaBadge" style="position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:center;gap:6px;pointer-events:none;z-index:3;"></div>
-          <div id="avModeBar" style="position:absolute;top:40px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:center;gap:6px;pointer-events:none;z-index:4;">
-            <button type="button" id="avCompareGhostBtn" class="av-mode-pill hide" style="pointer-events:auto;" onclick="event.stopPropagation();toggleAvatarGhost()">Было / Стало</button>
-            <button type="button" id="avWireframeBtn" class="av-mode-pill" style="pointer-events:auto;margin-left:auto;" onclick="event.stopPropagation();toggleAvatarWireframe()">3D-сетка</button>
           </div>
           <div id="avLaserBeam" class="av-laser-beam"></div>
           <div id="avPinsLayer" style="position:absolute;inset:0;pointer-events:none;z-index:3;"></div>
@@ -5016,15 +5013,16 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
       }
 
       // Полупрозрачный голографический материал + режим 3D-сетки или призрака 1-го замера
-      const isDark = document.body.classList.contains('dark');
+        const isDark = document.body.classList.contains('dark');
       const baseColor = new THREE.Color(isDark ? 0x2ED59C : 0xE07A5F);
-      const studioMat = isGhost
-        ? new THREE.MeshBasicMaterial({
-            color: isDark ? 0x94a3b8 : 0x64748b,
-            wireframe: true,
-            transparent: true,
-            opacity: 0.24
-          })
+      const studioMat = new THREE.MeshStandardMaterial({
+        color: 0xffffff,
+        vertexColors: true,
+        emissive: isDark ? 0x064e3b : 0x7c2d12,
+        emissiveIntensity: 0.14,
+        roughness: 0.64,
+        metalness: 0.02
+      });
         : new THREE.MeshStandardMaterial({
             color: avWireframeMode ? baseColor : 0xffffff,
             vertexColors: !avWireframeMode,
