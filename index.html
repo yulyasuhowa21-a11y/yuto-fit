@@ -4982,8 +4982,8 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
           const relZ = wz - rawCenter.z;
 
           // Зона опущенной руки (A-поза: плечо и предплечье сбоку от корпуса на уровне ny 0.45–0.85)
-          const isArmHeight = ny > 0.45 && ny < 0.85;
-          const armPivotNx = isFem ? 0.33 : 0.35;
+          const isArmHeight = ny > 0.70 && ny < 0.86;
+          const armPivotNx = isFem ? 0.155 : 0.175;
           const armW = isArmHeight ? smoothStep(armPivotNx, armPivotNx + 0.08, nx) : 0;
           const kArm = wx >= rawCenter.x ? kBicR : kBicL;
           // Деформируем именно область бицепса (ny 0.64–0.80), не раздувая кисти внизу
@@ -5110,35 +5110,24 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
         }
 
         const meshes = [];
-        packScene.traverse((c) => {
-          if (c.isMesh && c.geometry && c.geometry.attributes.position && c.geometry.attributes.position.count > 3000) {
-            meshes.push(c);
-          }
-        });
+        packScene.traverse((c) => { if (c.isMesh) meshes.push(c); });
         meshes.sort((a, b) => {
           const ba = new THREE.Box3().setFromObject(a);
           const bb = new THREE.Box3().setFromObject(b);
           return ba.min.x - bb.min.x;
         });
 
-        // На скриншоте FormForge3D: слева (meshes[0]) — женская модель, справа (meshes[1]) — мужская
-        let targetMesh = isFem ? meshes[0] : (meshes[1] || meshes[0]);
+        let targetMesh = isFem
+          ? (packScene.getObjectByName('Object_2') || meshes[0])
+          : (packScene.getObjectByName('Object_3') || meshes[1] || meshes[0]);
         if (!targetMesh) return;
 
         avRoot = new THREE.Group();
         const clone = targetMesh.clone();
         clone.geometry = targetMesh.geometry.clone();
         clone.position.set(0, 0, 0);
-        clone.rotation.set(0, 0, 0);
+        clone.rotation.set(-Math.PI / 2, 0, 0);
         clone.scale.set(1, 1, 1);
-
-        // Автопроверка вертикальной оси (если модель экспортирована лёжа по Z, ставим её на ноги)
-        const testBox = new THREE.Box3().setFromObject(clone);
-        const testSize = new THREE.Vector3();
-        testBox.getSize(testSize);
-        if (testSize.z > testSize.y * 1.3) {
-          clone.rotation.set(Math.PI / 2, 0, 0);
-        }
 
         const { hVal, latest } = applyMorphToModel(clone, isFem);
         avRoot.add(clone);
