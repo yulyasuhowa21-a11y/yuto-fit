@@ -5056,7 +5056,7 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
             (kShoulders - 1) * 0.30 * wShld +
             (kNeck - 1) * 0.85 * wNeck;
 
-           const sx = bodyX * (1 - armW) + sxArm * armW;
+          const sx = bodyX * (1 - armW) + 1.0 * armW;
           const sz = bodyZ * (1 - armW) + szArm * armW;
 
           // Распределение роста с учётом реальной длины ног (kLegRatio)
