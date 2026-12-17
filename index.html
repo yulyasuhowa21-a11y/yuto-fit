@@ -4700,8 +4700,8 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
     const AV_ZONES = [
       { key: 'neck',    label: 'Шея',    ny: 0.845, rx:  0.00, rz: 0.04, dir: 'right' },
       { key: 'chest',   label: 'Грудь',  ny: 0.745, rx:  0.00, rz: 0.11, dir: 'left'  },
-      { key: 'bicep_l', label: 'Бицепс', ny: 0.805, rx: -0.31, rz: 0.02, dir: 'left'  },
-      { key: 'bicep_r', label: 'Бицепс', ny: 0.805, rx:  0.31, rz: 0.02, dir: 'right' },
+      { key: 'bicep_l', label: 'Бицепс', ny: 0.815, rx: -0.31, rz: 0.02, dir: 'left'  },
+      { key: 'bicep_r', label: 'Бицепс', ny: 0.815, rx:  0.31, rz: 0.02, dir: 'right' },
       { key: 'waist',   label: 'Талия',  ny: 0.625, rx:  0.00, rz: 0.09, dir: 'right' },
       { key: 'hips',    label: 'Таз',    ny: 0.505, rx:  0.00, rz: 0.12, dir: 'left'  },
       { key: 'thigh',   label: 'Бедро',  ny: 0.375, rx:  0.10, rz: 0.08, dir: 'right' },
@@ -4982,14 +4982,12 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
           const relZ = wz - rawCenter.z;
 
           // Зона опущенной руки (A-поза: плечо и предплечье сбоку от корпуса на уровне ny 0.45–0.85)
-          const isArmHeight = ny > 0.70 && ny < 0.86;
-          const armPivotNx = isFem ? 0.155 : 0.175;
-          const armW = isArmHeight ? smoothStep(armPivotNx, armPivotNx + 0.08, nx) : 0;
+           const isArmHeight = ny > 0.72 && ny < 0.86;
+          const armW = isArmHeight ? smoothStep(0.20, 0.30, nx) : 0;
           const kArm = wx >= rawCenter.x ? kBicR : kBicL;
-          // Деформируем именно область бицепса (ny 0.64–0.80), не раздувая кисти внизу
-          const bicepZone = smoothStep(0.60, 0.67, ny) * (1 - smoothStep(0.79, 0.85, ny));
-          const sxArm = 1 + ((kArm - 1) * 0.55 + (kWrist - 1) * 0.20) * bicepZone;
-          const szArm = 1 + ((kArm - 1) * 0.65 + (kWrist - 1) * 0.20) * bicepZone;
+          const handFade = 1 - smoothStep(0.58, 0.72, nx);
+          const syArm = 1 + ((kArm - 1) * 0.45 + (kWrist - 1) * 0.15) * handFade;
+          const szArm = 1 + ((kArm - 1) * 0.55 + (kWrist - 1) * 0.15) * handFade;
 
           // Гауссовы веса зон тела
           const wAnkle = gauss(ny, 0.06, 0.035);
@@ -5077,7 +5075,9 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
           }
 
           const fx = rawCenter.x + (wx - rawCenter.x) * sx;
-          const fy = minY + newNy * spanY;
+          const armBaseY = minY + newNy * spanY;
+          const shY = minY + (0.52 * legStretch + 0.285 * torsoStretch) * spanY;
+          const fy = armBaseY + (armBaseY - shY) * (syArm - 1) * armW;
           const fz = rawCenter.z + (wz - rawCenter.z) * sz;
 
           vTmp.set(fx, fy, fz).applyMatrix4(invMat);
