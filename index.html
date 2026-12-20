@@ -45,6 +45,8 @@
       --accent-text: #042F21;
     }
     * { box-sizing: border-box; font-family: 'Segoe UI', Roboto, Arial, sans-serif; transition: background 0.2s, color 0.2s, border-color 0.2s; }
+    * { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+    input, textarea { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
     * { scrollbar-width: none; -ms-overflow-style: none; }
     *::-webkit-scrollbar { display: none; width: 0; height: 0; }
     html, body { height: 100dvh; overflow: hidden; overscroll-behavior: none; }
@@ -945,7 +947,7 @@ body.dark .vkbd-key.wide { background: #334155; }
           <button type="button" class="primary" style="max-width:240px;margin:0 auto;" onclick="goToBodyFromAvatar()">Добавить первый замер</button>
         </div>
 
-          <div id="avViewport" style="position:relative;width:100%;height:calc(100dvh - 235px - env(safe-area-inset-bottom, 0px));min-height:340px;background:radial-gradient(circle at 50% 44%, color-mix(in srgb, var(--accent) 14%, var(--bg)) 0%, var(--bg) 74%);border:1px solid var(--border);border-radius:14px;overflow:hidden;touch-action:none;">
+          <div id="avViewport" oncontextmenu="return false;" style="position:relative;width:100%;height:calc(100dvh - 235px - env(safe-area-inset-bottom, 0px));min-height:340px;background:radial-gradient(circle at 50% 44%, color-mix(in srgb, var(--accent) 14%, var(--bg)) 0%, var(--bg) 74%);border:1px solid var(--border);border-radius:14px;overflow:hidden;touch-action:none;">
           <div class="av-scanner-grid"></div>
           <div id="avMetaBadge" style="position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:center;gap:6px;pointer-events:none;z-index:5;"></div>
           <div id="avDateMenu" class="av-date-menu hide"></div>
