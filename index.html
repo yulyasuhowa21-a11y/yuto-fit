@@ -327,19 +327,19 @@ body.dark .vkbd-key.wide { background: #334155; }
     }
     .av-pin::after {
       content: '';
-      width: 7px;
-      height: 7px;
+      width: 8px;
+      height: 8px;
       border-radius: 50%;
-      background: var(--bg);
-      border: 1.5px solid var(--accent);
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28);
+      background: radial-gradient(circle at 35% 30%, rgba(71, 85, 105, 0.95), rgba(15, 23, 42, 0.95));
+      border: 1px solid rgba(255, 255, 255, 0.55);
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.42);
       transition: transform 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
     }
     .av-pin.active::after {
-      background: var(--accent);
-      border: 1.5px solid var(--bg);
+      background: radial-gradient(circle at 35% 30%, #ffffff, var(--accent));
+      border: 1.5px solid #ffffff;
       transform: scale(1.4);
-      box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 65%, transparent);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45), 0 0 10px var(--accent);
     }
     @keyframes avPinScanPulse {
       0%   { transform: scale(1); }
