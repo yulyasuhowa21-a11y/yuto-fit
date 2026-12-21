@@ -4865,29 +4865,78 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
       };
     }
 
-       function spawnScanPulseRing(z) {
-      const layer = document.getElementById('avPinsLayer');
-      const pos = getZoneScreenCoords({ ...z, rx: 0 });
-      if (!layer || !pos) return;
-      const widthMap = {
-        neck: 52,
-        shoulders: 158,
-        chest: 122,
-        bicep: 196,
-        waist: 98,
-        hips: 132,
-        thigh: 126,
-        calf: 94
+      function spawnScanPulseRing(z) {
+      if (!avRoot || typeof THREE === 'undefined') return;
+      const box = new THREE.Box3().setFromObject(avRoot);
+      const minY = box.min.y;
+      const spanY = (box.max.y - minY) || 1.7;
+      const yPos = minY + z.ny * spanY;
+
+      let radA = 0.12, radB = 0.10, xOff = 0, zOff = 0.008, vertical = false;
+      if (z.key === 'neck')           { radA = 0.062; radB = 0.062; zOff = 0.004; }
+      else if (z.key === 'shoulders') { radA = 0.185; radB = 0.115; zOff = 0.004; }
+      else if (z.key === 'chest')     { radA = 0.152; radB = 0.122; zOff = 0.012; }
+      else if (z.key === 'waist')     { radA = 0.124; radB = 0.102; zOff = 0.008; }
+      else if (z.key === 'hips')      { radA = 0.162; radB = 0.130; zOff = -0.004; }
+      else if (z.key === 'thigh')     { radA = 0.168; radB = 0.105; xOff = 0; zOff = 0.008; }
+      else if (z.key === 'calf')      { radA = 0.132; radB = 0.088; xOff = 0; zOff = 0.000; }
+      else if (z.key === 'bicep')     { radA = 0.048; radB = 0.048; xOff = 0.305; zOff = 0.006; vertical = true; }
+
+      const isDark = document.body.classList.contains('dark');
+      const ringColor = new THREE.Color(isDark ? 0x2ED59C : 0xE07A5F);
+
+      const createCrossRing = (offsetX) => {
+        const pts = [];
+        const segs = 80;
+        for (let i = 0; i < segs; i++) {
+          const a = (i / segs) * Math.PI * 2;
+          if (vertical) {
+            pts.push(new THREE.Vector3(0, Math.cos(a), Math.sin(a)));
+          } else {
+            pts.push(new THREE.Vector3(Math.cos(a), 0, Math.sin(a)));
+          }
+        }
+        const geo = new THREE.BufferGeometry().setFromPoints(pts);
+        const mat = new THREE.LineBasicMaterial({
+          color: ringColor,
+          transparent: true,
+          opacity: 0.95
+        });
+        const ring = new THREE.LineLoop(geo, mat);
+        ring.position.set(offsetX, yPos, zOff);
+        if (vertical) {
+          ring.scale.set(1, radA * 0.96, radB * 0.96);
+        } else {
+          ring.scale.set(radA * 0.96, 1, radB * 0.96);
+        }
+        avRoot.add(ring);
+
+        const start = performance.now();
+        const dur = 1050;
+        const step = (now) => {
+          if (!ring.parent) { geo.dispose(); mat.dispose(); return; }
+          const t = Math.min(1, (now - start) / dur);
+          const ease = 1 - Math.pow(1 - t, 3);
+          const sc = 0.96 + ease * 0.16;
+          if (vertical) {
+            ring.scale.set(1, radA * sc, radB * sc);
+          } else {
+            ring.scale.set(radA * sc, 1, radB * sc);
+          }
+          mat.opacity = (t < 0.15 ? (t / 0.15) : (1 - (t - 0.15) / 0.85)) * 0.95;
+          if (t < 1) {
+            requestAnimationFrame(step);
+          } else {
+            avRoot.remove(ring);
+            geo.dispose();
+            mat.dispose();
+          }
+        };
+        requestAnimationFrame(step);
       };
-      const wPx = (widthMap[z.key] || z.sliceW || 100) * avZoom;
-      const ring = document.createElement('div');
-      ring.className = 'av-slice-ring';
-      ring.style.width = wPx.toFixed(1) + 'px';
-      ring.style.height = Math.max(12, Math.round(wPx * 0.17)) + 'px';
-      ring.style.left = pos.sx.toFixed(1) + 'px';
-      ring.style.top = pos.sy.toFixed(1) + 'px';
-      layer.appendChild(ring);
-      setTimeout(() => { if (ring.parentNode) ring.remove(); }, 1300);
+
+      createCrossRing(xOff);
+      if (xOff > 0) createCrossRing(-xOff);
     }
     function updateAvatarPinsPosition() {
       if (!avRoot || !avCamera || !avRenderer) return;
@@ -4980,26 +5029,33 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
     let avWireframeMode = false;
     let avGhostCompareMode = false;
 
-    function triggerAvatarLaser() {
+       function triggerAvatarLaser() {
       const beam = document.getElementById('avLaserBeam');
       const layer = document.getElementById('avPinsLayer');
+      const vp = document.getElementById('avViewport');
       if (layer) layer.innerHTML = '';
-      if (!beam) return;
+      if (!beam || !vp) return;
       beam.classList.remove('run');
       void beam.offsetWidth;
       beam.classList.add('run');
 
       const latest = getActiveAvatarCheckin();
       if (!latest) return;
+      const vpH = vp.clientHeight || 400;
+      const startY = vpH * 0.10;
+      const endY = vpH * 0.76;
 
       AV_ZONES.forEach(z => {
         const val = latest[z.key];
         if (val === null || val === undefined || val === '') return;
-        const progress = Math.max(0, Math.min(1, (0.90 - z.ny) / 0.80));
-        const delayMs = Math.round(180 + progress * 1950);
+        const pos = getZoneScreenCoords(z);
+        if (!pos) return;
+        const frac = Math.max(0, Math.min(1, (pos.sy - startY) / (endY - startY)));
+        const delayMs = Math.round(frac * 2350);
         setTimeout(() => spawnScanPulseRing(z), delayMs);
       });
     }
+
     function toggleAvatarWireframe() {
       avWireframeMode = !avWireframeMode;
       const btn = document.getElementById('avWireframeBtn');
@@ -5339,10 +5395,10 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
 
       return { hVal, latest };
     }
-    function updateAvatarZoneHighlight() {
+        function updateAvatarZoneHighlight() {
       if (!avRoot) return;
       const isDark = document.body.classList.contains('dark');
-      const dimTarget = new THREE.Color(isDark ? 0x1e293b : 0xb5afa4);
+      const darkTarget = new THREE.Color(isDark ? 0x064e3b : 0x7c2d12);
       const gauss = (x, mu, sigma) => {
         const d = (x - mu) / sigma;
         return Math.exp(-0.5 * d * d);
@@ -5391,14 +5447,15 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
             focus = gauss(ny, 0.185, 0.055) * (1 - smoothStep(0.15, 0.22, nx));
           }
 
-          const dimFactor = (1 - Math.min(1, focus * 1.35)) * (isDark ? 0.68 : 0.62);
-          colArr[i]     = base[i]     + (dimTarget.r - base[i])     * dimFactor;
-          colArr[i + 1] = base[i + 1] + (dimTarget.g - base[i + 1]) * dimFactor;
-          colArr[i + 2] = base[i + 2] + (dimTarget.b - base[i + 2]) * dimFactor;
+          const darken = Math.min(0.68, focus * 0.68);
+          colArr[i]     = base[i]     + (darkTarget.r - base[i])     * darken;
+          colArr[i + 1] = base[i + 1] + (darkTarget.g - base[i + 1]) * darken;
+          colArr[i + 2] = base[i + 2] + (darkTarget.b - base[i + 2]) * darken;
         }
         colAttr.needsUpdate = true;
       });
     }
+
     function buildAvatarMesh() {
       if (!avScene || typeof THREE === 'undefined') return;
       if (typeof THREE.GLTFLoader === 'undefined') return;
