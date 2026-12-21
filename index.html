@@ -5423,7 +5423,7 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
 
       return { hVal, latest };
     }
-       function updateAvatarZoneHighlight() {
+        function updateAvatarZoneHighlight() {
       if (!avRoot) return;
       const isDark = document.body.classList.contains('dark');
       const smoothStep = (e0, e1, x) => {
@@ -5457,21 +5457,21 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
           let mask = 0;
 
           if (key === 'neck') {
-            mask = band(ny, 0.835, 0.892, 0.012) * (1 - smoothStep(0.11, 0.14, nx));
+            mask = band(ny, 0.842, 0.892, 0.028) * (1 - smoothStep(0.10, 0.16, nx));
           } else if (key === 'shoulders') {
-            mask = band(ny, 0.785, 0.850, 0.014) * band(nx, 0.14, 0.30, 0.020);
+            mask = band(ny, 0.785, 0.850, 0.036) * band(nx, 0.14, 0.30, 0.045);
           } else if (key === 'bicep') {
-            mask = band(ny, 0.735, 0.855, 0.014) * band(nx, 0.30, 0.56, 0.022);
+            mask = band(ny, 0.735, 0.855, 0.036) * band(nx, 0.30, 0.56, 0.050);
           } else if (key === 'chest') {
-            mask = band(ny, 0.695, 0.795, 0.014) * (1 - smoothStep(0.20, 0.24, nx));
+            mask = band(ny, 0.695, 0.795, 0.042) * (1 - smoothStep(0.18, 0.26, nx));
           } else if (key === 'waist') {
-            mask = band(ny, 0.585, 0.695, 0.014) * (1 - smoothStep(0.19, 0.23, nx));
+            mask = band(ny, 0.585, 0.695, 0.042) * (1 - smoothStep(0.17, 0.25, nx));
           } else if (key === 'hips') {
-            mask = band(ny, 0.475, 0.585, 0.014) * (1 - smoothStep(0.23, 0.27, nx));
+            mask = band(ny, 0.475, 0.585, 0.045) * (1 - smoothStep(0.21, 0.29, nx));
           } else if (key === 'thigh') {
-            mask = band(ny, 0.285, 0.475, 0.014) * (1 - smoothStep(0.21, 0.25, nx));
+            mask = band(ny, 0.285, 0.475, 0.048) * (1 - smoothStep(0.19, 0.27, nx));
           } else if (key === 'calf') {
-            mask = band(ny, 0.115, 0.285, 0.014) * (1 - smoothStep(0.17, 0.21, nx));
+            mask = band(ny, 0.115, 0.285, 0.044) * (1 - smoothStep(0.15, 0.23, nx));
           }
 
           const lift = mask * (isDark ? 0.52 : 0.26);
