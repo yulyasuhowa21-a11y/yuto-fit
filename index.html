@@ -311,23 +311,34 @@ body.dark .vkbd-key.wide { background: #334155; }
       pointer-events: none;
       z-index: 1;
     }
-       @keyframes avHaloFade {
-      0%   { opacity: 0; transform: translate(-50%, -50%) scaleX(0.84); }
-      20%  { opacity: 1; transform: translate(-50%, -50%) scaleX(1.0); }
-      75%  { opacity: 0.9; transform: translate(-50%, -50%) scaleX(1.03); }
-      100% { opacity: 0; transform: translate(-50%, -50%) scaleX(1.06); }
+      @keyframes avLocatorPulse {
+      0%   { opacity: 0; transform: translate(-50%, -50%) scale(0.45); }
+      20%  { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+      75%  { opacity: 1; transform: translate(-50%, -50%) scale(1.06); }
+      100% { opacity: 0; transform: translate(-50%, -50%) scale(1.22); }
     }
-    .av-slice-ring {
+    .av-scan-locator {
       position: absolute;
-      height: 18px;
+      width: 28px;
+      height: 28px;
       border-radius: 50%;
-      border: 1.8px solid var(--accent);
-      background: radial-gradient(ellipse at center, color-mix(in srgb, var(--accent) 18%, transparent) 0%, transparent 72%);
-      box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 55%, transparent), inset 0 0 8px color-mix(in srgb, var(--accent) 35%, transparent);
+      border: 1.5px solid var(--accent);
+      background: radial-gradient(circle, color-mix(in srgb, var(--accent) 28%, transparent) 0%, transparent 72%);
+      box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 70%, transparent), inset 0 0 6px color-mix(in srgb, var(--accent) 45%, transparent);
       pointer-events: none;
       z-index: 4;
-      transform: translate(-50%, -50%);
-      animation: avHaloFade 1.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: avLocatorPulse 1.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .av-scan-locator::after {
+      content: '';
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 0 8px 2px var(--accent);
     }
     .av-date-menu {
       position: absolute;
@@ -4865,119 +4876,26 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
       };
     }
 
-      let avActiveZoneHaloGroup = null;
+     function spawnScanPulseRing(z) {
+      const layer = document.getElementById('avPinsLayer');
+      if (!layer) return;
 
-    function buildNeonHaloGroup(z, isPulse) {
-      if (!avRoot || typeof THREE === 'undefined') return null;
-      const box = new THREE.Box3().setFromObject(avRoot);
-      const minY = box.min.y;
-      const spanY = (box.max.y - minY) || 1.7;
-      const yPos = minY + z.ny * spanY;
-
-      let radA = 0.13, radB = 0.11, xOff = 0, zOff = 0.008, isArm = false;
-      if (z.key === 'neck')           { radA = 0.068; radB = 0.068; zOff = 0.005; }
-      else if (z.key === 'shoulders') { radA = 0.198; radB = 0.125; zOff = 0.005; }
-      else if (z.key === 'chest')     { radA = 0.162; radB = 0.132; zOff = 0.012; }
-      else if (z.key === 'waist')     { radA = 0.132; radB = 0.108; zOff = 0.008; }
-      else if (z.key === 'hips')      { radA = 0.174; radB = 0.138; zOff = -0.004; }
-      else if (z.key === 'thigh')     { radA = 0.176; radB = 0.115; xOff = 0; zOff = 0.008; }
-      else if (z.key === 'calf')      { radA = 0.140; radB = 0.095; xOff = 0; zOff = 0.000; }
-      else if (z.key === 'bicep')     { radA = 0.056; radB = 0.056; xOff = 0.305; zOff = 0.006; isArm = true; }
-
-      const isDark = document.body.classList.contains('dark');
-      const glowColor = new THREE.Color(isDark ? 0x2ED59C : 0xE07A5F);
-      const coreColor = new THREE.Color(isDark ? 0xecfdf5 : 0xfff7ed);
-
-      const group = new THREE.Group();
-      const disposables = [];
-
-      const addRingPair = (offsetX) => {
-        // 1. Яркое светящееся ядро обруча
-        const coreGeo = new THREE.TorusGeometry(1, 0.010, 14, 96);
-        coreGeo.rotateX(Math.PI / 2);
-        const coreMat = new THREE.MeshBasicMaterial({
-          color: coreColor,
-          transparent: true,
-          opacity: 0.95,
-          blending: THREE.AdditiveBlending,
-          depthWrite: false
-        });
-        const coreMesh = new THREE.Mesh(coreGeo, coreMat);
-
-        // 2. Мягкий широкий неоновый ореол вокруг ядра
-        const auraGeo = new THREE.TorusGeometry(1, 0.036, 14, 96);
-        auraGeo.rotateX(Math.PI / 2);
-        const auraMat = new THREE.MeshBasicMaterial({
-          color: glowColor,
-          transparent: true,
-          opacity: 0.45,
-          blending: THREE.AdditiveBlending,
-          depthWrite: false
-        });
-        const auraMesh = new THREE.Mesh(auraGeo, auraMat);
-
-        const holder = new THREE.Group();
-        holder.position.set(offsetX, yPos, zOff);
-        if (isArm) {
-          holder.rotation.z = Math.PI / 2;
-          holder.rotation.y = offsetX > 0 ? -0.35 : 0.35;
-        } else {
-          holder.rotation.x = 0.32;
-        }
-        holder.scale.set(radA, 1, radB);
-        holder.add(auraMesh);
-        holder.add(coreMesh);
-        group.add(holder);
-
-        disposables.push({ coreGeo, coreMat, auraGeo, auraMat, holder, radA, radB });
+      const addLocatorAt = (zoneObj) => {
+        const pos = getZoneScreenCoords(zoneObj);
+        if (!pos) return;
+        const loc = document.createElement('div');
+        loc.className = 'av-scan-locator';
+        loc.style.left = pos.sx.toFixed(1) + 'px';
+        loc.style.top = pos.sy.toFixed(1) + 'px';
+        layer.appendChild(loc);
+        setTimeout(() => { if (loc.parentNode) loc.remove(); }, 1350);
       };
 
-      addRingPair(xOff);
-      if (xOff > 0) addRingPair(-xOff);
-
-      group.userData.disposables = disposables;
-      avRoot.add(group);
-      return group;
-    }
-
-    function disposeHaloGroup(group) {
-      if (!group) return;
-      if (group.parent) group.parent.remove(group);
-      (group.userData.disposables || []).forEach(d => {
-        d.coreGeo.dispose();
-        d.coreMat.dispose();
-        d.auraGeo.dispose();
-        d.auraMat.dispose();
-      });
-    }
-
-    function spawnScanPulseRing(z) {
-      const group = buildNeonHaloGroup(z, true);
-      if (!group) return;
-      const items = group.userData.disposables || [];
-      const start = performance.now();
-      const dur = 1200;
-
-      const step = (now) => {
-        if (!group.parent) { disposeHaloGroup(group); return; }
-        const t = Math.min(1, (now - start) / dur);
-        const ease = 1 - Math.pow(1 - t, 3);
-        const sc = 0.94 + ease * 0.16;
-        const alpha = t < 0.18 ? (t / 0.18) : (1 - (t - 0.18) / 0.82);
-
-        items.forEach(d => {
-          d.holder.scale.set(d.radA * sc, 1, d.radB * sc);
-          d.coreMat.opacity = alpha * 0.95;
-          d.auraMat.opacity = alpha * 0.45;
-        });
-
-        if (t < 1) {
-          requestAnimationFrame(step);
-        } else {
-          disposeHaloGroup(group);
-        }
-      };
-      requestAnimationFrame(step);
+      addLocatorAt(z);
+      // Для симметричных зон (бедро, голень, бицепс) ставим локатор на обе стороны
+      if (z.key === 'thigh' || z.key === 'calf' || z.key === 'bicep') {
+        addLocatorAt({ ...z, rx: -z.rx });
+      }
     }
 
     function updateAvatarPinsPosition() {
@@ -5437,33 +5355,70 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
 
       return { hVal, latest };
     }
-       function updateAvatarZoneHighlight() {
-      if (avActiveZoneHaloGroup) {
-        disposeHaloGroup(avActiveZoneHaloGroup);
-        avActiveZoneHaloGroup = null;
-      }
+     function updateAvatarZoneHighlight() {
       if (!avRoot) return;
+      const isDark = document.body.classList.contains('dark');
+      const hlColor = new THREE.Color(isDark ? 0x38bdf8 : 0xf59e0b);
 
-      // Возвращаем телу его чистый исходный цвет без затемнения
+      const smoothStep = (e0, e1, x) => {
+        const t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0)));
+        return t * t * (3 - 2 * t);
+      };
+      const band = (val, minV, maxV, feather) => {
+        return smoothStep(minV - feather, minV + feather, val) *
+               (1 - smoothStep(maxV - feather, maxV + feather, val));
+      };
+
       avRoot.traverse((child) => {
-        if (!child.isMesh || !child.geometry || !child.userData.baseColors) return;
+        if (!child.isMesh || !child.geometry || !child.userData.baseColors || !child.userData.bodyCoords) return;
         const colAttr = child.geometry.attributes.color;
         if (!colAttr) return;
         const colArr = colAttr.array;
         const base = child.userData.baseColors;
-        for (let i = 0; i < colArr.length; i++) {
-          colArr[i] = base[i];
+        const coords = child.userData.bodyCoords;
+        const key = selectedAvZoneKey;
+
+        for (let i = 0; i < colArr.length; i += 3) {
+          if (!key) {
+            colArr[i]     = base[i];
+            colArr[i + 1] = base[i + 1];
+            colArr[i + 2] = base[i + 2];
+            continue;
+          }
+
+          const ny = coords[i];
+          const nx = coords[i + 1];
+          let mask = 0;
+
+          if (key === 'neck') {
+            mask = band(ny, 0.835, 0.892, 0.012) * (1 - smoothStep(0.11, 0.14, nx));
+          } else if (key === 'shoulders') {
+            mask = band(ny, 0.785, 0.850, 0.014) * band(nx, 0.14, 0.30, 0.020);
+          } else if (key === 'bicep') {
+            mask = band(ny, 0.735, 0.855, 0.014) * band(nx, 0.30, 0.56, 0.022);
+          } else if (key === 'chest') {
+            mask = band(ny, 0.695, 0.795, 0.014) * (1 - smoothStep(0.20, 0.24, nx));
+          } else if (key === 'waist') {
+            mask = band(ny, 0.585, 0.695, 0.014) * (1 - smoothStep(0.19, 0.23, nx));
+          } else if (key === 'hips') {
+            mask = band(ny, 0.475, 0.585, 0.014) * (1 - smoothStep(0.23, 0.27, nx));
+          } else if (key === 'thigh') {
+            mask = band(ny, 0.285, 0.475, 0.014) * (1 - smoothStep(0.21, 0.25, nx));
+          } else if (key === 'calf') {
+            mask = band(ny, 0.115, 0.285, 0.014) * (1 - smoothStep(0.17, 0.21, nx));
+          }
+
+          // Сохраняем объёмную 3D-светотень манекена, плавно переводя оттенок выбранной зоны в акцентный цвет
+          const blend = mask * (isDark ? 0.76 : 0.68);
+          const lum = (base[i] + base[i + 1] + base[i + 2]) / 3;
+          const shadeBoost = 0.88 + lum * 0.42;
+
+          colArr[i]     = base[i]     * (1 - blend) + (hlColor.r * shadeBoost) * blend;
+          colArr[i + 1] = base[i + 1] * (1 - blend) + (hlColor.g * shadeBoost) * blend;
+          colArr[i + 2] = base[i + 2] * (1 - blend) + (hlColor.b * shadeBoost) * blend;
         }
         colAttr.needsUpdate = true;
       });
-
-      // Если выбрана зона с замером — зажигаем вокруг неё мягкий светящийся обруч
-      if (selectedAvZoneKey) {
-        const z = AV_ZONES.find(item => item.key === selectedAvZoneKey);
-        if (z) {
-          avActiveZoneHaloGroup = buildNeonHaloGroup(z, false);
-        }
-      }
     }
 
     function buildAvatarMesh() {
