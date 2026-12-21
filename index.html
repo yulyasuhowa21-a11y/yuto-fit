@@ -4825,7 +4825,7 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
     }
 
     const AV_ZONES = [
-      { key: 'neck',      label: 'Шея',    ny: 0.845, rx:  0.00, rz: 0.04, dir: 'right', sliceW: 44 },
+      { key: 'neck',      label: 'Шея',    ny: 0.875, rx:  0.00, rz: 0.04, dir: 'right', sliceW: 44 },
       { key: 'shoulders', label: 'Плечи', ny: 0.822, rx: -0.155, rz: 0.03, dir: 'left' },
       { key: 'chest',     label: 'Грудь',  ny: 0.745, rx:  0.00, rz: 0.11, dir: 'left',  sliceW: 104 },
       { key: 'bicep',     label: 'Бицепс', ny: 0.812, rx:  0.295, rz: 0.02, dir: 'right', sliceW: 0 },
@@ -4871,41 +4871,91 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
       };
     }
 
-       function spawnScanPulseRing(z) {
-      const layer = document.getElementById('avPinsLayer');
-      if (!layer) return;
+        function spawnScanPulseRing(z) {
+      if (!avRoot || typeof THREE === 'undefined') return;
+      const box = new THREE.Box3().setFromObject(avRoot);
+      const minY = box.min.y;
+      const spanY = (box.max.y - minY) || 1.7;
 
-      // Размеры овала строго поперёк каждой части тела (ширина x высота)
-      const ovalSpecs = {
-        neck:      { w: 46,  h: 12, rx: 0 },
-        shoulders: { w: 146, h: 24, rx: 0 },
-        chest:     { w: 112, h: 20, rx: 0 },
-        waist:     { w: 88,  h: 17, rx: 0 },
-        hips:      { w: 122, h: 22, rx: 0 },
-        thigh:     { w: 116, h: 20, rx: 0 },      // общий овал поперёк обеих бёдер
-        calf:      { w: 86,  h: 16, rx: 0 },      // общий овал поперёк обеих голеней
-        bicep:     { w: 12,  h: 38, rx: z.rx }    // вертикальный овал поперёк руки!
+      // Точные анатомические координаты и аккуратные нерастянутые размеры каждого пояса
+      const specs = {
+        neck:      { ny: 0.875, radA: 0.056, radB: 0.056, xOff: 0,     zOff: 0.008, tiltX: 0.25, tiltZ: 0,    tiltY: 0 },
+        shoulders: { ny: 0.818, radA: 0.068, radB: 0.064, xOff: 0.185, zOff: 0.004, tiltX: 0,    tiltZ: 1.15, tiltY: 0.25 },
+        bicep:     { ny: 0.812, radA: 0.050, radB: 0.050, xOff: 0.315, zOff: 0.006, tiltX: 0,    tiltZ: 1.57, tiltY: 0.20 },
+        chest:     { ny: 0.745, radA: 0.148, radB: 0.122, xOff: 0,     zOff: 0.012, tiltX: 0.26, tiltZ: 0,    tiltY: 0 },
+        waist:     { ny: 0.625, radA: 0.122, radB: 0.102, xOff: 0,     zOff: 0.008, tiltX: 0.26, tiltZ: 0,    tiltY: 0 },
+        hips:      { ny: 0.525, radA: 0.160, radB: 0.130, xOff: 0,     zOff: -0.004,tiltX: 0.26, tiltZ: 0,    tiltY: 0 },
+        thigh:     { ny: 0.375, radA: 0.164, radB: 0.106, xOff: 0,     zOff: 0.008, tiltX: 0.26, tiltZ: 0,    tiltY: 0 },
+        calf:      { ny: 0.185, radA: 0.130, radB: 0.088, xOff: 0,     zOff: 0.000, tiltX: 0.26, tiltZ: 0,    tiltY: 0 }
       };
 
-      const spec = ovalSpecs[z.key] || { w: 96, h: 18, rx: 0 };
+      const sp = specs[z.key];
+      if (!sp) return;
+      const yPos = minY + sp.ny * spanY;
 
-      const addOvalAt = (rxVal) => {
-        const pos = getZoneScreenCoords({ ...z, rx: rxVal });
-        if (!pos) return;
-        const loc = document.createElement('div');
-        loc.className = 'av-scan-locator';
-        loc.style.width = (spec.w * avZoom).toFixed(1) + 'px';
-        loc.style.height = (spec.h * avZoom).toFixed(1) + 'px';
-        loc.style.left = pos.sx.toFixed(1) + 'px';
-        loc.style.top = pos.sy.toFixed(1) + 'px';
-        layer.appendChild(loc);
-        setTimeout(() => { if (loc.parentNode) loc.remove(); }, 1350);
+      const isDark = document.body.classList.contains('dark');
+      const glowColor = new THREE.Color(isDark ? 0x2ED59C : 0xE07A5F);
+      const softColor = new THREE.Color(isDark ? 0xa7f3d0 : 0xffedd5);
+
+      const createSoftBelt = (sideSign) => {
+        const holder = new THREE.Group();
+        holder.position.set(sp.xOff * sideSign, yPos, sp.zOff);
+        holder.rotation.set(sp.tiltX, sp.tiltY * sideSign, sp.tiltZ * sideSign);
+        holder.scale.set(sp.radA, 1, sp.radB);
+
+        // 3 мягких полупрозрачных слоя с depthTest: true (задняя половина естественно скрывается за телом!)
+        const layers = [
+          { tube: 0.034, color: glowColor, maxOp: 0.22 },
+          { tube: 0.018, color: glowColor, maxOp: 0.45 },
+          { tube: 0.008, color: softColor, maxOp: 0.78 }
+        ];
+
+        const meshes = layers.map(l => {
+          const geo = new THREE.TorusGeometry(1, l.tube, 14, 96);
+          geo.rotateX(Math.PI / 2);
+          const mat = new THREE.MeshBasicMaterial({
+            color: l.color,
+            transparent: true,
+            opacity: 0,
+            depthTest: true,
+            depthWrite: false
+          });
+          const m = new THREE.Mesh(geo, mat);
+          holder.add(m);
+          return { geo, mat, maxOp: l.maxOp };
+        });
+
+        avRoot.add(holder);
+
+        const start = performance.now();
+        const dur = 1250;
+        const step = (now) => {
+          if (!holder.parent) {
+            meshes.forEach(item => { item.geo.dispose(); item.mat.dispose(); });
+            return;
+          }
+          const t = Math.min(1, (now - start) / dur);
+          const ease = 1 - Math.pow(1 - t, 3);
+          const sc = 0.96 + ease * 0.10;
+          const alpha = t < 0.22 ? (t / 0.22) : (1 - (t - 0.22) / 0.78);
+
+          holder.scale.set(sp.radA * sc, 1, sp.radB * sc);
+          meshes.forEach(item => {
+            item.mat.opacity = alpha * item.maxOp;
+          });
+
+          if (t < 1) {
+            requestAnimationFrame(step);
+          } else {
+            avRoot.remove(holder);
+            meshes.forEach(item => { item.geo.dispose(); item.mat.dispose(); });
+          }
+        };
+        requestAnimationFrame(step);
       };
 
-      addOvalAt(spec.rx);
-      if (z.key === 'bicep') {
-        addOvalAt(-spec.rx);
-      }
+      createSoftBelt(1);
+      if (sp.xOff > 0) createSoftBelt(-1);
     }
 
     function updateAvatarPinsPosition() {
@@ -5015,10 +5065,10 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
       const startY = vpH * 0.10;
       const endY = vpH * 0.76;
 
-      AV_ZONES.forEach(z => {
+        AV_ZONES.forEach(z => {
         const val = latest[z.key];
         if (val === null || val === undefined || val === '') return;
-        const pos = getZoneScreenCoords(z);
+        const pos = getZoneScreenCoords({ ...z, ny: z.key === 'neck' ? 0.875 : z.ny });
         if (!pos) return;
         const frac = Math.max(0, Math.min(1, (pos.sy - startY) / (endY - startY)));
         const delayMs = Math.round(frac * 2350);
