@@ -311,23 +311,23 @@ body.dark .vkbd-key.wide { background: #334155; }
       pointer-events: none;
       z-index: 1;
     }
-    @keyframes avScanRingPulse {
-      0%   { transform: translate(-50%, -50%) scale(0.35); opacity: 0; }
-      22%  { transform: translate(-50%, -50%) scale(1); opacity: 1; }
-      72%  { transform: translate(-50%, -50%) scale(1.2); opacity: 0.85; }
-      100% { transform: translate(-50%, -50%) scale(1.5); opacity: 0; }
+       @keyframes avHaloFade {
+      0%   { opacity: 0; transform: translate(-50%, -50%) scaleX(0.84); }
+      20%  { opacity: 1; transform: translate(-50%, -50%) scaleX(1.0); }
+      75%  { opacity: 0.9; transform: translate(-50%, -50%) scaleX(1.03); }
+      100% { opacity: 0; transform: translate(-50%, -50%) scaleX(1.06); }
     }
-    .av-scan-ring {
+    .av-slice-ring {
       position: absolute;
-      width: 24px;
-      height: 24px;
+      height: 18px;
       border-radius: 50%;
       border: 1.8px solid var(--accent);
-      background: radial-gradient(circle, color-mix(in srgb, var(--accent) 45%, #ffffff) 0%, color-mix(in srgb, var(--accent) 15%, transparent) 65%, transparent 100%);
-      box-shadow: 0 0 12px 2px color-mix(in srgb, var(--accent) 65%, transparent);
+      background: radial-gradient(ellipse at center, color-mix(in srgb, var(--accent) 18%, transparent) 0%, transparent 72%);
+      box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 55%, transparent), inset 0 0 8px color-mix(in srgb, var(--accent) 35%, transparent);
       pointer-events: none;
       z-index: 4;
-      animation: avScanRingPulse 1.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      transform: translate(-50%, -50%);
+      animation: avHaloFade 1.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
     .av-date-menu {
       position: absolute;
@@ -4865,67 +4865,29 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
       };
     }
 
-    function spawnScanPulseRing(z) {
-      if (!avRoot || typeof THREE === 'undefined') return;
-      const box = new THREE.Box3().setFromObject(avRoot);
-      const minY = box.min.y;
-      const spanY = (box.max.y - minY) || 1.7;
-      const yPos = minY + z.ny * spanY;
-
-      // Один общий изящный эллипс вокруг части тела (для бёдер и голеней — общий вокруг обеих ног)
-      let radX = 0.14, radZ = 0.10, xOff = 0, zOff = 0.01;
-      if (z.key === 'neck')           { radX = 0.068; radZ = 0.068; zOff = 0.005; }
-      else if (z.key === 'shoulders') { radX = 0.220; radZ = 0.115; zOff = 0.005; }
-      else if (z.key === 'chest')     { radX = 0.168; radZ = 0.125; zOff = 0.015; }
-      else if (z.key === 'waist')     { radX = 0.140; radZ = 0.105; zOff = 0.010; }
-      else if (z.key === 'hips')      { radX = 0.180; radZ = 0.135; zOff = -0.005; }
-      else if (z.key === 'thigh')     { radX = 0.185; radZ = 0.115; xOff = 0; zOff = 0.008; }
-      else if (z.key === 'calf')      { radX = 0.145; radZ = 0.095; xOff = 0; zOff = 0.00; }
-      else if (z.key === 'bicep')     { radX = 0.056; radZ = 0.056; xOff = 0.285; zOff = 0.01; }
-
-      const isDark = document.body.classList.contains('dark');
-      const ringColor = new THREE.Color(isDark ? 0x2ED59C : 0xE07A5F);
-
-      const createLaserLoop = (offsetX) => {
-        const pts = [];
-        const segs = 96;
-        for (let i = 0; i < segs; i++) {
-          const a = (i / segs) * Math.PI * 2;
-          pts.push(new THREE.Vector3(Math.cos(a), 0, Math.sin(a)));
-        }
-        const geo = new THREE.BufferGeometry().setFromPoints(pts);
-        const mat = new THREE.LineBasicMaterial({
-          color: ringColor,
-          transparent: true,
-          opacity: 0.95
-        });
-        const loop = new THREE.LineLoop(geo, mat);
-        loop.position.set(offsetX, yPos, zOff);
-        loop.scale.set(radX * 0.94, 1, radZ * 0.94);
-        avRoot.add(loop);
-
-        const start = performance.now();
-        const dur = 1200;
-        const step = (now) => {
-          if (!loop.parent) { geo.dispose(); mat.dispose(); return; }
-          const t = Math.min(1, (now - start) / dur);
-          const ease = 1 - Math.pow(1 - t, 3);
-          const sc = 0.95 + ease * 0.22;
-          loop.scale.set(radX * sc, 1, radZ * sc);
-          mat.opacity = (t < 0.18 ? (t / 0.18) : (1 - (t - 0.18) / 0.82)) * 0.95;
-          if (t < 1) {
-            requestAnimationFrame(step);
-          } else {
-            avRoot.remove(loop);
-            geo.dispose();
-            mat.dispose();
-          }
-        };
-        requestAnimationFrame(step);
+       function spawnScanPulseRing(z) {
+      const layer = document.getElementById('avPinsLayer');
+      const pos = getZoneScreenCoords({ ...z, rx: 0 });
+      if (!layer || !pos) return;
+      const widthMap = {
+        neck: 52,
+        shoulders: 158,
+        chest: 122,
+        bicep: 196,
+        waist: 98,
+        hips: 132,
+        thigh: 126,
+        calf: 94
       };
-
-      createLaserLoop(xOff);
-      if (xOff > 0) createLaserLoop(-xOff);
+      const wPx = (widthMap[z.key] || z.sliceW || 100) * avZoom;
+      const ring = document.createElement('div');
+      ring.className = 'av-slice-ring';
+      ring.style.width = wPx.toFixed(1) + 'px';
+      ring.style.height = Math.max(12, Math.round(wPx * 0.17)) + 'px';
+      ring.style.left = pos.sx.toFixed(1) + 'px';
+      ring.style.top = pos.sy.toFixed(1) + 'px';
+      layer.appendChild(ring);
+      setTimeout(() => { if (ring.parentNode) ring.remove(); }, 1300);
     }
     function updateAvatarPinsPosition() {
       if (!avRoot || !avCamera || !avRenderer) return;
@@ -5377,10 +5339,10 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
 
       return { hVal, latest };
     }
-      function updateAvatarZoneHighlight() {
+    function updateAvatarZoneHighlight() {
       if (!avRoot) return;
       const isDark = document.body.classList.contains('dark');
-      const hlColor = new THREE.Color(isDark ? 0xd1fae5 : 0xfff7ed);
+      const dimTarget = new THREE.Color(isDark ? 0x1e293b : 0xb5afa4);
       const gauss = (x, mu, sigma) => {
         const d = (x - mu) / sigma;
         return Math.exp(-0.5 * d * d);
@@ -5400,35 +5362,39 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
         const key = selectedAvZoneKey;
 
         for (let i = 0; i < colArr.length; i += 3) {
-          let glow = 0;
-          if (key) {
-            const ny = coords[i];
-            const nx = coords[i + 1];
-
-            if (key === 'neck') {
-              glow = gauss(ny, 0.855, 0.026) * (1 - smoothStep(0.11, 0.16, nx));
-            } else if (key === 'shoulders') {
-              glow = gauss(ny, 0.815, 0.036) * smoothStep(0.12, 0.20, nx) * (1 - smoothStep(0.32, 0.42, nx));
-            } else if (key === 'chest') {
-              glow = gauss(ny, 0.745, 0.045) * (1 - smoothStep(0.20, 0.28, nx));
-            } else if (key === 'bicep') {
-              glow = smoothStep(0.73, 0.77, ny) * (1 - smoothStep(0.84, 0.87, ny)) * smoothStep(0.26, 0.36, nx) * (1 - smoothStep(0.55, 0.66, nx));
-            } else if (key === 'waist') {
-              glow = gauss(ny, 0.625, 0.045) * (1 - smoothStep(0.18, 0.25, nx));
-            } else if (key === 'hips') {
-              glow = gauss(ny, 0.525, 0.052) * (1 - smoothStep(0.22, 0.30, nx));
-            } else if (key === 'thigh') {
-              glow = gauss(ny, 0.375, 0.068) * smoothStep(0.02, 0.06, nx) * (1 - smoothStep(0.20, 0.27, nx));
-            } else if (key === 'calf') {
-              glow = gauss(ny, 0.185, 0.055) * (1 - smoothStep(0.15, 0.22, nx));
-            }
+          if (!key) {
+            colArr[i]     = base[i];
+            colArr[i + 1] = base[i + 1];
+            colArr[i + 2] = base[i + 2];
+            continue;
           }
 
-          const maxBlend = isDark ? 0.62 : 0.58;
-          const k = Math.min(maxBlend, glow * maxBlend);
-          colArr[i]     = base[i]     + (hlColor.r - base[i])     * k;
-          colArr[i + 1] = base[i + 1] + (hlColor.g - base[i + 1]) * k;
-          colArr[i + 2] = base[i + 2] + (hlColor.b - base[i + 2]) * k;
+          const ny = coords[i];
+          const nx = coords[i + 1];
+          let focus = 0;
+
+          if (key === 'neck') {
+            focus = gauss(ny, 0.855, 0.026) * (1 - smoothStep(0.11, 0.16, nx));
+          } else if (key === 'shoulders') {
+            focus = gauss(ny, 0.815, 0.036) * smoothStep(0.12, 0.20, nx) * (1 - smoothStep(0.32, 0.42, nx));
+          } else if (key === 'chest') {
+            focus = gauss(ny, 0.745, 0.045) * (1 - smoothStep(0.20, 0.28, nx));
+          } else if (key === 'bicep') {
+            focus = smoothStep(0.73, 0.77, ny) * (1 - smoothStep(0.84, 0.87, ny)) * smoothStep(0.26, 0.36, nx) * (1 - smoothStep(0.55, 0.66, nx));
+          } else if (key === 'waist') {
+            focus = gauss(ny, 0.625, 0.045) * (1 - smoothStep(0.18, 0.25, nx));
+          } else if (key === 'hips') {
+            focus = gauss(ny, 0.525, 0.052) * (1 - smoothStep(0.22, 0.30, nx));
+          } else if (key === 'thigh') {
+            focus = gauss(ny, 0.375, 0.068) * smoothStep(0.02, 0.06, nx) * (1 - smoothStep(0.20, 0.27, nx));
+          } else if (key === 'calf') {
+            focus = gauss(ny, 0.185, 0.055) * (1 - smoothStep(0.15, 0.22, nx));
+          }
+
+          const dimFactor = (1 - Math.min(1, focus * 1.35)) * (isDark ? 0.68 : 0.62);
+          colArr[i]     = base[i]     + (dimTarget.r - base[i])     * dimFactor;
+          colArr[i + 1] = base[i + 1] + (dimTarget.g - base[i + 1]) * dimFactor;
+          colArr[i + 2] = base[i + 2] + (dimTarget.b - base[i + 2]) * dimFactor;
         }
         colAttr.needsUpdate = true;
       });
