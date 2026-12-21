@@ -5435,7 +5435,6 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
         avScene.add(avRoot);
         fitAvatarToViewport();
         triggerAvatarLaser();
-        const latest = getActiveAvatarCheckin();
         if (selectedAvZoneKey && (!latest || latest[selectedAvZoneKey] === null || latest[selectedAvZoneKey] === undefined || latest[selectedAvZoneKey] === '')) {
           selectedAvZoneKey = null;
         }
