@@ -311,25 +311,20 @@ body.dark .vkbd-key.wide { background: #334155; }
       pointer-events: none;
       z-index: 1;
     }
-      @keyframes avLocatorPulse {
-      0%   { opacity: 0; transform: translate(-50%, -50%) scale(0.45); }
+       @keyframes avLocatorPulse {
+      0%   { opacity: 0; transform: translate(-50%, -50%) scale(0.84); }
       20%  { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-      75%  { opacity: 1; transform: translate(-50%, -50%) scale(1.06); }
-      100% { opacity: 0; transform: translate(-50%, -50%) scale(1.22); }
+      75%  { opacity: 1; transform: translate(-50%, -50%) scale(1.03); }
+      100% { opacity: 0; transform: translate(-50%, -50%) scale(1.08); }
     }
     .av-scan-locator {
       position: absolute;
-      width: 28px;
-      height: 28px;
       border-radius: 50%;
-      border: 1.5px solid var(--accent);
-      background: radial-gradient(circle, color-mix(in srgb, var(--accent) 28%, transparent) 0%, transparent 72%);
-      box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 70%, transparent), inset 0 0 6px color-mix(in srgb, var(--accent) 45%, transparent);
+      border: 1.6px solid var(--accent);
+      background: radial-gradient(ellipse at center, color-mix(in srgb, var(--accent) 16%, transparent) 0%, transparent 72%);
+      box-shadow: 0 0 11px color-mix(in srgb, var(--accent) 65%, transparent), inset 0 0 6px color-mix(in srgb, var(--accent) 35%, transparent);
       pointer-events: none;
       z-index: 4;
-      display: flex;
-      align-items: center;
-      justify-content: center;
       animation: avLocatorPulse 1.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
     .av-scan-locator::after {
@@ -4876,25 +4871,40 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
       };
     }
 
-     function spawnScanPulseRing(z) {
+       function spawnScanPulseRing(z) {
       const layer = document.getElementById('avPinsLayer');
       if (!layer) return;
 
-      const addLocatorAt = (zoneObj) => {
-        const pos = getZoneScreenCoords(zoneObj);
+      // Размеры овала строго поперёк каждой части тела (ширина x высота)
+      const ovalSpecs = {
+        neck:      { w: 46,  h: 12, rx: 0 },
+        shoulders: { w: 146, h: 24, rx: 0 },
+        chest:     { w: 112, h: 20, rx: 0 },
+        waist:     { w: 88,  h: 17, rx: 0 },
+        hips:      { w: 122, h: 22, rx: 0 },
+        thigh:     { w: 116, h: 20, rx: 0 },      // общий овал поперёк обеих бёдер
+        calf:      { w: 86,  h: 16, rx: 0 },      // общий овал поперёк обеих голеней
+        bicep:     { w: 12,  h: 38, rx: z.rx }    // вертикальный овал поперёк руки!
+      };
+
+      const spec = ovalSpecs[z.key] || { w: 96, h: 18, rx: 0 };
+
+      const addOvalAt = (rxVal) => {
+        const pos = getZoneScreenCoords({ ...z, rx: rxVal });
         if (!pos) return;
         const loc = document.createElement('div');
         loc.className = 'av-scan-locator';
+        loc.style.width = (spec.w * avZoom).toFixed(1) + 'px';
+        loc.style.height = (spec.h * avZoom).toFixed(1) + 'px';
         loc.style.left = pos.sx.toFixed(1) + 'px';
         loc.style.top = pos.sy.toFixed(1) + 'px';
         layer.appendChild(loc);
         setTimeout(() => { if (loc.parentNode) loc.remove(); }, 1350);
       };
 
-      addLocatorAt(z);
-      // Для симметричных зон (бедро, голень, бицепс) ставим локатор на обе стороны
-      if (z.key === 'thigh' || z.key === 'calf' || z.key === 'bicep') {
-        addLocatorAt({ ...z, rx: -z.rx });
+      addOvalAt(spec.rx);
+      if (z.key === 'bicep') {
+        addOvalAt(-spec.rx);
       }
     }
 
@@ -5355,11 +5365,8 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
 
       return { hVal, latest };
     }
-     function updateAvatarZoneHighlight() {
+         function updateAvatarZoneHighlight() {
       if (!avRoot) return;
-      const isDark = document.body.classList.contains('dark');
-      const hlColor = new THREE.Color(isDark ? 0x38bdf8 : 0xf59e0b);
-
       const smoothStep = (e0, e1, x) => {
         const t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0)));
         return t * t * (3 - 2 * t);
@@ -5408,14 +5415,11 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
             mask = band(ny, 0.115, 0.285, 0.014) * (1 - smoothStep(0.17, 0.21, nx));
           }
 
-          // Сохраняем объёмную 3D-светотень манекена, плавно переводя оттенок выбранной зоны в акцентный цвет
-          const blend = mask * (isDark ? 0.76 : 0.68);
-          const lum = (base[i] + base[i + 1] + base[i + 2]) / 3;
-          const shadeBoost = 0.88 + lum * 0.42;
-
-          colArr[i]     = base[i]     * (1 - blend) + (hlColor.r * shadeBoost) * blend;
-          colArr[i + 1] = base[i + 1] * (1 - blend) + (hlColor.g * shadeBoost) * blend;
-          colArr[i + 2] = base[i + 2] * (1 - blend) + (hlColor.b * shadeBoost) * blend;
+          // Усиливаем яркость самого родного цвета зоны без смешивания с чужими цветами
+          const boost = 1 + mask * 0.28;
+          colArr[i]     = Math.min(1, base[i]     * boost);
+          colArr[i + 1] = Math.min(1, base[i + 1] * boost);
+          colArr[i + 2] = Math.min(1, base[i + 2] * boost);
         }
         colAttr.needsUpdate = true;
       });
