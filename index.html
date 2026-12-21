@@ -4865,69 +4865,67 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
       };
     }
 
-      function spawnScanPulseRing(z) {
+         function spawnScanPulseRing(z) {
       if (!avRoot || typeof THREE === 'undefined') return;
       const box = new THREE.Box3().setFromObject(avRoot);
       const minY = box.min.y;
       const spanY = (box.max.y - minY) || 1.7;
       const yPos = minY + z.ny * spanY;
 
-      let radA = 0.12, radB = 0.10, xOff = 0, zOff = 0.008, vertical = false;
-      if (z.key === 'neck')           { radA = 0.062; radB = 0.062; zOff = 0.004; }
-      else if (z.key === 'shoulders') { radA = 0.185; radB = 0.115; zOff = 0.004; }
-      else if (z.key === 'chest')     { radA = 0.152; radB = 0.122; zOff = 0.012; }
-      else if (z.key === 'waist')     { radA = 0.124; radB = 0.102; zOff = 0.008; }
-      else if (z.key === 'hips')      { radA = 0.162; radB = 0.130; zOff = -0.004; }
-      else if (z.key === 'thigh')     { radA = 0.168; radB = 0.105; xOff = 0; zOff = 0.008; }
-      else if (z.key === 'calf')      { radA = 0.132; radB = 0.088; xOff = 0; zOff = 0.000; }
-      else if (z.key === 'bicep')     { radA = 0.048; radB = 0.048; xOff = 0.305; zOff = 0.006; vertical = true; }
+      let radA = 0.13, radB = 0.11, xOff = 0, zOff = 0.01, isArm = false;
+      if (z.key === 'neck')           { radA = 0.068; radB = 0.068; zOff = 0.005; }
+      else if (z.key === 'shoulders') { radA = 0.195; radB = 0.125; zOff = 0.005; }
+      else if (z.key === 'chest')     { radA = 0.160; radB = 0.130; zOff = 0.012; }
+      else if (z.key === 'waist')     { radA = 0.132; radB = 0.110; zOff = 0.008; }
+      else if (z.key === 'hips')      { radA = 0.172; radB = 0.138; zOff = -0.004; }
+      else if (z.key === 'thigh')     { radA = 0.176; radB = 0.115; xOff = 0; zOff = 0.008; }
+      else if (z.key === 'calf')      { radA = 0.140; radB = 0.095; xOff = 0; zOff = 0.000; }
+      else if (z.key === 'bicep')     { radA = 0.056; radB = 0.056; xOff = 0.305; zOff = 0.006; isArm = true; }
 
       const isDark = document.body.classList.contains('dark');
       const ringColor = new THREE.Color(isDark ? 0x2ED59C : 0xE07A5F);
 
-      const createCrossRing = (offsetX) => {
-        const pts = [];
-        const segs = 80;
-        for (let i = 0; i < segs; i++) {
-          const a = (i / segs) * Math.PI * 2;
-          if (vertical) {
-            pts.push(new THREE.Vector3(0, Math.cos(a), Math.sin(a)));
-          } else {
-            pts.push(new THREE.Vector3(Math.cos(a), 0, Math.sin(a)));
-          }
-        }
-        const geo = new THREE.BufferGeometry().setFromPoints(pts);
-        const mat = new THREE.LineBasicMaterial({
+      const createVolumetricOval = (offsetX) => {
+        // Объёмный гладкий обруч (TorusGeometry) с заметным наклоном к камере, чтобы был виден красивый овал
+        const geo = new THREE.TorusGeometry(1, 0.024, 16, 80);
+        geo.rotateX(Math.PI / 2);
+
+        const mat = new THREE.MeshBasicMaterial({
           color: ringColor,
           transparent: true,
-          opacity: 0.95
+          opacity: 0.92,
+          depthWrite: false
         });
-        const ring = new THREE.LineLoop(geo, mat);
-        ring.position.set(offsetX, yPos, zOff);
-        if (vertical) {
-          ring.scale.set(1, radA * 0.96, radB * 0.96);
+
+        const mesh = new THREE.Mesh(geo, mat);
+        mesh.position.set(offsetX, yPos, zOff);
+
+        if (isArm) {
+          // Обруч поперёк руки с лёгким разворотом к камере, чтобы читался овал
+          mesh.rotation.z = Math.PI / 2;
+          mesh.rotation.y = offsetX > 0 ? -0.42 : 0.42;
+          mesh.scale.set(radA * 0.96, 1, radB * 0.96);
         } else {
-          ring.scale.set(radA * 0.96, 1, radB * 0.96);
+          // Заметный наклон вперёд к камере (~28°), раскрывающий красивый объёмный овал вокруг тела
+          mesh.rotation.x = 0.48;
+          mesh.scale.set(radA * 0.96, 1, radB * 0.96);
         }
-        avRoot.add(ring);
+
+        avRoot.add(mesh);
 
         const start = performance.now();
-        const dur = 1050;
+        const dur = 1150;
         const step = (now) => {
-          if (!ring.parent) { geo.dispose(); mat.dispose(); return; }
+          if (!mesh.parent) { geo.dispose(); mat.dispose(); return; }
           const t = Math.min(1, (now - start) / dur);
           const ease = 1 - Math.pow(1 - t, 3);
           const sc = 0.96 + ease * 0.16;
-          if (vertical) {
-            ring.scale.set(1, radA * sc, radB * sc);
-          } else {
-            ring.scale.set(radA * sc, 1, radB * sc);
-          }
-          mat.opacity = (t < 0.15 ? (t / 0.15) : (1 - (t - 0.15) / 0.85)) * 0.95;
+          mesh.scale.set(radA * sc, 1, radB * sc);
+          mat.opacity = (t < 0.18 ? (t / 0.18) : (1 - (t - 0.18) / 0.82)) * 0.92;
           if (t < 1) {
             requestAnimationFrame(step);
           } else {
-            avRoot.remove(ring);
+            avRoot.remove(mesh);
             geo.dispose();
             mat.dispose();
           }
@@ -4935,9 +4933,10 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
         requestAnimationFrame(step);
       };
 
-      createCrossRing(xOff);
-      if (xOff > 0) createCrossRing(-xOff);
+      createVolumetricOval(xOff);
+      if (xOff > 0) createVolumetricOval(-xOff);
     }
+
     function updateAvatarPinsPosition() {
       if (!avRoot || !avCamera || !avRenderer) return;
       const vp = document.getElementById('avViewport');
