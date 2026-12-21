@@ -4871,16 +4871,16 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
       };
     }
 
-       function spawnScanPulseRing(z) {
+     function spawnScanPulseRing(z) {
       if (!avRoot || typeof THREE === 'undefined') return;
       const box = new THREE.Box3().setFromObject(avRoot);
       const minY = box.min.y;
       const spanY = (box.max.y - minY) || 1.7;
 
       const specs = {
-        neck:      { ny: 0.875, inner: 0.72, radX: 0.085, radZ: 0.085, xOff: 0,     zOff: 0.005, isArm: false },
-        shoulders: { ny: 0.818, inner: 0.72, radX: 0.095, radZ: 0.095, xOff: 0.195, zOff: 0.004, isArm: true  },
-        bicep:     { ny: 0.812, inner: 0.72, radX: 0.072, radZ: 0.072, xOff: 0.315, zOff: 0.006, isArm: true  },
+        neck:      { ny: 0.872, inner: 0.64, radX: 0.105, radZ: 0.105, xOff: 0,     zOff: 0.008, isArm: false },
+        shoulders: { ny: 0.805, inner: 0.76, radX: 0.228, radZ: 0.135, xOff: 0,     zOff: 0.008, isArm: false },
+        bicep:     { ny: 0.812, inner: 0.72, radX: 0.072, radZ: 0.072, xOff: 0.325, zOff: 0.006, isArm: true  },
         chest:     { ny: 0.745, inner: 0.76, radX: 0.205, radZ: 0.165, xOff: 0,     zOff: 0.012, isArm: false },
         waist:     { ny: 0.625, inner: 0.76, radX: 0.172, radZ: 0.140, xOff: 0,     zOff: 0.008, isArm: false },
         hips:      { ny: 0.525, inner: 0.78, radX: 0.220, radZ: 0.178, xOff: 0,     zOff: -0.004,isArm: false },
@@ -4902,7 +4902,7 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
         if (sp.isArm) {
           holder.rotation.set(0, 0.25 * sideSign, (Math.PI / 2) * sideSign);
         } else {
-          holder.rotation.set(0.18, 0, 0);
+          holder.rotation.set(0.20, 0, 0);
         }
         holder.scale.set(sp.radX, 1, sp.radZ);
 
@@ -4948,8 +4948,8 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
           const alpha = t < 0.2 ? (t / 0.2) : (1 - (t - 0.2) / 0.8);
 
           holder.scale.set(sp.radX * sc, 1, sp.radZ * sc);
-          discMat.opacity = alpha * (isDark ? 0.42 : 0.62);
-          rimMat.opacity = alpha * (isDark ? 0.92 : 1.0);
+          discMat.opacity = alpha * (isDark ? 0.45 : 0.64);
+          rimMat.opacity = alpha * (isDark ? 0.95 : 1.0);
 
           if (t < 1) {
             requestAnimationFrame(step);
