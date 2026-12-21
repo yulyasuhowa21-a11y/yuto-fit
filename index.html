@@ -4871,7 +4871,7 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
       };
     }
 
-     function spawnScanPulseRing(z) {
+       function spawnScanPulseRing(z) {
       if (!avRoot || typeof THREE === 'undefined') return;
       const box = new THREE.Box3().setFromObject(avRoot);
       const minY = box.min.y;
@@ -4894,7 +4894,7 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
 
       const isDark = document.body.classList.contains('dark');
       const glowColor = new THREE.Color(isDark ? 0x2ED59C : 0xE07A5F);
-      const edgeColor = new THREE.Color(isDark ? 0xa7f3d0 : 0xffedd5);
+      const edgeColor = new THREE.Color(isDark ? 0xa7f3d0 : 0xffffff);
 
       const createPodiumOval = (sideSign) => {
         const holder = new THREE.Group();
@@ -4906,7 +4906,6 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
         }
         holder.scale.set(sp.radX, 1, sp.radZ);
 
-        // Широкий плоский светящийся диск-кольцо как подиум (задняя часть скрывается за манекеном)
         const discGeo = new THREE.RingGeometry(sp.inner, 1.0, 96);
         discGeo.rotateX(-Math.PI / 2);
         const discMat = new THREE.MeshBasicMaterial({
@@ -4919,7 +4918,6 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
         });
         const discMesh = new THREE.Mesh(discGeo, discMat);
 
-        // Светящийся внешний контур овала
         const rimGeo = new THREE.RingGeometry(0.955, 1.0, 96);
         rimGeo.rotateX(-Math.PI / 2);
         const rimMat = new THREE.MeshBasicMaterial({
@@ -4950,8 +4948,8 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
           const alpha = t < 0.2 ? (t / 0.2) : (1 - (t - 0.2) / 0.8);
 
           holder.scale.set(sp.radX * sc, 1, sp.radZ * sc);
-          discMat.opacity = alpha * 0.34;
-          rimMat.opacity = alpha * 0.88;
+          discMat.opacity = alpha * (isDark ? 0.42 : 0.62);
+          rimMat.opacity = alpha * (isDark ? 0.92 : 1.0);
 
           if (t < 1) {
             requestAnimationFrame(step);
@@ -5427,6 +5425,7 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
     }
        function updateAvatarZoneHighlight() {
       if (!avRoot) return;
+      const isDark = document.body.classList.contains('dark');
       const smoothStep = (e0, e1, x) => {
         const t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0)));
         return t * t * (3 - 2 * t);
@@ -5475,7 +5474,7 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
             mask = band(ny, 0.115, 0.285, 0.014) * (1 - smoothStep(0.17, 0.21, nx));
           }
 
-          const lift = mask * 0.24;
+          const lift = mask * (isDark ? 0.52 : 0.26);
           colArr[i]     = Math.min(1, base[i]     + (1 - base[i])     * lift);
           colArr[i + 1] = Math.min(1, base[i + 1] + (1 - base[i + 1]) * lift);
           colArr[i + 2] = Math.min(1, base[i + 2] + (1 - base[i + 2]) * lift);
