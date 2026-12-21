@@ -263,8 +263,8 @@ body.dark .vkbd-key.wide { background: #334155; }
     }
     @keyframes avLaserScan {
       0%   { top: 10%; opacity: 0; }
-      12%  { opacity: 0.95; }
-      88%  { opacity: 0.95; }
+      10%  { opacity: 0.95; }
+      90%  { opacity: 0.95; }
       100% { top: 76%; opacity: 0; }
     }
     .av-laser-beam {
@@ -273,13 +273,13 @@ body.dark .vkbd-key.wide { background: #334155; }
       right: 14%;
       height: 2px;
       background: linear-gradient(90deg, transparent 0%, var(--accent) 25%, #ffffff 50%, var(--accent) 75%, transparent 100%);
-      box-shadow: 0 0 12px 2px var(--accent);
+      box-shadow: 0 0 14px 2px var(--accent);
       pointer-events: none;
       z-index: 3;
       opacity: 0;
     }
     .av-laser-beam.run {
-      animation: avLaserScan 1.15s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+      animation: avLaserScan 2.35s cubic-bezier(0.35, 0, 0.25, 1) forwards;
     }
     .av-mode-pill {
       padding: 4px 9px;
@@ -298,7 +298,7 @@ body.dark .vkbd-key.wide { background: #334155; }
       color: var(--accent);
       background: color-mix(in srgb, var(--accent) 12%, var(--card));
     }
-        .av-floor-ring {
+    .av-floor-ring {
       position: absolute;
       bottom: 21.5%;
       left: 50%;
@@ -311,45 +311,23 @@ body.dark .vkbd-key.wide { background: #334155; }
       pointer-events: none;
       z-index: 1;
     }
-    .av-pin {
+    @keyframes avScanRingPulse {
+      0%   { transform: translate(-50%, -50%) scale(0.35); opacity: 0; }
+      22%  { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+      72%  { transform: translate(-50%, -50%) scale(1.2); opacity: 0.85; }
+      100% { transform: translate(-50%, -50%) scale(1.5); opacity: 0; }
+    }
+    .av-scan-ring {
       position: absolute;
-      width: 18px;
-      height: 18px;
-      margin: -9px 0 0 -9px;
+      width: 24px;
+      height: 24px;
       border-radius: 50%;
-      background: transparent;
-      border: none;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      z-index: 3;
-      padding: 0;
-      transition: transform 0.15s ease, opacity 0.2s ease;
-    }
-      .av-pin::after {
-      content: '';
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: transparent;
-      border: 1.5px solid rgba(255, 255, 255, 0.78);
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35), inset 0 0 2px rgba(0, 0, 0, 0.25);
-      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
-    }
-    .av-pin.active::after {
-      background: transparent;
-      border: 2px solid #ffffff;
-      transform: scale(1.35);
-      box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 55%, transparent), 0 0 10px var(--accent);
-    }
-    @keyframes avPinScanPulse {
-      0%   { transform: scale(1); }
-      45%  { transform: scale(1.65); background: var(--accent); box-shadow: 0 0 12px var(--accent); }
-      100% { transform: scale(1); }
-    }
-    .av-pin.scan-hit::after {
-      animation: avPinScanPulse 0.48s ease-out;
+      border: 1.8px solid var(--accent);
+      background: radial-gradient(circle, color-mix(in srgb, var(--accent) 45%, #ffffff) 0%, color-mix(in srgb, var(--accent) 15%, transparent) 65%, transparent 100%);
+      box-shadow: 0 0 12px 2px color-mix(in srgb, var(--accent) 65%, transparent);
+      pointer-events: none;
+      z-index: 4;
+      animation: avScanRingPulse 1.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
     .av-date-menu {
       position: absolute;
@@ -4853,9 +4831,7 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
 
     function selectAvatarZone(key) {
       selectedAvZoneKey = (selectedAvZoneKey === key) ? null : key;
-      document.querySelectorAll('.av-pin').forEach(p => {
-        p.classList.toggle('active', p.dataset.key === selectedAvZoneKey);
-      });
+      updateAvatarZoneHighlight();
       updateAvatarPinsPosition();
     }
 
@@ -4865,19 +4841,40 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
       openSubTab('checkin', document.getElementById('subBtnCheckin'));
     }
 
-    function buildAvatarPins() {
+    function getZoneScreenCoords(z) {
+      if (!avRoot || !avCamera) return null;
+      const vp = document.getElementById('avViewport');
+      if (!vp) return null;
+      const w = vp.clientWidth;
+      const h = vp.clientHeight;
+      if (!w || !h) return null;
+
+      const box = new THREE.Box3().setFromObject(avRoot);
+      const minY = box.min.y;
+      const spanY = (box.max.y - minY) || 1.7;
+      const v = new THREE.Vector3(z.rx, minY + z.ny * spanY, z.rz);
+      v.applyAxisAngle(new THREE.Vector3(0, 1, 0), avRoot.rotation.y);
+      v.y += avRoot.position.y;
+      v.project(avCamera);
+
+      return {
+        sx: (v.x * 0.5 + 0.5) * w,
+        sy: (-v.y * 0.5 + 0.5) * h,
+        w: w,
+        h: h
+      };
+    }
+
+    function spawnScanPulseRing(z) {
       const layer = document.getElementById('avPinsLayer');
-      if (!layer) return;
-      const latest = getActiveAvatarCheckin();
-      const filledZones = latest
-        ? AV_ZONES.filter(z => latest[z.key] !== null && latest[z.key] !== undefined && latest[z.key] !== '')
-        : [];
-      if (selectedAvZoneKey && !filledZones.some(z => z.key === selectedAvZoneKey)) {
-        selectedAvZoneKey = null;
-      }
-      layer.innerHTML = filledZones.map(z =>
-        `<button type="button" class="av-pin${selectedAvZoneKey === z.key ? ' active' : ''}" data-key="${z.key}" style="pointer-events:auto;" onclick="event.stopPropagation();selectAvatarZone('${z.key}')" aria-label="${z.label}"></button>`
-      ).join('');
+      const pos = getZoneScreenCoords(z);
+      if (!layer || !pos) return;
+      const ring = document.createElement('div');
+      ring.className = 'av-scan-ring';
+      ring.style.left = pos.sx.toFixed(1) + 'px';
+      ring.style.top = pos.sy.toFixed(1) + 'px';
+      layer.appendChild(ring);
+      setTimeout(() => { if (ring.parentNode) ring.remove(); }, 1300);
     }
 
     function updateAvatarPinsPosition() {
@@ -4889,63 +4886,49 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
       const h = vp.clientHeight;
       if (!w || !h) return;
 
-      const box = new THREE.Box3().setFromObject(avRoot);
-      const minY = box.min.y;
-      const spanY = (box.max.y - minY) || 1.7;
-      const v = new THREE.Vector3();
       const latest = getActiveAvatarCheckin();
       let activeShown = false;
 
-      AV_ZONES.forEach(z => {
-        const pin = document.querySelector(`.av-pin[data-key="${z.key}"]`);
-        if (!pin) return;
-        v.set(z.rx, minY + z.ny * spanY, z.rz);
-        v.applyAxisAngle(new THREE.Vector3(0, 1, 0), avRoot.rotation.y);
-        v.y += avRoot.position.y;
-
-        const isBack = v.z < -0.04;
-        v.project(avCamera);
-        const sx = (v.x * 0.5 + 0.5) * w;
-        const sy = (-v.y * 0.5 + 0.5) * h;
-
-        pin.style.left = sx.toFixed(1) + 'px';
-        pin.style.top = sy.toFixed(1) + 'px';
-        pin.style.opacity = isBack ? '0.25' : '1';
-
-        if (tip && selectedAvZoneKey === z.key && latest) {
-          activeShown = true;
-          const val = latest[z.key];
-          tip.textContent = `${z.label}: ${val} см`;
-          tip.classList.remove('hide');
+      if (tip && selectedAvZoneKey && latest) {
+        const z = AV_ZONES.find(item => item.key === selectedAvZoneKey);
+        const val = z ? latest[z.key] : null;
+        if (z && val !== null && val !== undefined && val !== '') {
+          const pos = getZoneScreenCoords(z);
+          if (pos) {
+            activeShown = true;
+            tip.textContent = `${z.label}: ${val} см`;
+            tip.classList.remove('hide');
 
             if (z.key === 'bicep' || z.key === 'shoulders') {
-            tip.style.top = (sy - 24).toFixed(1) + 'px';
-            if (sx > w * 0.5) {
-              tip.style.right = 'auto';
-              tip.style.left = Math.min(w - 118, sx - 6).toFixed(1) + 'px';
+              tip.style.top = (pos.sy - 24).toFixed(1) + 'px';
+              if (pos.sx > w * 0.5) {
+                tip.style.right = 'auto';
+                tip.style.left = Math.min(w - 118, pos.sx - 6).toFixed(1) + 'px';
+              } else {
+                tip.style.left = 'auto';
+                tip.style.right = Math.min(w - 118, w - pos.sx - 6).toFixed(1) + 'px';
+              }
             } else {
-              tip.style.left = 'auto';
-              tip.style.right = Math.min(w - 118, w - sx - 6).toFixed(1) + 'px';
-            }
-          } else {
-            tip.style.top = sy.toFixed(1) + 'px';
-            const openLeft = sx < w * 0.49 || (Math.abs(sx - w * 0.5) < 6 && z.dir === 'left');
-            if (openLeft) {
-              tip.style.left = 'auto';
-              tip.style.right = (w - sx + 14).toFixed(1) + 'px';
-            } else {
-              tip.style.right = 'auto';
-              tip.style.left = (sx + 14).toFixed(1) + 'px';
+              tip.style.top = pos.sy.toFixed(1) + 'px';
+              const openLeft = pos.sx < w * 0.49 || (Math.abs(pos.sx - w * 0.5) < 6 && z.dir === 'left');
+              if (openLeft) {
+                tip.style.left = 'auto';
+                tip.style.right = (w - pos.sx + 14).toFixed(1) + 'px';
+              } else {
+                tip.style.right = 'auto';
+                tip.style.left = (pos.sx + 14).toFixed(1) + 'px';
+              }
             }
           }
         }
-      });
+      }
 
       if (tip && !activeShown) tip.classList.add('hide');
-      
+
+      const box = new THREE.Box3().setFromObject(avRoot);
       const ring = document.querySelector('.av-floor-ring');
       if (ring) {
-        v.set(0, minY + avRoot.position.y, 0);
+        const v = new THREE.Vector3(0, box.min.y + avRoot.position.y, 0);
         v.project(avCamera);
         const rx = (v.x * 0.5 + 0.5) * w;
         const ry = (-v.y * 0.5 + 0.5) * h;
@@ -4955,7 +4938,6 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
         ring.style.width = (146 * avZoom).toFixed(1) + 'px';
       }
     }
-
     function fitAvatarToViewport() {
       if (!avCamera || !avRenderer || !avRoot) return;
       const vp = document.getElementById('avViewport');
@@ -4986,25 +4968,26 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
     let avWireframeMode = false;
     let avGhostCompareMode = false;
 
-        function triggerAvatarLaser() {
+    function triggerAvatarLaser() {
       const beam = document.getElementById('avLaserBeam');
+      const layer = document.getElementById('avPinsLayer');
+      if (layer) layer.innerHTML = '';
       if (!beam) return;
       beam.classList.remove('run');
       void beam.offsetWidth;
       beam.classList.add('run');
 
+      const latest = getActiveAvatarCheckin();
+      if (!latest) return;
+
       AV_ZONES.forEach(z => {
-        const pin = document.querySelector(`.av-pin[data-key="${z.key}"]`);
-        if (!pin) return;
-        const delayMs = Math.round((1 - z.ny) * 1050);
-        setTimeout(() => {
-          pin.classList.remove('scan-hit');
-          void pin.offsetWidth;
-          pin.classList.add('scan-hit');
-        }, delayMs);
+        const val = latest[z.key];
+        if (val === null || val === undefined || val === '') return;
+        const progress = Math.max(0, Math.min(1, (0.90 - z.ny) / 0.80));
+        const delayMs = Math.round(180 + progress * 1950);
+        setTimeout(() => spawnScanPulseRing(z), delayMs);
       });
     }
-
     function toggleAvatarWireframe() {
       avWireframeMode = !avWireframeMode;
       const btn = document.getElementById('avWireframeBtn');
@@ -5194,6 +5177,12 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
           const ny = (wy - minY) / spanY;
           const nx = Math.abs(wx - rawCenter.x) / (spanX * 0.5);
           const relZ = wz - rawCenter.z;
+          if (!child.userData.bodyCoords) {
+            child.userData.bodyCoords = new Float32Array(arr.length);
+          }
+          child.userData.bodyCoords[i] = ny;
+          child.userData.bodyCoords[i + 1] = nx;
+          child.userData.bodyCoords[i + 2] = relZ / spanY;
 
           const isArmHeight = ny > 0.72 && ny < 0.86;
           const armW = isArmHeight ? smoothStep(0.18, 0.36, nx) : 0;
@@ -5313,6 +5302,13 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
           colArr[i]     = baseColor.r * shade;
           colArr[i + 1] = baseColor.g * shade;
           colArr[i + 2] = baseColor.b * shade;
+          if (!child.userData.baseColors) {
+          child.userData.baseColors = new Float32Array(arr.length);
+          }
+          child.userData.baseColors[i] = colArr[i];
+          child.userData.baseColors[i + 1] = colArr[i + 1];
+          child.userData.baseColors[i + 2] = colArr[i + 2];
+
 
           vTmp.set(fx, fy, fz).applyMatrix4(invMat);
           arr[i]     = vTmp.x;
@@ -5330,6 +5326,61 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
       model.position.set(-scaledCenter.x, -0.97 - scaledBox.min.y, -scaledCenter.z);
 
       return { hVal, latest };
+    }
+        function updateAvatarZoneHighlight() {
+      if (!avRoot) return;
+      const isDark = document.body.classList.contains('dark');
+      const hlColor = new THREE.Color(isDark ? 0xa7f3d0 : 0xffedd5);
+      const gauss = (x, mu, sigma) => {
+        const d = (x - mu) / sigma;
+        return Math.exp(-0.5 * d * d);
+      };
+      const smoothStep = (e0, e1, x) => {
+        const t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0)));
+        return t * t * (3 - 2 * t);
+      };
+
+      avRoot.traverse((child) => {
+        if (!child.isMesh || !child.geometry || !child.userData.baseColors || !child.userData.bodyCoords) return;
+        const colAttr = child.geometry.attributes.color;
+        if (!colAttr) return;
+        const colArr = colAttr.array;
+        const base = child.userData.baseColors;
+        const coords = child.userData.bodyCoords;
+        const key = selectedAvZoneKey;
+
+        for (let i = 0; i < colArr.length; i += 3) {
+          let glow = 0;
+          if (key) {
+            const ny = coords[i];
+            const nx = coords[i + 1];
+
+            if (key === 'neck') {
+              glow = gauss(ny, 0.855, 0.026) * (1 - smoothStep(0.11, 0.16, nx));
+            } else if (key === 'shoulders') {
+              glow = gauss(ny, 0.815, 0.036) * smoothStep(0.12, 0.20, nx) * (1 - smoothStep(0.32, 0.42, nx));
+            } else if (key === 'chest') {
+              glow = gauss(ny, 0.745, 0.045) * (1 - smoothStep(0.20, 0.28, nx));
+            } else if (key === 'bicep') {
+              glow = smoothStep(0.73, 0.77, ny) * (1 - smoothStep(0.84, 0.87, ny)) * smoothStep(0.26, 0.36, nx) * (1 - smoothStep(0.55, 0.66, nx));
+            } else if (key === 'waist') {
+              glow = gauss(ny, 0.625, 0.045) * (1 - smoothStep(0.18, 0.25, nx));
+            } else if (key === 'hips') {
+              glow = gauss(ny, 0.525, 0.052) * (1 - smoothStep(0.22, 0.30, nx));
+            } else if (key === 'thigh') {
+              glow = gauss(ny, 0.375, 0.068) * smoothStep(0.02, 0.06, nx) * (1 - smoothStep(0.20, 0.27, nx));
+            } else if (key === 'calf') {
+              glow = gauss(ny, 0.185, 0.055) * (1 - smoothStep(0.15, 0.22, nx));
+            }
+          }
+
+          const k = Math.min(0.68, glow * 0.68);
+          colArr[i]     = base[i]     + (hlColor.r - base[i])     * k;
+          colArr[i + 1] = base[i + 1] + (hlColor.g - base[i + 1]) * k;
+          colArr[i + 2] = base[i + 2] + (hlColor.b - base[i + 2]) * k;
+        }
+        colAttr.needsUpdate = true;
+      });
     }
     function buildAvatarMesh() {
       if (!avScene || typeof THREE === 'undefined') return;
@@ -5384,7 +5435,11 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
         avScene.add(avRoot);
         fitAvatarToViewport();
         triggerAvatarLaser();
-        buildAvatarPins();
+        const latest = getActiveAvatarCheckin();
+        if (selectedAvZoneKey && (!latest || latest[selectedAvZoneKey] === null || latest[selectedAvZoneKey] === undefined || latest[selectedAvZoneKey] === '')) {
+          selectedAvZoneKey = null;
+        }
+        updateAvatarZoneHighlight();
         updateAvatarPinsPosition();
 
          const badge = document.getElementById('avMetaBadge');
@@ -5520,8 +5575,41 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
         avRimLight.position.set(-1.8, 1.2, -2.2);
         avScene.add(avRimLight);
 
-        let dragging = false, prevX = 0, prevY = 0;
+        let dragging = false, prevX = 0, prevY = 0, downX = 0, downY = 0;
         let pinchStartDist = 0, pinchStartZoom = 1.0, lastTapTime = 0;
+        const raycaster = new THREE.Raycaster();
+        const pointerNdc = new THREE.Vector2();
+
+        function detectBodyZoneAtPointer(clientX, clientY) {
+          if (!avRoot || !avCamera || !avRenderer) return null;
+          const rect = avRenderer.domElement.getBoundingClientRect();
+          if (!rect.width || !rect.height) return null;
+          pointerNdc.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+          pointerNdc.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+          raycaster.setFromCamera(pointerNdc, avCamera);
+          const hits = raycaster.intersectObjects(avRoot.children, true);
+          if (!hits || !hits.length) return null;
+
+          const hitPoint = hits[0].point;
+          const box = new THREE.Box3().setFromObject(avRoot);
+          const size = new THREE.Vector3();
+          const center = new THREE.Vector3();
+          box.getSize(size);
+          box.getCenter(center);
+
+          const ny = (hitPoint.y - box.min.y) / (size.y || 1);
+          const nx = Math.abs(hitPoint.x - center.x) / ((size.x * 0.5) || 1);
+
+          if (ny >= 0.83 && ny <= 0.90 && nx < 0.24) return 'neck';
+          if (ny >= 0.72 && ny <= 0.86 && nx >= 0.34) return 'bicep';
+          if (ny >= 0.78 && ny <= 0.85 && nx >= 0.20 && nx < 0.36) return 'shoulders';
+          if (ny >= 0.69 && ny < 0.79 && nx < 0.34) return 'chest';
+          if (ny >= 0.58 && ny < 0.69 && nx < 0.32) return 'waist';
+          if (ny >= 0.46 && ny < 0.58 && nx < 0.36) return 'hips';
+          if (ny >= 0.28 && ny < 0.46 && nx < 0.32) return 'thigh';
+          if (ny >= 0.10 && ny < 0.28 && nx < 0.28) return 'calf';
+          return null;
+        }
 
         vp.addEventListener('touchstart', (e) => {
           if (e.touches.length === 2) {
@@ -5566,17 +5654,9 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
           }
           lastTapTime = now;
 
-          if (!e.target.closest('.av-pin')) {
-            selectedAvZoneKey = null;
-            document.querySelectorAll('.av-pin').forEach(p => p.classList.remove('active'));
-            const tip = document.getElementById('avPinTip');
-            if (tip) tip.classList.add('hide');
-            const sr = document.getElementById('avSliceRing');
-            if (sr) sr.classList.add('hide');
-          }
           dragging = true;
-          prevX = e.clientX;
-          prevY = e.clientY;
+          downX = prevX = e.clientX;
+          downY = prevY = e.clientY;
         });
 
         window.addEventListener('pointermove', (e) => {
@@ -5591,7 +5671,23 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
             avTargetPanY = Math.max(-maxPan, Math.min(maxPan, avTargetPanY + dy * 0.0022));
           }
         });
-        window.addEventListener('pointerup', () => { dragging = false; });
+
+        window.addEventListener('pointerup', (e) => {
+          if (!dragging) return;
+          dragging = false;
+          if (Math.hypot(e.clientX - downX, e.clientY - downY) < 7) {
+            const hitZone = detectBodyZoneAtPointer(e.clientX, e.clientY);
+            const latest = getActiveAvatarCheckin();
+            const hasVal = hitZone && latest && latest[hitZone] !== null && latest[hitZone] !== undefined && latest[hitZone] !== '';
+            if (hasVal) {
+              selectAvatarZone(hitZone);
+            } else if (selectedAvZoneKey) {
+              selectedAvZoneKey = null;
+              updateAvatarZoneHighlight();
+              updateAvatarPinsPosition();
+            }
+          }
+        });
 
         if (typeof ResizeObserver !== 'undefined') {
           new ResizeObserver(() => fitAvatarToViewport()).observe(vp);
