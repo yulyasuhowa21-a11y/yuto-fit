@@ -4871,22 +4871,21 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
       };
     }
 
-        function spawnScanPulseRing(z) {
+     function spawnScanPulseRing(z) {
       if (!avRoot || typeof THREE === 'undefined') return;
       const box = new THREE.Box3().setFromObject(avRoot);
       const minY = box.min.y;
       const spanY = (box.max.y - minY) || 1.7;
 
-      // Точные анатомические координаты и аккуратные нерастянутые размеры каждого пояса
       const specs = {
-        neck:      { ny: 0.875, radA: 0.056, radB: 0.056, xOff: 0,     zOff: 0.008, tiltX: 0.25, tiltZ: 0,    tiltY: 0 },
-        shoulders: { ny: 0.818, radA: 0.068, radB: 0.064, xOff: 0.185, zOff: 0.004, tiltX: 0,    tiltZ: 1.15, tiltY: 0.25 },
-        bicep:     { ny: 0.812, radA: 0.050, radB: 0.050, xOff: 0.315, zOff: 0.006, tiltX: 0,    tiltZ: 1.57, tiltY: 0.20 },
-        chest:     { ny: 0.745, radA: 0.148, radB: 0.122, xOff: 0,     zOff: 0.012, tiltX: 0.26, tiltZ: 0,    tiltY: 0 },
-        waist:     { ny: 0.625, radA: 0.122, radB: 0.102, xOff: 0,     zOff: 0.008, tiltX: 0.26, tiltZ: 0,    tiltY: 0 },
-        hips:      { ny: 0.525, radA: 0.160, radB: 0.130, xOff: 0,     zOff: -0.004,tiltX: 0.26, tiltZ: 0,    tiltY: 0 },
-        thigh:     { ny: 0.375, radA: 0.164, radB: 0.106, xOff: 0,     zOff: 0.008, tiltX: 0.26, tiltZ: 0,    tiltY: 0 },
-        calf:      { ny: 0.185, radA: 0.130, radB: 0.088, xOff: 0,     zOff: 0.000, tiltX: 0.26, tiltZ: 0,    tiltY: 0 }
+        neck:      { ny: 0.875, inner: 0.72, radX: 0.085, radZ: 0.085, xOff: 0,     zOff: 0.005, isArm: false },
+        shoulders: { ny: 0.818, inner: 0.72, radX: 0.095, radZ: 0.095, xOff: 0.195, zOff: 0.004, isArm: true  },
+        bicep:     { ny: 0.812, inner: 0.72, radX: 0.072, radZ: 0.072, xOff: 0.315, zOff: 0.006, isArm: true  },
+        chest:     { ny: 0.745, inner: 0.76, radX: 0.205, radZ: 0.165, xOff: 0,     zOff: 0.012, isArm: false },
+        waist:     { ny: 0.625, inner: 0.76, radX: 0.172, radZ: 0.140, xOff: 0,     zOff: 0.008, isArm: false },
+        hips:      { ny: 0.525, inner: 0.78, radX: 0.220, radZ: 0.178, xOff: 0,     zOff: -0.004,isArm: false },
+        thigh:     { ny: 0.375, inner: 0.78, radX: 0.225, radZ: 0.148, xOff: 0,     zOff: 0.008, isArm: false },
+        calf:      { ny: 0.185, inner: 0.76, radX: 0.182, radZ: 0.125, xOff: 0,     zOff: 0.000, isArm: false }
       };
 
       const sp = specs[z.key];
@@ -4895,67 +4894,78 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
 
       const isDark = document.body.classList.contains('dark');
       const glowColor = new THREE.Color(isDark ? 0x2ED59C : 0xE07A5F);
-      const softColor = new THREE.Color(isDark ? 0xa7f3d0 : 0xffedd5);
+      const edgeColor = new THREE.Color(isDark ? 0xa7f3d0 : 0xffedd5);
 
-      const createSoftBelt = (sideSign) => {
+      const createPodiumOval = (sideSign) => {
         const holder = new THREE.Group();
         holder.position.set(sp.xOff * sideSign, yPos, sp.zOff);
-        holder.rotation.set(sp.tiltX, sp.tiltY * sideSign, sp.tiltZ * sideSign);
-        holder.scale.set(sp.radA, 1, sp.radB);
+        if (sp.isArm) {
+          holder.rotation.set(0, 0.25 * sideSign, (Math.PI / 2) * sideSign);
+        } else {
+          holder.rotation.set(0.18, 0, 0);
+        }
+        holder.scale.set(sp.radX, 1, sp.radZ);
 
-        // 3 мягких полупрозрачных слоя с depthTest: true (задняя половина естественно скрывается за телом!)
-        const layers = [
-          { tube: 0.034, color: glowColor, maxOp: 0.22 },
-          { tube: 0.018, color: glowColor, maxOp: 0.45 },
-          { tube: 0.008, color: softColor, maxOp: 0.78 }
-        ];
-
-        const meshes = layers.map(l => {
-          const geo = new THREE.TorusGeometry(1, l.tube, 14, 96);
-          geo.rotateX(Math.PI / 2);
-          const mat = new THREE.MeshBasicMaterial({
-            color: l.color,
-            transparent: true,
-            opacity: 0,
-            depthTest: true,
-            depthWrite: false
-          });
-          const m = new THREE.Mesh(geo, mat);
-          holder.add(m);
-          return { geo, mat, maxOp: l.maxOp };
+        // Широкий плоский светящийся диск-кольцо как подиум (задняя часть скрывается за манекеном)
+        const discGeo = new THREE.RingGeometry(sp.inner, 1.0, 96);
+        discGeo.rotateX(-Math.PI / 2);
+        const discMat = new THREE.MeshBasicMaterial({
+          color: glowColor,
+          side: THREE.DoubleSide,
+          transparent: true,
+          opacity: 0,
+          depthTest: true,
+          depthWrite: false
         });
+        const discMesh = new THREE.Mesh(discGeo, discMat);
 
+        // Светящийся внешний контур овала
+        const rimGeo = new THREE.RingGeometry(0.955, 1.0, 96);
+        rimGeo.rotateX(-Math.PI / 2);
+        const rimMat = new THREE.MeshBasicMaterial({
+          color: edgeColor,
+          side: THREE.DoubleSide,
+          transparent: true,
+          opacity: 0,
+          depthTest: true,
+          depthWrite: false
+        });
+        const rimMesh = new THREE.Mesh(rimGeo, rimMat);
+
+        holder.add(discMesh);
+        holder.add(rimMesh);
         avRoot.add(holder);
 
         const start = performance.now();
         const dur = 1250;
         const step = (now) => {
           if (!holder.parent) {
-            meshes.forEach(item => { item.geo.dispose(); item.mat.dispose(); });
+            discGeo.dispose(); discMat.dispose();
+            rimGeo.dispose(); rimMat.dispose();
             return;
           }
           const t = Math.min(1, (now - start) / dur);
           const ease = 1 - Math.pow(1 - t, 3);
-          const sc = 0.96 + ease * 0.10;
-          const alpha = t < 0.22 ? (t / 0.22) : (1 - (t - 0.22) / 0.78);
+          const sc = 0.94 + ease * 0.12;
+          const alpha = t < 0.2 ? (t / 0.2) : (1 - (t - 0.2) / 0.8);
 
-          holder.scale.set(sp.radA * sc, 1, sp.radB * sc);
-          meshes.forEach(item => {
-            item.mat.opacity = alpha * item.maxOp;
-          });
+          holder.scale.set(sp.radX * sc, 1, sp.radZ * sc);
+          discMat.opacity = alpha * 0.34;
+          rimMat.opacity = alpha * 0.88;
 
           if (t < 1) {
             requestAnimationFrame(step);
           } else {
             avRoot.remove(holder);
-            meshes.forEach(item => { item.geo.dispose(); item.mat.dispose(); });
+            discGeo.dispose(); discMat.dispose();
+            rimGeo.dispose(); rimMat.dispose();
           }
         };
         requestAnimationFrame(step);
       };
 
-      createSoftBelt(1);
-      if (sp.xOff > 0) createSoftBelt(-1);
+      createPodiumOval(1);
+      if (sp.xOff > 0) createPodiumOval(-1);
     }
 
     function updateAvatarPinsPosition() {
@@ -5415,7 +5425,7 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
 
       return { hVal, latest };
     }
-         function updateAvatarZoneHighlight() {
+       function updateAvatarZoneHighlight() {
       if (!avRoot) return;
       const smoothStep = (e0, e1, x) => {
         const t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0)));
@@ -5465,11 +5475,10 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
             mask = band(ny, 0.115, 0.285, 0.014) * (1 - smoothStep(0.17, 0.21, nx));
           }
 
-          // Усиливаем яркость самого родного цвета зоны без смешивания с чужими цветами
-          const boost = 1 + mask * 0.28;
-          colArr[i]     = Math.min(1, base[i]     * boost);
-          colArr[i + 1] = Math.min(1, base[i + 1] * boost);
-          colArr[i + 2] = Math.min(1, base[i + 2] * boost);
+          const lift = mask * 0.24;
+          colArr[i]     = Math.min(1, base[i]     + (1 - base[i])     * lift);
+          colArr[i + 1] = Math.min(1, base[i + 1] + (1 - base[i + 1]) * lift);
+          colArr[i + 2] = Math.min(1, base[i + 2] + (1 - base[i + 2]) * lift);
         }
         colAttr.needsUpdate = true;
       });
