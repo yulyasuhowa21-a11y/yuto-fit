@@ -4865,76 +4865,119 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
       };
     }
 
-         function spawnScanPulseRing(z) {
-      if (!avRoot || typeof THREE === 'undefined') return;
+      let avActiveZoneHaloGroup = null;
+
+    function buildNeonHaloGroup(z, isPulse) {
+      if (!avRoot || typeof THREE === 'undefined') return null;
       const box = new THREE.Box3().setFromObject(avRoot);
       const minY = box.min.y;
       const spanY = (box.max.y - minY) || 1.7;
       const yPos = minY + z.ny * spanY;
 
-      let radA = 0.13, radB = 0.11, xOff = 0, zOff = 0.01, isArm = false;
+      let radA = 0.13, radB = 0.11, xOff = 0, zOff = 0.008, isArm = false;
       if (z.key === 'neck')           { radA = 0.068; radB = 0.068; zOff = 0.005; }
-      else if (z.key === 'shoulders') { radA = 0.195; radB = 0.125; zOff = 0.005; }
-      else if (z.key === 'chest')     { radA = 0.160; radB = 0.130; zOff = 0.012; }
-      else if (z.key === 'waist')     { radA = 0.132; radB = 0.110; zOff = 0.008; }
-      else if (z.key === 'hips')      { radA = 0.172; radB = 0.138; zOff = -0.004; }
+      else if (z.key === 'shoulders') { radA = 0.198; radB = 0.125; zOff = 0.005; }
+      else if (z.key === 'chest')     { radA = 0.162; radB = 0.132; zOff = 0.012; }
+      else if (z.key === 'waist')     { radA = 0.132; radB = 0.108; zOff = 0.008; }
+      else if (z.key === 'hips')      { radA = 0.174; radB = 0.138; zOff = -0.004; }
       else if (z.key === 'thigh')     { radA = 0.176; radB = 0.115; xOff = 0; zOff = 0.008; }
       else if (z.key === 'calf')      { radA = 0.140; radB = 0.095; xOff = 0; zOff = 0.000; }
       else if (z.key === 'bicep')     { radA = 0.056; radB = 0.056; xOff = 0.305; zOff = 0.006; isArm = true; }
 
       const isDark = document.body.classList.contains('dark');
-      const ringColor = new THREE.Color(isDark ? 0x2ED59C : 0xE07A5F);
+      const glowColor = new THREE.Color(isDark ? 0x2ED59C : 0xE07A5F);
+      const coreColor = new THREE.Color(isDark ? 0xecfdf5 : 0xfff7ed);
 
-      const createVolumetricOval = (offsetX) => {
-        // Объёмный гладкий обруч (TorusGeometry) с заметным наклоном к камере, чтобы был виден красивый овал
-        const geo = new THREE.TorusGeometry(1, 0.024, 16, 80);
-        geo.rotateX(Math.PI / 2);
+      const group = new THREE.Group();
+      const disposables = [];
 
-        const mat = new THREE.MeshBasicMaterial({
-          color: ringColor,
+      const addRingPair = (offsetX) => {
+        // 1. Яркое светящееся ядро обруча
+        const coreGeo = new THREE.TorusGeometry(1, 0.010, 14, 96);
+        coreGeo.rotateX(Math.PI / 2);
+        const coreMat = new THREE.MeshBasicMaterial({
+          color: coreColor,
           transparent: true,
-          opacity: 0.92,
+          opacity: 0.95,
+          blending: THREE.AdditiveBlending,
           depthWrite: false
         });
+        const coreMesh = new THREE.Mesh(coreGeo, coreMat);
 
-        const mesh = new THREE.Mesh(geo, mat);
-        mesh.position.set(offsetX, yPos, zOff);
+        // 2. Мягкий широкий неоновый ореол вокруг ядра
+        const auraGeo = new THREE.TorusGeometry(1, 0.036, 14, 96);
+        auraGeo.rotateX(Math.PI / 2);
+        const auraMat = new THREE.MeshBasicMaterial({
+          color: glowColor,
+          transparent: true,
+          opacity: 0.45,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false
+        });
+        const auraMesh = new THREE.Mesh(auraGeo, auraMat);
 
+        const holder = new THREE.Group();
+        holder.position.set(offsetX, yPos, zOff);
         if (isArm) {
-          // Обруч поперёк руки с лёгким разворотом к камере, чтобы читался овал
-          mesh.rotation.z = Math.PI / 2;
-          mesh.rotation.y = offsetX > 0 ? -0.42 : 0.42;
-          mesh.scale.set(radA * 0.96, 1, radB * 0.96);
+          holder.rotation.z = Math.PI / 2;
+          holder.rotation.y = offsetX > 0 ? -0.35 : 0.35;
         } else {
-          // Заметный наклон вперёд к камере (~28°), раскрывающий красивый объёмный овал вокруг тела
-          mesh.rotation.x = 0.48;
-          mesh.scale.set(radA * 0.96, 1, radB * 0.96);
+          holder.rotation.x = 0.32;
         }
+        holder.scale.set(radA, 1, radB);
+        holder.add(auraMesh);
+        holder.add(coreMesh);
+        group.add(holder);
 
-        avRoot.add(mesh);
-
-        const start = performance.now();
-        const dur = 1150;
-        const step = (now) => {
-          if (!mesh.parent) { geo.dispose(); mat.dispose(); return; }
-          const t = Math.min(1, (now - start) / dur);
-          const ease = 1 - Math.pow(1 - t, 3);
-          const sc = 0.96 + ease * 0.16;
-          mesh.scale.set(radA * sc, 1, radB * sc);
-          mat.opacity = (t < 0.18 ? (t / 0.18) : (1 - (t - 0.18) / 0.82)) * 0.92;
-          if (t < 1) {
-            requestAnimationFrame(step);
-          } else {
-            avRoot.remove(mesh);
-            geo.dispose();
-            mat.dispose();
-          }
-        };
-        requestAnimationFrame(step);
+        disposables.push({ coreGeo, coreMat, auraGeo, auraMat, holder, radA, radB });
       };
 
-      createVolumetricOval(xOff);
-      if (xOff > 0) createVolumetricOval(-xOff);
+      addRingPair(xOff);
+      if (xOff > 0) addRingPair(-xOff);
+
+      group.userData.disposables = disposables;
+      avRoot.add(group);
+      return group;
+    }
+
+    function disposeHaloGroup(group) {
+      if (!group) return;
+      if (group.parent) group.parent.remove(group);
+      (group.userData.disposables || []).forEach(d => {
+        d.coreGeo.dispose();
+        d.coreMat.dispose();
+        d.auraGeo.dispose();
+        d.auraMat.dispose();
+      });
+    }
+
+    function spawnScanPulseRing(z) {
+      const group = buildNeonHaloGroup(z, true);
+      if (!group) return;
+      const items = group.userData.disposables || [];
+      const start = performance.now();
+      const dur = 1200;
+
+      const step = (now) => {
+        if (!group.parent) { disposeHaloGroup(group); return; }
+        const t = Math.min(1, (now - start) / dur);
+        const ease = 1 - Math.pow(1 - t, 3);
+        const sc = 0.94 + ease * 0.16;
+        const alpha = t < 0.18 ? (t / 0.18) : (1 - (t - 0.18) / 0.82);
+
+        items.forEach(d => {
+          d.holder.scale.set(d.radA * sc, 1, d.radB * sc);
+          d.coreMat.opacity = alpha * 0.95;
+          d.auraMat.opacity = alpha * 0.45;
+        });
+
+        if (t < 1) {
+          requestAnimationFrame(step);
+        } else {
+          disposeHaloGroup(group);
+        }
+      };
+      requestAnimationFrame(step);
     }
 
     function updateAvatarPinsPosition() {
@@ -5394,64 +5437,33 @@ const roStyle = 'background:var(--bg);border-color:color-mix(in srgb, var(--bord
 
       return { hVal, latest };
     }
-     function updateAvatarZoneHighlight() {
+       function updateAvatarZoneHighlight() {
+      if (avActiveZoneHaloGroup) {
+        disposeHaloGroup(avActiveZoneHaloGroup);
+        avActiveZoneHaloGroup = null;
+      }
       if (!avRoot) return;
-      const smoothStep = (e0, e1, x) => {
-        const t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0)));
-        return t * t * (3 - 2 * t);
-      };
-      const band = (val, minV, maxV, feather) => {
-        return smoothStep(minV - feather, minV + feather, val) *
-               (1 - smoothStep(maxV - feather, maxV + feather, val));
-      };
 
+      // Возвращаем телу его чистый исходный цвет без затемнения
       avRoot.traverse((child) => {
-        if (!child.isMesh || !child.geometry || !child.userData.baseColors || !child.userData.bodyCoords) return;
+        if (!child.isMesh || !child.geometry || !child.userData.baseColors) return;
         const colAttr = child.geometry.attributes.color;
         if (!colAttr) return;
         const colArr = colAttr.array;
         const base = child.userData.baseColors;
-        const coords = child.userData.bodyCoords;
-        const key = selectedAvZoneKey;
-
-        for (let i = 0; i < colArr.length; i += 3) {
-          if (!key) {
-            colArr[i]     = base[i];
-            colArr[i + 1] = base[i + 1];
-            colArr[i + 2] = base[i + 2];
-            continue;
-          }
-
-          const ny = coords[i];
-          const nx = coords[i + 1];
-          let mask = 0;
-
-          if (key === 'neck') {
-            mask = band(ny, 0.835, 0.892, 0.010) * (1 - smoothStep(0.11, 0.14, nx));
-          } else if (key === 'shoulders') {
-            mask = band(ny, 0.785, 0.850, 0.012) * band(nx, 0.14, 0.30, 0.018);
-          } else if (key === 'bicep') {
-            mask = band(ny, 0.735, 0.855, 0.012) * band(nx, 0.30, 0.56, 0.020);
-          } else if (key === 'chest') {
-            mask = band(ny, 0.695, 0.795, 0.012) * (1 - smoothStep(0.20, 0.24, nx));
-          } else if (key === 'waist') {
-            mask = band(ny, 0.585, 0.695, 0.012) * (1 - smoothStep(0.19, 0.23, nx));
-          } else if (key === 'hips') {
-            mask = band(ny, 0.475, 0.585, 0.012) * (1 - smoothStep(0.23, 0.27, nx));
-          } else if (key === 'thigh') {
-            mask = band(ny, 0.285, 0.475, 0.012) * (1 - smoothStep(0.21, 0.25, nx));
-          } else if (key === 'calf') {
-            mask = band(ny, 0.115, 0.285, 0.012) * (1 - smoothStep(0.17, 0.21, nx));
-          }
-
-          // Сохраняем 3D-светотень манекена, углубляя тон только внутри чёткой анатомической зоны
-          const shadeMul = 1 - mask * 0.44;
-          colArr[i]     = base[i]     * shadeMul;
-          colArr[i + 1] = base[i + 1] * shadeMul;
-          colArr[i + 2] = base[i + 2] * shadeMul;
+        for (let i = 0; i < colArr.length; i++) {
+          colArr[i] = base[i];
         }
         colAttr.needsUpdate = true;
       });
+
+      // Если выбрана зона с замером — зажигаем вокруг неё мягкий светящийся обруч
+      if (selectedAvZoneKey) {
+        const z = AV_ZONES.find(item => item.key === selectedAvZoneKey);
+        if (z) {
+          avActiveZoneHaloGroup = buildNeonHaloGroup(z, false);
+        }
+      }
     }
 
     function buildAvatarMesh() {
